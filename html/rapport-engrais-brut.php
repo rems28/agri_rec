@@ -12,6 +12,7 @@ $db = getDB();
 // Paramètres de filtre
 $annee_filter = isset($_GET['annee']) ? $_GET['annee'] : null;
 $parcelle_filter = isset($_GET['parcelle']) ? $_GET['parcelle'] : null;
+$culture_filter = isset($_GET['culture']) ? $_GET['culture'] : null;
 
 // Requête SQL avec filtres
 $query = "
