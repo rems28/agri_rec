@@ -95,7 +95,7 @@ try {
     $interventions = [];
 
     while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-        $key = $row['p.annee_culturale'] . '_' . $row['parcelle_nom'];
+        $key = $row['parcelle_annee_culturale'] . '_' . $row['parcelle_nom'];
 
         $entity  = $row['entity'];
         $telepac = $row['telepac'];
