@@ -32,6 +32,8 @@ $query = "
         p.annee_culturale AS parcelle_annee_culturale,
         p.ilot AS parcelle_ilot,
         p.parcelle AS parcelle_parcelle,
+        i.id AS intervenant_id,
+        i.siret AS intervenant_siret,
         p.culture AS type_culture,
         p.surface,
         pp.nom AS produit_nom,
