@@ -138,7 +138,7 @@ $count_query = "SELECT COUNT(DISTINCT ip.id) as total FROM interventions_phytosa
                 JOIN parcelles p ON ip.parcelle_id = p.id
                 WHERE 1=1";
 if ($annee_filter) {
-    $count_query .= " AND ip.annee_culturale = :annee_culturale";
+    $count_query .= " AND p.annee_culturale = :annee_culturale";
 }
 if ($parcelle_filter) {
     $count_query .= " AND p.id = :parcelle_id";
