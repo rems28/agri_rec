@@ -36,6 +36,7 @@ $query = "
         round((ie.quantite * (e.MgO / 100) / p.surface), 2) AS total_MgO,
         round((ie.quantite * (e.CaO / 100) / p.surface), 2) AS total_CaO,
         u.entity,
+        u.siret,
         u.telepac
     FROM 
         interventions_engrais ie, users u
