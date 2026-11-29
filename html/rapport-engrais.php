@@ -184,7 +184,7 @@ while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
                 </div>
                 <div style="flex:1;">
                     <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Culture</label>
-                    <select name="annee" style="width:100%;">
+                    <select name="culture" style="width:100%;">
                         <option value="">Toutes les cultures</option>
                         <?php $cultures = $db->query("SELECT DISTINCT culture FROM parcelles ORDER BY culture");
 while ($culture = $cultures->fetchArray(SQLITE3_ASSOC)) {
