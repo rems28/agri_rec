@@ -99,7 +99,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
             <select name="annee">
                 <option value="">Toutes les années</option>
                 <?php
-                $annees = $db->query("SELECT DISTINCT annee_culturale FROM interventions_engrais ORDER BY annee_culturale");
+                $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
                 while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
                     $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
                     echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
