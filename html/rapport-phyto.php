@@ -28,7 +28,7 @@ $query = "
         ip.pourcentage AS parcelle_pourcentage,
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
-        p.annee_culturale,
+        p.annee_culturale AS parcelle_annee_culturale,
         p.ilot AS parcelle_ilot,
         p.parcelle AS parcelle_parcelle,
         i.id AS intervenant_id,
@@ -95,7 +95,7 @@ try {
     $interventions = [];
 
     while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-        $key = $row['annee_culturale'] . '_' . $row['parcelle_nom'];
+        $key = $row['p.annee_culturale'] . '_' . $row['parcelle_nom'];
 
         $entity  = $row['entity'];
         $telepac = $row['telepac'];
