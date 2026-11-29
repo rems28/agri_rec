@@ -103,7 +103,7 @@ try {
 
         if (!isset($interventions[$key])) {
             $interventions[$key] = [
-                'parcelle_annee_culturale' => $row['annee_culturale'],
+                'parcelle_annee_culturale' => $row['parcelle_annee_culturale'],
                 'parcelle_id' => $row['parcelle_id'],
                 'parcelle_nom' => $row['parcelle_nom'],
                 'parcelle_ilot' => $row['parcelle_ilot'],
@@ -141,7 +141,7 @@ $count_query = "SELECT COUNT(DISTINCT ip.id) as total FROM interventions_phytosa
                 JOIN parcelles p ON ip.parcelle_id = p.id
                 WHERE 1=1";
 if ($annee_filter) {
-    $count_query .= " AND p.annee_culturale = :annee_culturale";
+    $count_query .= " AND p.annee_culturale = :parcelle_annee_culturale";
 }
 if ($parcelle_filter) {
     $count_query .= " AND p.nom = :parcelle_nom";
@@ -152,7 +152,7 @@ if ($culture_filter) {
 
 $count_stmt = $db->prepare($count_query);
 if ($annee_filter) {
-    $count_stmt->bindValue(':annee_culturale', $annee_filter, SQLITE3_TEXT);
+    $count_stmt->bindValue(':parcelle_annee_culturale', $annee_filter, SQLITE3_TEXT);
 }
 if ($parcelle_filter) {
     $count_stmt->bindValue(':parcelle_nom', $parcelle_filter, SQLITE3_TEXT);
@@ -298,7 +298,7 @@ else: ?>
                     </div>
                 </div>
                 <div style="text-align: right;">
-                    <span class="badge">CAMPAGNE <?= htmlspecialchars($intervention['annee_culturale'])?>
+                    <span class="badge">CAMPAGNE <?= htmlspecialchars($intervention['parcelle_annee_culturale'])?>
                     </span>
                 </div>
             </div>
