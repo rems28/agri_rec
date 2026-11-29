@@ -72,7 +72,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
     if (!isset($totals[$key])) {
         $totals[$key] = [
             'parcelle_nom' => $row['parcelle_nom'],
-            'surface' => $row['surface'],
+            'parcelle_surface' => $row['parcelle_surface'],
             'NO3' => 0, 'P2O5' => 0, 'K2O' => 0,
             'SO3' => 0, 'MgO' => 0, 'CaO' => 0
         ];
