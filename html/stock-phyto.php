@@ -15,6 +15,7 @@ $annee_filter = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['an
 // Requête SQL avec filtres et pagination
 $query = "
     SELECT
+        p.id AS parcelle_id,
         p.annee_culturale AS parcelle_annee_culturale,
         pp.nom AS produit_nom,
         pp.unite_emballage AS produit_unite,
@@ -30,6 +31,8 @@ $query = "
         details_interventions_phytosanitaires dip ON ip.id = dip.intervention_id
     JOIN
         produits_phytosanitaires pp ON dip.produit_id = pp.id
+    JOIN
+        parcelles p ON ip.parcelle_id = p.id
 	
 ";
 
