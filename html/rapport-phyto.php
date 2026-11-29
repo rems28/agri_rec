@@ -321,7 +321,6 @@ else: ?>
                     </thead>
                     <tbody>
                         <?php $last_date_debut = ''; ?>
-                        <?php $last_date_fin = ''; ?>
                         <?php foreach ($intervention['interventions'] as $detail): ?>
                         <tr>
                             <td>

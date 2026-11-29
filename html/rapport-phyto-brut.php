@@ -245,6 +245,7 @@ $total_pages = ceil($total_interventions / $limit);
                     </tr>
                 </thead>
                 <tbody>
+                    <?php $last_date_debut = ''; ?>
                     <?php foreach ($intervention['interventions'] as $detail) : ?>
                         <tr>
                             <td><?php if ($detail['date_debut'] !== $last_date_debut) { echo htmlspecialchars($detail['date_debut']); $last_date_debut = $detail['date_debut']; $print='1';} ?></td>
