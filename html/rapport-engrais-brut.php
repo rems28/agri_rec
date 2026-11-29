@@ -57,7 +57,7 @@ if ($annee_filter) {
     $stmt->bindValue(':annee_culturale', $annee_filter, SQLITE3_TEXT);
 }
 if ($parcelle_filter) {
-    $stmt->bindValue(':parcelle_id', $parcelle_filter, SQLITE3_INTEGER);
+    $stmt->bindValue(':parcelle_nom', $parcelle_filter, SQLITE3_TEXT);
 }
 if ($culture_filter) {
     $stmt->bindValue(':parcelle_culture', $culture_filter, SQLITE3_TEXT);
