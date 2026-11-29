@@ -22,6 +22,7 @@ $query = "
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.ilot AS parcelle_ilot,
+        p.parcelle AS parcelle_parcelle,
         p.culture AS type_culture,
         p.surface AS parcelle_surface,
         e.nom AS engrais_nom,
@@ -169,7 +170,7 @@ while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
                     <select name="parcelle" style="width:100%;">
                         <option value="">Toutes les parcelles</option>
                         <?php
-$parcelles = $db->query("SELECT id, nom FROM parcelles ORDER BY nom");
+$parcelles = $db->query("SELECT DISTINCT nom FROM parcelles ORDER BY nom");
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
     $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
     echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
@@ -251,7 +252,10 @@ else {
                 <div class="report-meta">
                     <span>Ilot: <b>
                             <?php echo htmlspecialchars($intervention['parcelle_ilot']); ?>
-                        </b></span>
+                    </b></span>
+                    <span>Parcelle: <b>
+                            <?php echo htmlspecialchars($intervention['parcelle_parcelle']); ?>
+                    </b></span>
                     <span>Surface: <b>
                             <?php echo htmlspecialchars($intervention['parcelle_surface']); ?> ha
                         </b></span>
