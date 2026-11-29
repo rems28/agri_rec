@@ -63,7 +63,7 @@ if ($annee_filter) {
     $params[':annee_culturale'] = $annee_filter;
 }
 if ($parcelle_filter) {
-    $query .= " AND p.nom = nom";
+    $query .= " AND p.nom = parcelle_nom";
     $params[':parcelle_nom'] = $parcelle_filter;
 }
 if ($culture_filter) {
