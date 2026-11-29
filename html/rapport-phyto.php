@@ -49,7 +49,7 @@ $query = "
     JOIN
         parcelles p ON ip.parcelle_id = p.id
     LEFT JOIN
-        intervenants i ON i.intervenant_id = i.id
+        intervenants i ON ip.intervenant_id = i.id
     JOIN
         details_interventions_phytosanitaires dip ON ip.id = dip.intervention_id
     JOIN
