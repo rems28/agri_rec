@@ -57,7 +57,7 @@ $query = "
 
 $params = [];
 if ($annee_filter) {
-    $query .= " AND ip.annee_culturale = :annee_culturale";
+    $query .= " AND p.annee_culturale = :annee_culturale";
     $params[':annee_culturale'] = $annee_filter;
 }
 if ($parcelle_filter) {
