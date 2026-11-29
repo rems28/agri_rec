@@ -103,6 +103,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                 <li><a href="index.php">Tableau de bord</a></li>
                 <li><a href="engrais.php">Engrais</a></li>
                 <li><a href="phytosanitaires.php">Phyto</a></li>
+                <li><a href="intervenants.php">Intervenants externes</a></li>
             </ul>
         </nav>
         <form id="logout" action="logout.php" method="get">
