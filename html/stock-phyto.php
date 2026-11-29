@@ -233,18 +233,6 @@ else: ?>
         <?php
 endif; ?>
 
-        <?php if ($total_pages > 1): ?>
-        <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem; margin-bottom: 4rem;">
-            <?php for ($i = 1; $i <= $total_pages; $i++): ?>
-            <a href="?page=<?= $i?><?= $annee_filter ? '&annee=' . urlencode($annee_filter) : ''?>"
-                style="padding: 0.5rem 1rem; border-radius: var(--radius); text-decoration: none; <?=($i == $page) ? 'background: var(--primary-color); color: white;' : 'background: white; color: var(--primary-color); border: 1px solid var(--primary-color);'?>">
-                <?= $i?>
-            </a>
-            <?php
-    endfor; ?>
-        </div>
-        <?php
-endif; ?>
     </div>
 </body>
 
