@@ -12,6 +12,7 @@ $db = getDB();
 // Paramètres de filtre
 $annee_filter = isset($_GET['annee']) ? $_GET['annee'] : null;
 $parcelle_filter = isset($_GET['parcelle']) ? $_GET['parcelle'] : null;
+$culture_filter = isset($_GET['culture']) ? $_GET['culture'] : null;
 
 // Requête SQL avec filtres
 $query = "
@@ -45,8 +46,9 @@ $query = "
         engrais e ON ie.engrais_id = e.id
     " . ($annee_filter ? "AND p.annee_culturale = :annee_culturale " : "") . "
     " . ($parcelle_filter ? "AND p.nom = :parcelle_nom " : "") . "
+    " . ($culture_filter ? "AND p.culture = :parcelle_culture " : "") . "
     ORDER BY 
-        p.nom, p.annee_culturale, ie.date
+        p.nom, p.annee_culturale, p.culture, ie.date
 ";
 
 $stmt = $db->prepare($query);
@@ -55,6 +57,9 @@ if ($annee_filter) {
 }
 if ($parcelle_filter) {
     $stmt->bindValue(':parcelle_nom', $parcelle_filter, SQLITE3_TEXT);
+}
+if ($culture_filter) {
+    $stmt->bindValue(':parcelle_culture', $culture_filter, SQLITE3_TEXT);
 }
 $result = $stmt->execute();
 
@@ -143,11 +148,11 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
     <div class="container">
         <div style="margin-bottom: 2rem;">
             <h1>Registre engrais</h1>
-            <p style="color: var(--text-muted);">Consultez les bilans de fertilisation par parcelle et campagne.</p>
+            <p style="color: var(--text-muted);">Consultez les bilans de fertilisation par campagne, parcelle et culture.</p>
         </div>
 
         <section class="card" style="margin-bottom: 3rem;">
-            <h3 style="display: inline">Filtrer le rapport</h3><a class="button" autofocus style="margin-left: 20px" href="rapport-engrais-brut.php?annee=<?php echo $annee_filter; ?>&parcelle=<?php echo $parcelle_filter; ?>" target="_blank">Imprimer le rapport</a>
+            <h3 style="display: inline">Filtrer le rapport</h3><a class="button" autofocus style="margin-left: 20px" href="rapport-engrais-brut.php?annee=<?php echo $annee_filter; ?>&parcelle=<?php echo $parcelle_filter; ?>&culture=<?php echo $culture_filter; ?>" target="_blank">Imprimer le rapport</a>
             <div style="margin-top: 2rem;">
             <form method="get" style="display: flex; gap: 1rem; align-items: flex-end;">
                 <div style="flex:1;">
@@ -155,8 +160,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                         Culturale</label>
                     <select name="annee" style="width:100%;">
                         <option value="">Toutes les années</option>
-                        <?php
-$annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale");
+                        <?php $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale");
 while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
     $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
     echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
@@ -178,6 +182,20 @@ while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
 ?>
                     </select>
                 </div>
+                <div style="flex:1;">
+                    <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Année
+                        Culturale</label>
+                    <select name="annee" style="width:100%;">
+                        <option value="">Toutes les années</option>
+                        <?php $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale");
+$cultures = $db->query("SELECT DISTINCT culture FROM parcelles ORDER BY culture");
+while ($culture = $cultures->fetchArray(SQLITE3_ASSOC)) {
+    $selected = ($culture['culture'] == $culture_filter) ? 'selected' : '';
+    echo "<option value='" . htmlspecialchars($culture['culture']) . "' $selected>" . htmlspecialchars($culture['culture']) . "</option>";
+}
+?>
+                    </select>
+                </div>
                 <button type="submit">Appliquer les filtres</button>
             </form>
             </div>
@@ -192,6 +210,7 @@ while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
 else {
     $current_parcelle = '';
     $current_annee = '';
+    $current_culture = '';
     $totals = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];
 
     function afficherTotal($annee, $totals)
@@ -229,20 +248,26 @@ else {
         if ($intervention['parcelle_nom'] !== $current_parcelle) {
             if ($current_parcelle !== '') {
                 afficherTotal($current_annee, $totals);
-            }
-            ;
+            };
             $current_parcelle = $intervention['parcelle_nom'];
             $current_annee = '';
-        }
-        ;
+            $current_culture = '';
+        };
+
+        if ($intervention['parcelle_culture'] !== $current_culture) {
+            if ($current_culture !== '') {
+                afficherTotal($current_annee, $totals);
+            };
+            $current_culture = $intervention['parcelle_culture'];
+            $current_annee = '';
+        };
 
         if ($intervention['annee_culturale'] !== $current_annee) {
             if ($current_annee !== '') {
                 afficherTotal($current_annee, $totals);
-            }
-            ;
-            $totals = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];
-?>
+            };
+            $totals = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];?>
+
     <div style="margin-bottom: 3rem; box-shadow: var(--shadow-md); border-radius: var(--radius); overflow: hidden;">
         <div class="report-header">
             <div>
@@ -290,9 +315,7 @@ else {
                 <tbody>
                     <?php
             $current_annee = $intervention['annee_culturale'];
-        }
-        ;
-?>
+        };?>
                     <tr>
                         <td>
                             <?php echo htmlspecialchars($intervention['date']); ?>
