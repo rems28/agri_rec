@@ -67,7 +67,7 @@ $parcelles = $db->query("SELECT * FROM parcelles ORDER BY nom");
 
 $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
 
-$interventions = $db->query('SELECT ie.*, p.nom as parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, e.nom as engrais_nom, e.unite as engrais_unite
+$interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.ilot AS parcelle_ilot, p.parcelle AS parcelle_parcelle, e.nom as engrais_nom, e.unite as engrais_unite
                              FROM interventions_engrais ie
                              JOIN parcelles p ON ie.parcelle_id = p.id
                              JOIN engrais e ON ie.engrais_id = e.id
@@ -180,7 +180,10 @@ endwhile; ?>
                     <thead>
                         <tr>
                             <th>Campagne</th>
-                            <th>Parcelle</th>
+                            <th>Nom Parcelle</th>
+                            <th>Culture</th>
+                            <th>N°Ilot PAC</th>
+                            <th>N°Parcelle PAC</th>
                             <th>Date</th>
                             <th>Engrais</th>
                             <th>Quantité</th>
@@ -197,6 +200,15 @@ while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): ?>
                                 </span></td>
                             <td>
                                 <?php echo htmlspecialchars_decode($intervention["parcelle_nom"]); ?>
+                            </td>
+                            <td>
+                                <?php echo htmlspecialchars_decode($intervention["parcelle_culture"]); ?>
+                            </td>
+                            <td>
+                                <?php echo htmlspecialchars_decode($intervention["parcelle_ilot"]); ?>
+                            </td>
+                            <td>
+                                <?php echo htmlspecialchars_decode($intervention["parcelle_parcelle"]); ?>
                             </td>
                             <td>
                                 <?php echo date('d/m/Y', strtotime($intervention["date"])); ?>
