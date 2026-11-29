@@ -80,7 +80,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         engrais_id INTEGER,
         date DATE NOT NULL,
         quantite REAL NOT NULL,
-        annee_culturale INTEGER NOT NULL,
         FOREIGN KEY (parcelle_id) REFERENCES parcelles(id),
         FOREIGN KEY (engrais_id) REFERENCES engrais(id)
     )");
