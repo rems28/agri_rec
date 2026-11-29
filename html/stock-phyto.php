@@ -15,13 +15,14 @@ $annee_filter = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['an
 // Requête SQL avec filtres et pagination
 $query = "
     SELECT
-        ip.annee_culturale,
+        p.annee_culturale AS parcelle_annee_culturale,
         pp.nom AS produit_nom,
         pp.unite_emballage AS produit_unite,
         pp.type_produit AS produit_type,
         pp.amm AS produit_amm,
         SUM(dip.volume_total) AS volume_total,
         u.entity,
+        u.siret,
         u.telepac
     FROM
         interventions_phytosanitaires ip, users u
@@ -34,12 +35,12 @@ $query = "
 
 $params = [];
 if ($annee_filter) {
-    $query .= " WHERE ip.annee_culturale = :annee_culturale";
-    $params[':annee_culturale'] = $annee_filter;
+    $query .= " WHERE p.annee_culturale = :parcelle_annee_culturale";
+    $params[':parcelle_annee_culturale'] = $annee_filter;
 }
 
-$query .= " GROUP BY ip.annee_culturale, pp.nom
-            ORDER BY ip.annee_culturale, pp.nom";
+$query .= " GROUP BY p.annee_culturale, pp.nom
+            ORDER BY p.annee_culturale, pp.nom";
 
 try {
     $stmt = $db->prepare($query);
@@ -60,14 +61,15 @@ try {
     $interventions = [];
 
     while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-        $key = $row['annee_culturale'];
+        $key = $row['parcelle_annee_culturale'];
 
         $entity = $row['entity'];
+        $siret = $row['siret'];
         $telepac = $row['telepac'];
 
         if (!isset($interventions[$key])) {
             $interventions[$key] = [
-                'annee_culturale' => $row['annee_culturale'],
+                'parcelle_annee_culturale' => $row['parcelle_annee_culturale'],
                 'parcelle_id' => $row['parcelle_id'],
                 'parcelle_nom' => $row['parcelle_nom'],
                 'parcelle_ilot' => $row['parcelle_ilot'],
@@ -155,8 +157,8 @@ catch (Exception $e) {
 
     <div class="container">
         <div style="margin-bottom: 2rem;">
-            <h1>Stock phytosanitaire</h1>
-            <p style="color: var(--text-muted);">Consultez le registre légal des stocks phytosanitaires.</p>
+            <h1>Produits phytosanitaires utilisés</h1>
+            <p style="color: var(--text-muted);">Consultez les produits phytosanitaires utilisés.</p>
         </div>
 
         <section class="card" style="margin-bottom: 3rem;">
@@ -170,10 +172,10 @@ catch (Exception $e) {
                             <select name="annee" style="width:100%;max-width:200px;">
                                 <option value="">Toutes les années</option>
                                 <?php
-        $annees = $db->query("SELECT DISTINCT annee_culturale FROM interventions_phytosanitaires ORDER BY annee_culturale");
+        $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
         while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
-            $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
-            echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
+            $selected = ($annee['parcelle_annee_culturale'] == $annee_filter) ? 'selected' : '';
+            echo "<option value='" . htmlspecialchars($annee['parcelle_annee_culturale']) . "' $selected>" . htmlspecialchars($annee['parcelle_annee_culturale']) . "</option>";
         }
         ?>
                             </select>
@@ -191,7 +193,7 @@ catch (Exception $e) {
 
         <?php if (empty($interventions)): ?>
         <div class="card" style="text-align: center; color: var(--text-muted);">
-            <p>Aucune intervention trouvée pour les critères sélectionnés.</p>
+            <p>Aucun phytosanitaire trouvé pour les critères sélectionnés.</p>
         </div>
         <?php
 else: ?>
@@ -199,7 +201,7 @@ else: ?>
         <div style="margin-bottom: 3rem; box-shadow: var(--shadow-md); border-radius: var(--radius); overflow: hidden;">
             <div class="report-header">
                 <div>
-                    <h3 style="margin:0; color: white;">Année : <?= htmlspecialchars($intervention['annee_culturale'])?>
+                    <h3 style="margin:0; color: white;">Année : <?= htmlspecialchars($intervention['parcelle_annee_culturale'])?>
                     </h3>
                 </div>
             </div>
@@ -241,7 +243,7 @@ endif; ?>
         <?php if ($total_pages > 1): ?>
         <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem; margin-bottom: 4rem;">
             <?php for ($i = 1; $i <= $total_pages; $i++): ?>
-            <a href="?page=<?= $i?><?= $annee_filter ? '&annee=' . urlencode($annee_filter) : ''?><?= $parcelle_filter ? '&parcelle=' . urlencode($parcelle_filter) : ''?>"
+            <a href="?page=<?= $i?><?= $annee_filter ? '&annee=' . urlencode($annee_filter) : ''?>"
                 style="padding: 0.5rem 1rem; border-radius: var(--radius); text-decoration: none; <?=($i == $page) ? 'background: var(--primary-color); color: white;' : 'background: white; color: var(--primary-color); border: 1px solid var(--primary-color);'?>">
                 <?= $i?>
             </a>
