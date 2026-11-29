@@ -259,6 +259,7 @@ $total_pages = ceil($total_interventions / $limit);
                     </select>
                 </div>
                 <div style="flex:1;">
+                    <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Culture</label>
                     <select name="culture" style="width:100%;">
                         <option value="">Toutes les cultures</option>
                         <?php
