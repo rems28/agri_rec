@@ -104,9 +104,9 @@ try {
 
         if (!isset($interventions[$key])) {
             $interventions[$key] = [
-                'annee_culturale' => $row['annee_culturale'],
                 'parcelle_id' => $row['parcelle_id'],
                 'parcelle_nom' => $row['parcelle_nom'],
+                'parcelle_annee_culturale' => $row['parcelle_annee_culturale'],
                 'parcelle_ilot' => $row['parcelle_ilot'],
                 'parcelle_parcelle' => $row['parcelle_parcelle'],
                 'surface' => $row['surface'],
