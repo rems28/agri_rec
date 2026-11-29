@@ -243,28 +243,24 @@ else {
     }
 
     foreach ($interventions as $index => $intervention) {
-        if ($intervention['parcelle_nom'] !== $current_parcelle) {
-            if ($current_parcelle !== '') {
-                afficherTotal($current_annee, $totals);
-            };
-            $current_parcelle = $intervention['parcelle_nom'];
-            $current_annee = '';
-            $current_culture = '';
-        };
+                $parcelle = trim((string)($intervention['parcelle_nom'] ?? ''));
+                $annee    = trim((string)($intervention['annee_culturale'] ?? ''));
+                $culture  = trim((string)($intervention['type_culture'] ?? ''));
 
-        if ($intervention['parcelle_culture'] !== $current_culture) {
-            if ($current_culture !== '') {
-                afficherTotal($current_annee, $totals);
-            };
-            $current_culture = $intervention['parcelle_culture'];
-            $current_annee = '';
-        };
-
-        if ($intervention['annee_culturale'] !== $current_annee) {
-            if ($current_annee !== '') {
-                afficherTotal($current_annee, $totals);
-            };
-            $totals = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];?>
+                // Rupture dès qu'au moins un des 3 critères change
+                $groupeChange = (
+                    $parcelle !== $current_parcelle ||
+                    $annee    !== $current_annee ||
+                    $culture  !== $current_culture
+                );
+                if ($groupeChange) {
+                    if ($index > 0) {
+                        afficherTotal($totals);
+                    }
+                    $current_parcelle = $parcelle;
+                    $current_annee    = $annee;
+                    $current_culture  = $culture;
+                    $totals           = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];?>
 
     <div style="margin-bottom: 3rem; box-shadow: var(--shadow-md); border-radius: var(--radius); overflow: hidden;">
         <div class="report-header">
