@@ -45,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             case "update":
                 $id = intval($_POST["id"]);
                 $nom = clean_input($_POST["nom"]);
-                $anne_culturale = intval($_POST["annee_culturale"]);
+                $annee_culturale = intval($_POST["annee_culturale"]);
                 $ilot = intval($_POST["ilot"]);
                 $parcelle = intval($_POST["parcelle"]);
                 $surface = floatval($_POST["surface"]);
