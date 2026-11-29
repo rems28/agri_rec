@@ -86,7 +86,7 @@ $interventions = $db->query('SELECT ip.*, p.nom AS parcelle_nom, p.annee_cultura
                              FROM interventions_phytosanitaires ip
                              JOIN parcelles p ON ip.parcelle_id = p.id
                              LEFT JOIN intervenants i ON ip.intervenant_id = i.id
-                             ORDER BY ip.date_debut');
+                             ORDER BY ip.date_debut DESC');
 
 ?>
 
@@ -183,7 +183,7 @@ endwhile; ?>
 $parcelles->reset();
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                             <option value="<?php echo $parcelle['id']; ?>">
-                                <?php echo htmlspecialchars_decode($parcelle['nom']); ?> (<?php echo $parcelle['surface']; ?> ha)
+                                <?php echo htmlspecialchars_decode($parcelle['nom']); ?> (<?php echo $parcelle['surface']; ?> ha <?php echo htmlspecialchars_decode($parcelle["culture"]); ?> <?php echo htmlspecialchars_decode($parcelle["annee_culturale"]); ?>)
                             </option>
                             <?php
 endwhile; ?>
