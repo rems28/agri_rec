@@ -12,6 +12,7 @@ $db = getDB();
 // Validation stricte des entrées utilisateur
 $annee_filter = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['annee'] : null;
 $parcelle_filter = isset($_GET['parcelle']) ? $_GET['parcelle'] : null;
+$culture_filter = isset($_GET['culture']) ? $_GET['culture'] : null;
 
 // Pagination
 $limit = 20; // Nombre d'interventions par page
@@ -24,13 +25,13 @@ $query = "
         ip.id AS intervention_id,
         STRFTIME('%d/%m/%Y %H:%M', ip.date_debut) AS date_debut,
         STRFTIME('%d/%m/%Y %H:%M', ip.date_fin) AS date_fin,
-        ip.annee_culturale,
         ip.stade,
         ip.pourcentage AS parcelle_pourcentage,
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
-        p.parcelle AS parcelle_parcelle,
+        p.annee_culturale AS parcelle_annee_culturale,
         p.ilot AS parcelle_ilot,
+        p.parcelle AS parcelle_parcelle,
         p.culture AS type_culture,
         p.surface,
         pp.nom AS produit_nom,
@@ -46,6 +47,8 @@ $query = "
         interventions_phytosanitaires ip, users u
     JOIN
         parcelles p ON ip.parcelle_id = p.id
+    LEFT JOIN
+        intervenants i ON ip.intervenant_id = i.id
     JOIN
         details_interventions_phytosanitaires dip ON ip.id = dip.intervention_id
     JOIN
@@ -61,8 +64,12 @@ if ($parcelle_filter) {
     $query .= " AND p.id = :parcelle_id";
     $params[':parcelle_id'] = $parcelle_filter;
 }
+if ($culture_filter) {
+    $query .= " AND p.culture = :parcelle_culture";
+    $params[':parcelle_culture'] = $culture_filter;
+}
 
-$query .= " ORDER BY ip.annee_culturale, p.nom, ip.date_debut, pp.nom
+$query .= " ORDER BY p.annee_culturale DESC, p.nom, ip.date_debut, pp.nom
             LIMIT :limit OFFSET :offset";
 
 $params[':limit'] = $limit;
@@ -98,8 +105,8 @@ try {
                 'annee_culturale' => $row['annee_culturale'],
                 'parcelle_id' => $row['parcelle_id'],
                 'parcelle_nom' => $row['parcelle_nom'],
-                'parcelle_parcelle' => $row['parcelle_parcelle'],
                 'parcelle_ilot' => $row['parcelle_ilot'],
+                'parcelle_parcelle' => $row['parcelle_parcelle'],
                 'surface' => $row['surface'],
                 'type_culture' => $row['type_culture'],
                 'interventions' => []
@@ -117,6 +124,7 @@ try {
             'volume_total' => $row['volume_total'],
             'surface' => $row['surface'],
             'parcelle_pourcentage' => $row['parcelle_pourcentage'],
+            'intervenant_siret' => $row['intervenant_siret'],
             'cible' => $row['cible']
         ];
     }
@@ -135,6 +143,9 @@ if ($annee_filter) {
 if ($parcelle_filter) {
     $count_query .= " AND p.id = :parcelle_id";
 }
+if ($culture_filter) {
+    $count_query .= " AND p.culture = :culture";
+}
 
 $count_stmt = $db->prepare($count_query);
 if ($annee_filter) {
@@ -142,6 +153,9 @@ if ($annee_filter) {
 }
 if ($parcelle_filter) {
     $count_stmt->bindValue(':parcelle_id', $parcelle_filter, SQLITE3_INTEGER);
+}
+if ($culture_filter) {
+    $count_stmt->bindValue(':culture', $culture_filter, SQLITE3_TEXT);
 }
 
 $count_result = $count_stmt->execute();
@@ -155,7 +169,7 @@ $total_pages = ceil($total_interventions / $limit);
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Registre des interventions phytosanitaires</title>
+    <title>Registre des interventions phytosanitaires - Agrirec</title>
     <link rel="stylesheet" href="includes/style.brut.css" />
 </head>
 <body>
@@ -177,10 +191,20 @@ $total_pages = ceil($total_interventions / $limit);
         <select name="parcelle">
             <option value="">Toutes les parcelles</option>
             <?php
-            $parcelles = $db->query("SELECT id, nom FROM parcelles ORDER BY nom");
+            $parcelles = $db->query("SELECT DISTINCT nom FROM parcelles ORDER BY nom");
             while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
-                $selected = ($parcelle['id'] == $parcelle_filter) ? 'selected' : '';
-                echo "<option value='" . htmlspecialchars($parcelle['id']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
+                $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
+                echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
+            }
+            ?>
+        </select>
+        <select name="culture">
+            <option value="">Toutes les cultures</option>
+            <?php
+            $cultures = $db->query("SELECT DISTINCT culture FROM parcelles ORDER BY culture");
+            while ($culture = $cultures->fetchArray(SQLITE3_ASSOC)) {
+                $selected = ($culture['culture'] == $culture_filter) ? 'selected' : '';
+                echo "<option value='" . htmlspecialchars($culture['culture']) . "' $selected>" . htmlspecialchars($culture['culture']) . "</option>";
             }
             ?>
         </select>
@@ -196,10 +220,10 @@ $total_pages = ceil($total_interventions / $limit);
                 <thead>
                     <tr>
                         <th colspan="7">
-                            Année culturale: <?= htmlspecialchars($intervention['annee_culturale']) ?> |
+                            Année culturale: <?= htmlspecialchars($intervention['parcelle_annee_culturale']) ?> |
                             Parcelle : <?= htmlspecialchars_decode($intervention['parcelle_nom']) ?> <br/>
-                            N°Ilot : <?= htmlspecialchars($intervention['parcelle_ilot']) ?> |
-                            N°Parcelle : <?= htmlspecialchars_decode($intervention['parcelle_parcelle']) ?> <br/>
+                            N°Ilot PAC: <?= htmlspecialchars($intervention['parcelle_ilot']) ?> |
+                            N°Parcelle PAC: <?= htmlspecialchars_decode($intervention['parcelle_parcelle']) ?> <br/>
                             Surface : <?= htmlspecialchars($intervention['surface']) ?> ha |
                             Culture : <?= htmlspecialchars_decode($intervention['type_culture']) ?>
                         </th>
@@ -213,6 +237,7 @@ $total_pages = ceil($total_interventions / $limit);
                         <th>AMM</th>
                         <th>Volume total</th>
                         <th>% réalisé</th>
+                        <th>Intervenant</th>
                         <th>Dose/ha</th>
                         <th>Cible</th>
                     </tr>
@@ -228,6 +253,7 @@ $total_pages = ceil($total_interventions / $limit);
                             <td><?= htmlspecialchars($detail['produit_amm']) ?></td>
                             <td><?= htmlspecialchars($detail['volume_total']) ?> <?= htmlspecialchars($detail['produit_unite']) ?></td>
                             <td><?= htmlspecialchars($detail['parcelle_pourcentage']) ?>%</td>
+                            <td><?= htmlspecialchars($detail['intervenant_siret'])?></td>
                             <td><?= round($detail['volume_total'] / ($intervention['surface'] * ($detail['parcelle_pourcentage'] / 100)), 3); ?> <?= htmlspecialchars($detail['produit_unite']) ?></td>
                             <td><?= htmlspecialchars_decode($detail['cible']) ?></td>
                         </tr>

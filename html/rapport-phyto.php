@@ -12,6 +12,7 @@ $db = getDB();
 // Validation stricte des entrées utilisateur
 $annee_filter = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['annee'] : null;
 $parcelle_filter = isset($_GET['parcelle']) ? $_GET['parcelle'] : null;
+$culture_filter = isset($_GET['culture']) ? $_GET['culture'] : null;
 
 // Pagination
 $limit = 20; // Nombre d'interventions par page
@@ -172,7 +173,7 @@ $total_pages = ceil($total_interventions / $limit);
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rapport Phyto - AgriRec</title>
+    <title>Registre phytosanitaire - AgriRec</title>
     <link rel="stylesheet" href="includes/style.css" />
     <style>
         .report-header {
