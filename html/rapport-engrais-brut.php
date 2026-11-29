@@ -23,6 +23,7 @@ $query = "
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.ilot AS parcelle_ilot,
+        p.parcelle AS parcelle_parcelle,
         p.culture AS type_culture,
         p.surface AS parcelle_surface,
         e.nom AS engrais_nom,
