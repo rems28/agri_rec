@@ -48,7 +48,7 @@ $query = "
     " . ($parcelle_filter ? "AND p.nom = :parcelle_nom " : "") . "
     " . ($culture_filter ? "AND p.culture = :parcelle_culture " : "") . "
     ORDER BY 
-        p.nom, p.annee_culturale, p.culture, ie.date
+        p.nom, p.annee_culturale DESC, p.culture, ie.date
 ";
 
 $stmt = $db->prepare($query);
@@ -160,7 +160,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                         Culturale</label>
                     <select name="annee" style="width:100%;">
                         <option value="">Toutes les années</option>
-                        <?php $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale");
+                        <?php $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
 while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
     $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
     echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
@@ -255,7 +255,7 @@ else {
                 );
                 if ($groupeChange) {
                     if ($index > 0) {
-                        afficherTotal($totals);
+                        afficherTotal($current_annee, $totals);
                     }
                     $current_parcelle = $parcelle;
                     $current_annee    = $annee;
