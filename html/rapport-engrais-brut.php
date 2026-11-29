@@ -18,7 +18,7 @@ $query = "
     SELECT 
         ie.id AS intervention_id,
         STRFTIME('%d/%m/%Y', ie.date) AS date,
-        ie.annee_culturale,
+        p.annee_culturale,
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.ilot AS parcelle_ilot,
@@ -44,8 +44,9 @@ $query = "
         engrais e ON ie.engrais_id = e.id
     " . ($annee_filter ? "AND ie.annee_culturale = :annee_culturale " : "") . "
     " . ($parcelle_filter ? "AND p.id = :parcelle_id " : "") . "
+    " . ($culture_filter ? "AND p.culture = :parcelle_culture " : "") . "
     ORDER BY 
-        p.nom, ie.annee_culturale, ie.date
+        p.nom, p.annee_culturale DESC, p.culture, ie.date
 ";
 
 $stmt = $db->prepare($query);
@@ -54,6 +55,9 @@ if ($annee_filter) {
 }
 if ($parcelle_filter) {
     $stmt->bindValue(':parcelle_id', $parcelle_filter, SQLITE3_INTEGER);
+}
+if ($culture_filter) {
+    $stmt->bindValue(':parcelle_culture', $culture_filter, SQLITE3_TEXT);
 }
 $result = $stmt->execute();
 
@@ -87,7 +91,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
     </head>
     <body>
         <h1>Registre des interventions engrais</h1>
-        <h2><?php echo $interventions[0]['entity']; ?> - Telepac: <?php echo $interventions[0]['telepac']; ?></h2>
+        <h2><?php echo $interventions[0]['entity']; ?> - Telepac: <?php echo $interventions[0]['telepac']; ?> - SIRET: <?php echo $interventions[0]['siret']; ?></h2>
         <!-- Formulaire de tri -->
         <form method="get">
             <select name="annee">
@@ -103,10 +107,19 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
             <select name="parcelle">
                 <option value="">Toutes les parcelles</option>
                 <?php
-                $parcelles = $db->query("SELECT id, nom FROM parcelles ORDER BY nom");
+                $parcelles = $db->query("SELECT DISTINCT nom FROM parcelles ORDER BY nom");
                 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
-                    $selected = ($parcelle['id'] == $parcelle_filter) ? 'selected' : '';
-                    echo "<option value='" . htmlspecialchars($parcelle['id']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
+                    $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
+                    echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
+                }
+                ?>
+            </select>
+            <select name="culture">
+                <option value="">Toutes les cultures</option>
+                <?php $cultures = $db->query("SELECT DISTINCT culture FROM parcelles ORDER BY culture");
+                while ($culture = $cultures->fetchArray(SQLITE3_ASSOC)) {
+                    $selected = ($culture['culture'] == $culture_filter) ? 'selected' : '';
+                    echo "<option value='" . htmlspecialchars($culture['culture']) . "' $selected>" . htmlspecialchars($culture['culture']) . "</option>";
                 }
                 ?>
             </select>
@@ -118,6 +131,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
         <?php } else {
             $current_parcelle = '';
             $current_annee = '';
+            $current_culture = '';
             $totals = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];
 
             function afficherTotal($annee, $totals) {
@@ -136,26 +150,31 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
             }
 
             foreach ($interventions as $index => $intervention) {
-                if ($intervention['parcelle_nom'] !== $current_parcelle) {
-                    if ($current_parcelle !== '') {
-                        afficherTotal($current_annee, $totals);
-                    };
-                    $current_parcelle = $intervention['parcelle_nom'];
-                    $current_annee = '';
-                };
+                $parcelle = trim((string)($intervention['parcelle_nom'] ?? ''));
+                $annee    = trim((string)($intervention['annee_culturale'] ?? ''));
+                $culture  = trim((string)($intervention['type_culture'] ?? ''));
 
-                if ($intervention['annee_culturale'] !== $current_annee) {
-                    if ($current_annee !== '') {
+                // Rupture dès qu'au moins un des 3 critères change
+                $groupeChange = (
+                    $parcelle !== $current_parcelle ||
+                    $annee    !== $current_annee ||
+                    $culture  !== $current_culture
+                );
+                if ($groupeChange) {
+                    if ($index > 0) {
                         afficherTotal($current_annee, $totals);
-                    };
-                    $totals = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];
-                    ?>
+                    }
+                    $current_parcelle = $parcelle;
+                    $current_annee    = $annee;
+                    $current_culture  = $culture;
+                    $totals           = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];?>
                     <table>
                         <tr>
                             <th>
                             Année culturale : <?php echo htmlspecialchars($intervention['annee_culturale']); ?> |
-                            Parcelle : <?php echo htmlspecialchars_decode($intervention['parcelle_nom']); ?> <br/>
-                            Ilot : <?php echo htmlspecialchars($intervention['parcelle_ilot']); ?> <br/>
+                            Nom Parcelle : <?php echo htmlspecialchars_decode($intervention['parcelle_nom']); ?> <br/>
+                            Ilot PAC: <?php echo htmlspecialchars($intervention['parcelle_ilot']); ?> <br/>
+                            Parcelle PAC : <?php echo htmlspecialchars($intervention['parcelle_parcelle']); ?> <br/>
                             Surface : <?php echo htmlspecialchars($intervention['parcelle_surface']); ?> |
                             Culture : <?php echo htmlspecialchars_decode($intervention['type_culture']); ?>
                             </th>
