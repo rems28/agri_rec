@@ -314,6 +314,9 @@ endwhile; ?>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle :
                                     <?php echo htmlspecialchars($intervention['parcelle_parcelle']); ?>
                                 </div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">Culture :
+                                    <?php echo htmlspecialchars($intervention['parcelle_culture']); ?>
+                                </div>
                             </td>
                             <td>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Début :
