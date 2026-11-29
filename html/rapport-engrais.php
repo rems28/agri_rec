@@ -183,12 +183,10 @@ while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
                     </select>
                 </div>
                 <div style="flex:1;">
-                    <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Année
-                        Culturale</label>
+                    <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Culture</label>
                     <select name="annee" style="width:100%;">
-                        <option value="">Toutes les années</option>
-                        <?php $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale");
-$cultures = $db->query("SELECT DISTINCT culture FROM parcelles ORDER BY culture");
+                        <option value="">Toutes les cultures</option>
+                        <?php $cultures = $db->query("SELECT DISTINCT culture FROM parcelles ORDER BY culture");
 while ($culture = $cultures->fetchArray(SQLITE3_ASSOC)) {
     $selected = ($culture['culture'] == $culture_filter) ? 'selected' : '';
     echo "<option value='" . htmlspecialchars($culture['culture']) . "' $selected>" . htmlspecialchars($culture['culture']) . "</option>";
