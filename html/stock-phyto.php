@@ -74,25 +74,17 @@ try {
             $interventions[$key] = [
                 'parcelle_annee_culturale' => $row['parcelle_annee_culturale'],
                 'parcelle_id' => $row['parcelle_id'],
-                'parcelle_nom' => $row['parcelle_nom'],
-                'parcelle_ilot' => $row['parcelle_ilot'],
-                'surface' => $row['surface'],
-                'type_culture' => $row['type_culture'],
                 'interventions' => []
             ];
         }
 
         $interventions[$key]['interventions'][] = [
-            'date' => $row['date'],
-            'stade' => $row['stade'],
             'produit_nom' => $row['produit_nom'],
             'produit_unite' => $row['produit_unite'],
             'produit_type' => $row['produit_type'],
             'produit_amm' => $row['produit_amm'],
             'volume_total' => $row['volume_total'],
-            'volume_par_ha' => $row['volume_par_ha'],
-            'cible' => $row['cible']
-        ];
+            ];
     }
 
 }
