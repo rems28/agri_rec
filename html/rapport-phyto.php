@@ -107,9 +107,7 @@ try {
                 'parcelle_id' => $row['parcelle_id'],
                 'parcelle_nom' => $row['parcelle_nom'],
                 'parcelle_ilot' => $row['parcelle_ilot'],
-                'parcelle_parcelle' => $row['parcelle_parcelle'],
-                'intervenant_id' => $row['intervenant_id'],
-                'intervenant_siret' => $row['intervenant_siret'],
+                'parcelle_parcelle' => $row['parcelle_parcelle'],                
                 'surface' => $row['surface'],
                 'type_culture' => $row['type_culture'],
                 'interventions' => []
@@ -127,6 +125,7 @@ try {
             'volume_total' => $row['volume_total'],
             'surface' => $row['surface'],
             'parcelle_pourcentage' => $row['parcelle_pourcentage'],
+            'intervenant_siret' => $row['intervenant_siret'],
             'cible' => $row['cible']
         ];
     }
@@ -292,7 +291,6 @@ else: ?>
                     <div class="report-meta">
                         <span>Ilot: <b><?= htmlspecialchars($intervention['parcelle_ilot'])?></b></span>
                         <span>Parcelle: <b><?= htmlspecialchars($intervention['parcelle_parcelle'])?></b></span>
-                        <span>Intervenant: <b><?= htmlspecialchars($intervention['intervenant_siret'])?></b></span>
                         <span>Surface: <b><?= htmlspecialchars($intervention['surface'])?> ha</b></span>
                         <span>Culture: <b><?= htmlspecialchars_decode($intervention['type_culture'])?></b></span>
                     </div>
@@ -314,6 +312,7 @@ else: ?>
                             <th>AMM</th>
                             <th>Volume total</th>
                             <th>% réalisé</th>
+                            <th>Intervenant</th>
                             <th>Dose/ha</th>
                             <th>Cible</th>
                         </tr>
@@ -337,16 +336,14 @@ else: ?>
                                 <span style="font-weight: 600;">
                                     <?= htmlspecialchars($detail['date_fin'])?>
                                 </span>
-                                <?php
-                                    } ?>
+                                <?php } ?>
                             </td>
                             <td>
                                 <?php if ($print == '1') { ?>
                                 <span style="font-weight: 600;">
                                     <?= htmlspecialchars($detail['stade'])?>
                                 </span>
-                                <?php $print = '0';
-                                    } ?>
+                                <?php $print = '0';} ?>
                             </td>
                             <td style="font-weight: 500;">
                                 <?= htmlspecialchars_decode($detail['produit_nom'])?>
@@ -357,9 +354,8 @@ else: ?>
                                 <?= htmlspecialchars($detail['volume_total'])?>
                                 <?= htmlspecialchars($detail['produit_unite'])?>
                             </td>
-                            <td>
-                                <?= htmlspecialchars($detail['parcelle_pourcentage'])?>
-                            </td>
+                            <td><?= htmlspecialchars($detail['parcelle_pourcentage'])?></td>
+                            <td><?= htmlspecialchars($detail['intervenant_siret'])?></td>
                             <td><span style="color: var(--primary-color); font-weight: 600;">
                                     <?= round($detail['volume_total'] / ($intervention['surface'] * ($detail['parcelle_pourcentage'] / 100)), 3);?>
                                     <?= htmlspecialchars($detail['produit_unite'])?>/ha
