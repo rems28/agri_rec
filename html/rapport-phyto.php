@@ -24,13 +24,15 @@ $query = "
         ip.id AS intervention_id,
         STRFTIME('%d/%m/%Y %H:%M', ip.date_debut) AS date_debut,
         STRFTIME('%d/%m/%Y %H:%M', ip.date_fin) AS date_fin,
-        ip.annee_culturale,
         ip.stade,
         ip.pourcentage AS parcelle_pourcentage,
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
-        p.parcelle AS parcelle_parcelle,
+        p.annee_culturale,
         p.ilot AS parcelle_ilot,
+        p.parcelle AS parcelle_parcelle,
+        i.id AS intervenant_id,
+        i.siret AS intervenant_siret,
         p.culture AS type_culture,
         p.surface,
         pp.nom AS produit_nom,
@@ -46,6 +48,8 @@ $query = "
         interventions_phytosanitaires ip, users u
     JOIN
         parcelles p ON ip.parcelle_id = p.id
+    LEFT JOIN
+        intervenants i ON i.intervenant_id = i.id
     JOIN
         details_interventions_phytosanitaires dip ON ip.id = dip.intervention_id
     JOIN
@@ -54,15 +58,19 @@ $query = "
 
 $params = [];
 if ($annee_filter) {
-    $query .= " AND ip.annee_culturale = :annee_culturale";
+    $query .= " AND p.annee_culturale = :annee_culturale";
     $params[':annee_culturale'] = $annee_filter;
 }
 if ($parcelle_filter) {
-    $query .= " AND p.id = :parcelle_id";
-    $params[':parcelle_id'] = $parcelle_filter;
+    $query .= " AND p.nom = :parcelle_nom";
+    $params[':parcelle_nom'] = $parcelle_filter;
 }
 
-$query .= " ORDER BY ip.annee_culturale, p.nom, ip.date_debut, pp.nom
+if ($culture_filter) {
+    $query .= " AND p.culture = :parcelle_culture";
+    $params[':parcelle_culture'] = $culture_filter;
+}
+$query .= " ORDER BY p.annee_culturale DESC, p.nom, ip.date_debut, pp.nom
             LIMIT :limit OFFSET :offset";
 
 $params[':limit'] = $limit;
@@ -87,7 +95,7 @@ try {
     $interventions = [];
 
     while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-        $key = $row['annee_culturale'] . '_' . $row['parcelle_id'];
+        $key = $row['annee_culturale'] . '_' . $row['parcelle_nom'];
 
         $entity  = $row['entity'];
         $telepac = $row['telepac'];
@@ -95,11 +103,13 @@ try {
 
         if (!isset($interventions[$key])) {
             $interventions[$key] = [
-                'annee_culturale' => $row['annee_culturale'],
+                'parcelle_annee_culturale' => $row['annee_culturale'],
                 'parcelle_id' => $row['parcelle_id'],
                 'parcelle_nom' => $row['parcelle_nom'],
-                'parcelle_parcelle' => $row['parcelle_parcelle'],
                 'parcelle_ilot' => $row['parcelle_ilot'],
+                'parcelle_parcelle' => $row['parcelle_parcelle'],
+                'intervenant_id' => $row['intervenant_id'],
+                'intervenant_siret' => $row['intervenant_siret'],
                 'surface' => $row['surface'],
                 'type_culture' => $row['type_culture'],
                 'interventions' => []
@@ -131,10 +141,13 @@ $count_query = "SELECT COUNT(DISTINCT ip.id) as total FROM interventions_phytosa
                 JOIN parcelles p ON ip.parcelle_id = p.id
                 WHERE 1=1";
 if ($annee_filter) {
-    $count_query .= " AND ip.annee_culturale = :annee_culturale";
+    $count_query .= " AND p.annee_culturale = :annee_culturale";
 }
 if ($parcelle_filter) {
-    $count_query .= " AND p.id = :parcelle_id";
+    $count_query .= " AND p.nom = :parcelle_nom";
+}
+if ($culture_filter) {
+    $count_query .= " AND p.culture = :culture";
 }
 
 $count_stmt = $db->prepare($count_query);
@@ -142,7 +155,10 @@ if ($annee_filter) {
     $count_stmt->bindValue(':annee_culturale', $annee_filter, SQLITE3_TEXT);
 }
 if ($parcelle_filter) {
-    $count_stmt->bindValue(':parcelle_id', $parcelle_filter, SQLITE3_INTEGER);
+    $count_stmt->bindValue(':parcelle_nom', $parcelle_filter, SQLITE3_TEXT);
+}
+if ($culture_filter) {
+    $count_stmt->bindValue(':culture', $culture_filter, SQLITE3_TEXT);
 }
 
 $count_result = $count_stmt->execute();
@@ -210,7 +226,7 @@ $total_pages = ceil($total_interventions / $limit);
     <div class="container">
         <div style="margin-bottom: 2rem;">
             <h1>Registre phytosanitaire</h1>
-            <p style="color: var(--text-muted);">Consultez le registre légal des traitements phytosanitaires.</p>
+            <p style="color: var(--text-muted);">Consultez le registre des traitements phytosanitaires.</p>
         </div>
 
         <section class="card" style="margin-bottom: 3rem;">
@@ -223,12 +239,12 @@ $total_pages = ceil($total_interventions / $limit);
                     <select name="annee" style="width:100%;">
                         <option value="">Toutes les années</option>
                         <?php
-$annees = $db->query("SELECT DISTINCT annee_culturale FROM interventions_phytosanitaires ORDER BY annee_culturale");
-while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
-    $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
-    echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
-}
-?>
+                        $annees = $db->query("SELECT DISTINCT annee_culturale FROM interventions_phytosanitaires ORDER BY annee_culturale DESC");
+                        while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
+                            $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
+                            echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
+                        }
+                        ?>
                     </select>
                 </div>
                 <div style="flex:1;">
@@ -237,12 +253,22 @@ while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
                     <select name="parcelle" style="width:100%;">
                         <option value="">Toutes les parcelles</option>
                         <?php
-$parcelles = $db->query("SELECT id, nom FROM parcelles ORDER BY nom");
-while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
-    $selected = ($parcelle['id'] == $parcelle_filter) ? 'selected' : '';
-    echo "<option value='" . htmlspecialchars($parcelle['id']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
-}
-?>
+                        $parcelles = $db->query("SELECT DISTINCT nom FROM parcelles ORDER BY nom");
+                        while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
+                            $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
+                            echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
+                        }
+                        ?>
+                    </select>
+                    <select name="culture" style="width:100%;">
+                        <option value="">Toutes les cultures</option>
+                        <?php
+                        $cultures = $db->query("SELECT DISTINCT culture FROM parcelles ORDER BY culture");
+                        while ($culture = $cultures->fetchArray(SQLITE3_ASSOC)) {
+                            $selected = ($culture['culture'] == $culture_filter) ? 'selected' : '';
+                            echo "<option value='" . htmlspecialchars($culture['culture']) . "' $selected>" . htmlspecialchars($culture['culture']) . "</option>";
+                        }
+                        ?>
                     </select>
                 </div>
                 <button type="submit">Appliquer les filtres</button>
@@ -266,6 +292,7 @@ else: ?>
                     <div class="report-meta">
                         <span>Ilot: <b><?= htmlspecialchars($intervention['parcelle_ilot'])?></b></span>
                         <span>Parcelle: <b><?= htmlspecialchars($intervention['parcelle_parcelle'])?></b></span>
+                        <span>Intervenant: <b><?= htmlspecialchars($intervention['intervenant_siret'])?></b></span>
                         <span>Surface: <b><?= htmlspecialchars($intervention['surface'])?> ha</b></span>
                         <span>Culture: <b><?= htmlspecialchars_decode($intervention['type_culture'])?></b></span>
                     </div>
@@ -355,7 +382,7 @@ endif; ?>
         <?php if ($total_pages > 1): ?>
         <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem; margin-bottom: 4rem;">
             <?php for ($i = 1; $i <= $total_pages; $i++): ?>
-            <a href="?page=<?= $i?><?= $annee_filter ? '&annee=' . urlencode($annee_filter) : ''?><?= $parcelle_filter ? '&parcelle=' . urlencode($parcelle_filter) : ''?>"
+            <a href="?page=<?= $i?><?= $annee_filter ? '&annee=' . urlencode($annee_filter) : ''?><?= $parcelle_filter ? '&parcelle=' . urlencode($parcelle_filter) : ''?><?= $culture_filter ? '&parcelle=' . urlencode($culture_filter) : ''?>"
                 style="padding: 0.5rem 1rem; border-radius: var(--radius); text-decoration: none; <?=($i == $page) ? 'background: var(--primary-color); color: white;' : 'background: white; color: var(--primary-color); border: 1px solid var(--primary-color);'?>">
                 <?= $i?>
             </a>
