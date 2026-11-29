@@ -43,7 +43,7 @@ $query = "
     JOIN 
         engrais e ON ie.engrais_id = e.id
     " . ($annee_filter ? "AND p.annee_culturale = :annee_culturale " : "") . "
-    " . ($parcelle_filter ? "AND p.id = :parcelle_id " : "") . "
+    " . ($parcelle_filter ? "AND p.nom = :parcelle_nom " : "") . "
     ORDER BY 
         p.nom, p.annee_culturale, ie.date
 ";
@@ -53,7 +53,7 @@ if ($annee_filter) {
     $stmt->bindValue(':annee_culturale', $annee_filter, SQLITE3_INTEGER);
 }
 if ($parcelle_filter) {
-    $stmt->bindValue(':parcelle_id', $parcelle_filter, SQLITE3_INTEGER);
+    $stmt->bindValue(':parcelle_nom', $parcelle_filter, SQLITE3_TEXT);
 }
 $result = $stmt->execute();
 
@@ -171,8 +171,8 @@ while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
                         <?php
 $parcelles = $db->query("SELECT id, nom FROM parcelles ORDER BY nom");
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
-    $selected = ($parcelle['id'] == $parcelle_filter) ? 'selected' : '';
-    echo "<option value='" . htmlspecialchars($parcelle['id']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
+    $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
+    echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
 }
 ?>
                     </select>
