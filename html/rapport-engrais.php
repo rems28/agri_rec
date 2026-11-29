@@ -18,7 +18,7 @@ $query = "
     SELECT 
         ie.id AS intervention_id,
         STRFTIME('%d/%m/%Y', ie.date) AS date,
-        ie.annee_culturale,
+        p.annee_culturale,
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.ilot AS parcelle_ilot,
@@ -42,15 +42,15 @@ $query = "
         parcelles p ON ie.parcelle_id = p.id
     JOIN 
         engrais e ON ie.engrais_id = e.id
-    " . ($annee_filter ? "AND ie.annee_culturale = :annee_culturale " : "") . "
+    " . ($annee_filter ? "AND p.annee_culturale = :annee_culturale " : "") . "
     " . ($parcelle_filter ? "AND p.id = :parcelle_id " : "") . "
     ORDER BY 
-        p.nom, ie.annee_culturale, ie.date
+        p.nom, p.annee_culturale, ie.date
 ";
 
 $stmt = $db->prepare($query);
 if ($annee_filter) {
-    $stmt->bindValue(':annee_culturale', $annee_filter, SQLITE3_TEXT);
+    $stmt->bindValue(':annee_culturale', $annee_filter, SQLITE3_INTEGER);
 }
 if ($parcelle_filter) {
     $stmt->bindValue(':parcelle_id', $parcelle_filter, SQLITE3_INTEGER);
@@ -155,7 +155,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                     <select name="annee" style="width:100%;">
                         <option value="">Toutes les années</option>
                         <?php
-$annees = $db->query("SELECT DISTINCT annee_culturale FROM interventions_engrais ORDER BY annee_culturale");
+$annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale");
 while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
     $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
     echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
