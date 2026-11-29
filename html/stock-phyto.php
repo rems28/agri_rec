@@ -43,7 +43,7 @@ if ($annee_filter) {
 }
 
 $query .= " GROUP BY p.annee_culturale, pp.nom
-            ORDER BY p.annee_culturale, pp.nom";
+            ORDER BY p.annee_culturale DESC, pp.nom";
 
 try {
     $stmt = $db->prepare($query);
@@ -170,17 +170,15 @@ catch (Exception $e) {
                 <div>
                     <form method="get" style="display: flex; gap: 1rem; align-items: flex-end;">
                         <div class="flex-inline">
-                            <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Année
-                                Culturale</label>
+                            <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Année culturale</label>
                             <select name="annee" style="width:100%;max-width:200px;">
                                 <option value="">Toutes les années</option>
                                 <?php
-        $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
-        while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
-            $selected = ($annee['parcelle_annee_culturale'] == $annee_filter) ? 'selected' : '';
-            echo "<option value='" . htmlspecialchars($annee['parcelle_annee_culturale']) . "' $selected>" . htmlspecialchars($annee['parcelle_annee_culturale']) . "</option>";
-        }
-        ?>
+                                $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
+                                while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
+                                    $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
+                                    echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
+                                } ?>
                             </select>
                         </div>
                         <div style="flex:1;">
