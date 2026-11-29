@@ -19,7 +19,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         switch ($_POST['action']) {
             case 'create':
                 $parcelle_id = intval($_POST['parcelle_id']);
-                $annee_culturale = intval($_POST['annee_culturale']);
                 $pourcentage = intval($_POST['pourcentage']);
                 $stade = clean_input($_POST['stade']);
                 $intervenant_id = intval($_POST['intervenant_id']);
@@ -34,9 +33,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $db->exec('BEGIN TRANSACTION');
 
-                $stmt = $db->prepare('INSERT INTO interventions_phytosanitaires (parcelle_id, annee_culturale, pourcentage, stade, intervenant_id, date_debut, date_fin) VALUES (:parcelle_id, :annee_culturale, :pourcentage, :stade, :intervenant_id, :date_debut, :date_fin)');
+                $stmt = $db->prepare('INSERT INTO interventions_phytosanitaires (parcelle_id, pourcentage, stade, intervenant_id, date_debut, date_fin) VALUES (:parcelle_id, :pourcentage, :stade, :intervenant_id, :date_debut, :date_fin)');
                 $stmt->bindValue(':parcelle_id', $parcelle_id, SQLITE3_INTEGER);
-                $stmt->bindValue(':annee_culturale', $annee_culturale, SQLITE3_INTEGER);
                 $stmt->bindValue(':pourcentage', $pourcentage, SQLITE3_FLOAT);
                 $stmt->bindValue(':stade', $stade, SQLITE3_TEXT);
                 $stmt->bindValue(':intervenant_id', $intervenant_id, SQLITE3_INTEGER);
@@ -84,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $parcelles = $db->query('SELECT * FROM parcelles ORDER BY nom');
 $produits = $db->query('SELECT * FROM produits_phytosanitaires ORDER BY nom');
 $intervenants = $db->query('SELECT * FROM intervenants ORDER BY nom');
-$interventions = $db->query('SELECT ip.*, p.nom AS parcelle_nom, p.surface, p.ilot AS parcelle_ilot, p.parcelle AS parcelle_parcelle, i.nom AS intervenant_nom
+$interventions = $db->query('SELECT ip.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.surface, p.ilot AS parcelle_ilot, p.parcelle AS parcelle_parcelle, i.nom AS intervenant_nom
                              FROM interventions_phytosanitaires ip
                              JOIN parcelles p ON ip.parcelle_id = p.id
                              LEFT JOIN intervenants i ON ip.intervenant_id = i.id
@@ -190,17 +188,6 @@ while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                             <?php
 endwhile; ?>
                         </select>
-                    </div>
-                    <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Année culturale</label>
-                        <input type="number"
-                            name="annee_culturale"
-                            min="<?php echo date(" Y") - 1; ?>"
-                            max="<?php echo date("Y") + 3; ?>"
-                            step="1"
-                            value="<?php echo date("Y"); ?>"
-                            required
-                            style="width:100%;">
                     </div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Pourcentage réalisé de la parcelle (%)</label>
@@ -314,7 +301,7 @@ endwhile; ?>
                         <?php while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
                             <td><span class="badge" style="background: var(--primary-color); color: white;">
-                                    <?php echo htmlspecialchars($intervention['annee_culturale']); ?>
+                                    <?php echo htmlspecialchars($intervention['parcelle_annee_culturale']); ?>
                                 </span>
                             </td>
                             <td>
