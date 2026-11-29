@@ -47,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db->exec("CREATE TABLE IF NOT EXISTS parcelles (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         nom TEXT NOT NULL,
+        annee_culturale INTEGER NOT NULL,
         ilot INTEGER NOT NULL,
         parcelle INTEGER NOT NULL,
         surface REAL NOT NULL,
@@ -90,7 +91,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         date_debut DATE NOT NULL,
         date_fin DATE NOT NULL,
         pourcentage REAL NOT NULL,
-        annee_culturale INTEGER NOT NULL,
         stade TEXT NOT NULL,
         intervenant_id INTEGER,
         FOREIGN KEY (intervenant_id) REFERENCES intervenants(id),

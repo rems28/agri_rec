@@ -24,15 +24,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         switch ($_POST["action"]) {
             case "create":
                 $nom = clean_input($_POST["nom"]);
+                $annee_culturale = intval($_POST["annee_culturale"]);
                 $ilot = intval($_POST["ilot"]);
                 $parcelle = intval($_POST["parcelle"]);
                 $surface = floatval($_POST["surface"]);
                 $culture = clean_input($_POST["culture"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO parcelles (nom, ilot, parcelle, surface, culture) VALUES (:nom, :ilot, :parcelle, :surface, :culture)",
+                    "INSERT INTO parcelles (nom, annee_culturale, ilot, parcelle, surface, culture) VALUES (:nom, :annee_culturale, :ilot, :parcelle, :surface, :culture)",
                 );
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
+                $stmt->bindValue(":annee_culturale", $ilot, SQLITE3_INTEGER);
                 $stmt->bindValue(":ilot", $ilot, SQLITE3_INTEGER);
                 $stmt->bindValue(":parcelle", $parcelle, SQLITE3_INTEGER);
                 $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
@@ -43,16 +45,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             case "update":
                 $id = intval($_POST["id"]);
                 $nom = clean_input($_POST["nom"]);
+                $anne_culturale = intval($_POST["annee_culturale"]);
                 $ilot = intval($_POST["ilot"]);
                 $parcelle = intval($_POST["parcelle"]);
                 $surface = floatval($_POST["surface"]);
                 $culture = clean_input($_POST["culture"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE parcelles SET nom = :nom, ilot = :ilot, parcelle = :parcelle, surface = :surface, culture = :culture WHERE id = :id",
+                    "UPDATE parcelles SET nom = :nom, annee_culturale = :annee_culturale, ilot = :ilot, parcelle = :parcelle, surface = :surface, culture = :culture WHERE id = :id",
                 );
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
+                $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
                 $stmt->bindValue(":ilot", $ilot, SQLITE3_INTEGER);
                 $stmt->bindValue(":parcelle", $parcelle, SQLITE3_INTEGER);
                 $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
@@ -124,6 +128,12 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                     <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Année culturale</label>
+                        <input type="text" name="annee_culturale" value="<?php echo date("Y") + 1; ?>" required style="width:100%;">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
+                    <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° Ilot</label>
                         <input type="number" name="ilot" step="1" placeholder="ex: 12" required style="width:100%;">
                     </div>
@@ -165,6 +175,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                     <thead>
                         <tr>
                             <th>Nom</th>
+                            <th>Année culturale</th>
                             <th>N°Ilot</th>
                             <th>N°Parcelle</th>
                             <th>Surface (ha)</th>
@@ -176,6 +187,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                         <?php while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
                             <td style="font-weight: 600;"><?php echo htmlspecialchars_decode($parcelle["nom"]); ?></td>
+                            <td><?php echo htmlspecialchars($parcelle["annee_culturale"]); ?></td>
                             <td><?php echo htmlspecialchars($parcelle["ilot"]); ?></td>
                             <td><?php echo htmlspecialchars($parcelle["parcelle"]); ?></td>
                             <td><?php echo htmlspecialchars($parcelle["surface"]); ?> ha</td>
@@ -214,26 +226,30 @@ endwhile; ?>
                         <input type="text" name="nom" id="update_nom" required style="width:100%;">
                     </div>
 
+                    <div style="width: 100%; margin-bottom: 1rem;">
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Année culturale</label>
+                        <input type="text" name="annee_culturale" id="update_annee_culturale" required style="width:auto;">
+                    </div>
+
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1rem;">
                         <div>
                             <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°Ilot</label>
-                            <input type="number" name="ilot" id="update_ilot" step="1" required style="width:100%;">
+                            <input type="number" name="ilot" id="update_ilot" step="1" required style="width:auto;">
                         </div>
                         <div>
                             <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°Parcelle</label>
-                            <input type="number" name="parcelle" id="update_parcelle" step="1" required style="width:100%;">
+                            <input type="number" name="parcelle" id="update_parcelle" step="1" required style="width:auto;">
                         </div>
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1rem;">
                         <div>
                             <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Surface</label>
-                            <input type="number" name="surface" id="update_surface" step="0.01" required
-                                style="width:100%;">
+                            <input type="number" name="surface" id="update_surface" step="0.01" required style="width:auto;">
                         </div>
                         <div>
                             <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Culture</label>
-                            <input type="text" name="culture" id="update_culture" required style="width:100%;"
+                            <input type="text" name="culture" id="update_culture" required style="width:auto;"
                             onkeyup="if(this.value.length>=2)this.setAttribute('list','listecultures');"
                             onkeydown="if(this.value.length<2||event.keyCode==8)this.removeAttribute('list');"
                             onblur="fillFromCulture('update_culture')">
@@ -255,6 +271,7 @@ endwhile; ?>
             document.getElementById('updateFormBackdrop').style.display = 'flex';
             document.getElementById('update_id').value = parcelle.id;
             document.getElementById('update_nom').value = htmlSpecialCharsDecode(parcelle.nom);
+            document.getElementById('update_annee_culturale').value = parcelle.annee_culturale;
             document.getElementById('update_ilot').value = parcelle.ilot;
             document.getElementById('update_parcelle').value = parcelle.parcelle;
             document.getElementById('update_surface').value = parcelle.surface;

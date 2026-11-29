@@ -22,20 +22,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $engrais_id = intval($_POST["engrais_id"]);
                 $date = clean_input($_POST["date"]);
                 $quantite = floatval($_POST["quantite"]);
-                $annee_culturale = intval($_POST["annee_culturale"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO interventions_engrais (parcelle_id, engrais_id, date, quantite, annee_culturale) VALUES (:parcelle_id, :engrais_id, :date, :quantite, :annee_culturale)",
+                    "INSERT INTO interventions_engrais (parcelle_id, engrais_id, date, quantite) VALUES (:parcelle_id, :engrais_id, :date, :quantite)",
                 );
                 $stmt->bindValue(":parcelle_id", $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":engrais_id", $engrais_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":date", $date, SQLITE3_TEXT);
                 $stmt->bindValue(":quantite", $quantite, SQLITE3_FLOAT);
-                $stmt->bindValue(
-                    ":annee_culturale",
-                    $annee_culturale,
-                    SQLITE3_INTEGER,
-                );
                 $stmt->execute();
                 break;
 
@@ -45,21 +39,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $engrais_id = intval($_POST["engrais_id"]);
                 $date = clean_input($_POST["date"]);
                 $quantite = floatval($_POST["quantite"]);
-                $annee_culturale = intval($_POST["annee_culturale"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE interventions_engrais SET parcelle_id = :parcelle_id, engrais_id = :engrais_id, date = :date, quantite = :quantite, annee_culturale = :annee_culturale WHERE id = :id",
-                );
+                    "UPDATE interventions_engrais SET parcelle_id = :parcelle_id, engrais_id = :engrais_id, date = :date, quantite = :quantite WHERE id = :id",);
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":parcelle_id", $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":engrais_id", $engrais_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":date", $date, SQLITE3_TEXT);
                 $stmt->bindValue(":quantite", $quantite, SQLITE3_FLOAT);
-                $stmt->bindValue(
-                    ":annee_culturale",
-                    $annee_culturale,
-                    SQLITE3_INTEGER,
-                );
+                
                 $stmt->execute();
                 break;
 
@@ -140,7 +128,7 @@ $interventions = $db->query('SELECT ie.*, p.nom as parcelle_nom, e.nom as engrai
 $parcelles->reset();
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                             <option value="<?php echo $parcelle["id"]; ?>">
-                                <?php echo htmlspecialchars_decode($parcelle["nom"]); ?> (<?php echo htmlspecialchars_decode($parcelle["surface"]); ?> ha)
+                                <?php echo htmlspecialchars_decode($parcelle["nom"]); ?> (<?php echo htmlspecialchars_decode($parcelle["surface"]); ?> ha <?php echo htmlspecialchars_decode($parcelle["culture"]); ?> <?php echo htmlspecialchars_decode($parcelle["annee_culturale"]); ?>)
                             </option>
                             <?php
 endwhile; ?>
@@ -179,18 +167,6 @@ endwhile; ?>
                         <input type="number" name="quantite" step="0.01" placeholder="ex: 150" required
                             style="width:100%;">
                     </div>
-                    <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Année
-                            culturale</label>
-                        <input type="number"
-                          name="annee_culturale"
-                          min="<?php echo date(" Y") - 1; ?>"
-                          max="<?php echo date("Y") + 3; ?>"
-                          step="1"
-                          value="<?php echo date("Y"); ?>"
-                          required
-                          style="width:100%;">
-                    </div>
                 </div>
 
                 <div style="margin-top: 1.5rem; text-align: right; width: 100%;">
@@ -219,7 +195,7 @@ $interventions->reset();
 while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
                             <td><span style="font-weight: 600; color: var(--primary-color);">
-                                    <?php echo htmlspecialchars($intervention["annee_culturale"]); ?>
+                                    <?php echo htmlspecialchars($intervention["parcelle_annee_culturale"]); ?>
                                 </span></td>
                             <td>
                                 <?php echo htmlspecialchars_decode($intervention["parcelle_nom"]); ?>
@@ -272,7 +248,7 @@ endwhile; ?>
 $parcelles->reset();
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                                 <option value="<?php echo $parcelle["id"]; ?>">
-                                    <?php echo htmlspecialchars_decode($parcelle["nom"]); ?> (<?php echo htmlspecialchars_decode($parcelle["surface"]); ?> ha)
+                                    <?php echo htmlspecialchars_decode($parcelle["nom"]); ?> (<?php echo htmlspecialchars_decode($parcelle["surface"]); ?> ha <?php echo htmlspecialchars_decode($parcelle["culture"]); ?> <?php echo htmlspecialchars_decode($parcelle["annee_culturale"]); ?>)
                                 </option>
                                 <?php
 endwhile; ?>
@@ -293,8 +269,7 @@ endwhile; ?>
                         </div>
                     </div>
 
-                    <div
-                        style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: 100%; margin-bottom: 1.5rem;">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: 100%; margin-bottom: 1.5rem;">
                         <div>
                             <label style="font-size: 0.8rem; font-weight: 600;">Date</label>
                             <input type="date" name="date" id="update_date" required style="width:100%;">
@@ -302,15 +277,6 @@ endwhile; ?>
                         <div>
                             <label style="font-size: 0.8rem; font-weight: 600;">Quantité</label>
                             <input type="number" name="quantite" id="update_quantite" step="0.01" required
-                                style="width:100%;">
-                        </div>
-                        <div>
-                            <label style="font-size: 0.8rem; font-weight: 600;">Année</label>
-                            <input type="number" name="annee_culturale" id="update_annee_culturale"
-                                min="<?php echo date(" Y") - 1; ?>"
-                                max="<?php echo date("Y") + 3; ?>"
-                                step="1"
-                                required
                                 style="width:100%;">
                         </div>
                     </div>
@@ -332,7 +298,6 @@ endwhile; ?>
             document.getElementById('update_engrais_id').value = intervention.engrais_id;
             document.getElementById('update_date').value = intervention.date;
             document.getElementById('update_quantite').value = intervention.quantite;
-            document.getElementById('update_annee_culturale').value = intervention.annee_culturale;
         }
 
         function hideUpdateForm() {
