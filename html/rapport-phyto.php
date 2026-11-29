@@ -233,8 +233,7 @@ $total_pages = ceil($total_interventions / $limit);
             <div style="margin-top: 2rem;">
             <form method="get" style="display: flex; gap: 1rem; align-items: flex-end;">
                 <div style="flex:1;">
-                    <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Année
-                        Culturale</label>
+                    <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Année Culturale</label>
                     <select name="annee" style="width:100%;">
                         <option value="">Toutes les années</option>
                         <?php
@@ -247,8 +246,7 @@ $total_pages = ceil($total_interventions / $limit);
                     </select>
                 </div>
                 <div style="flex:1;">
-                    <label
-                        style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Parcelle</label>
+                    <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Parcelle</label>
                     <select name="parcelle" style="width:100%;">
                         <option value="">Toutes les parcelles</option>
                         <?php
@@ -259,6 +257,8 @@ $total_pages = ceil($total_interventions / $limit);
                         }
                         ?>
                     </select>
+                </div>
+                <div style="flex:1;">
                     <select name="culture" style="width:100%;">
                         <option value="">Toutes les cultures</option>
                         <?php
