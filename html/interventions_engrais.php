@@ -23,9 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $date = clean_input($_POST["date"]);
                 $quantite = floatval($_POST["quantite"]);
 
-                $stmt = $db->prepare(
-                    "INSERT INTO interventions_engrais (parcelle_id, engrais_id, date, quantite) VALUES (:parcelle_id, :engrais_id, :date, :quantite)",
-                );
+                $stmt = $db->prepare("INSERT INTO interventions_engrais (parcelle_id, engrais_id, date, quantite) VALUES (:parcelle_id, :engrais_id, :date, :quantite)",);
                 $stmt->bindValue(":parcelle_id", $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":engrais_id", $engrais_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":date", $date, SQLITE3_TEXT);
@@ -69,7 +67,7 @@ $parcelles = $db->query("SELECT * FROM parcelles ORDER BY nom");
 
 $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
 
-$interventions = $db->query('SELECT ie.*, p.nom as parcelle_nom, e.nom as engrais_nom, e.unite as engrais_unite
+$interventions = $db->query('SELECT ie.*, p.nom as parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, e.nom as engrais_nom, e.unite as engrais_unite
                              FROM interventions_engrais ie
                              JOIN parcelles p ON ie.parcelle_id = p.id
                              JOIN engrais e ON ie.engrais_id = e.id
