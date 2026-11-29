@@ -34,7 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     "INSERT INTO parcelles (nom, annee_culturale, ilot, parcelle, surface, culture) VALUES (:nom, :annee_culturale, :ilot, :parcelle, :surface, :culture)",
                 );
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
-                $stmt->bindValue(":annee_culturale", $ilot, SQLITE3_INTEGER);
+                $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
                 $stmt->bindValue(":ilot", $ilot, SQLITE3_INTEGER);
                 $stmt->bindValue(":parcelle", $parcelle, SQLITE3_INTEGER);
                 $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
