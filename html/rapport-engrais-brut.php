@@ -46,7 +46,7 @@ $query = "
     JOIN 
         engrais e ON ie.engrais_id = e.id
     " . ($annee_filter ? "AND p.annee_culturale = :annee_culturale " : "") . "
-    " . ($parcelle_filter ? "AND p.id = :parcelle_id " : "") . "
+    " . ($parcelle_filter ? "AND p.nom = :parcelle_nom " : "") . "
     " . ($culture_filter ? "AND p.culture = :parcelle_culture " : "") . "
     ORDER BY 
         p.nom, p.annee_culturale DESC, p.culture, ie.date
