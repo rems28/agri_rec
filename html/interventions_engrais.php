@@ -63,7 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     header("Location: interventions_engrais.php");
 }
 
-$parcelles = $db->query("SELECT * FROM parcelles ORDER BY nom");
+$parcelles = $db->query("SELECT * FROM parcelles ORDER BY annee_culturale DESC, nom");
 
 $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
 
@@ -71,7 +71,7 @@ $interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_cultura
                              FROM interventions_engrais ie
                              JOIN parcelles p ON ie.parcelle_id = p.id
                              JOIN engrais e ON ie.engrais_id = e.id
-                             ORDER BY ie.date, p.nom');
+                             ORDER BY ie.date DESC, p.nom');
 ?>
 
 <!DOCTYPE html>
