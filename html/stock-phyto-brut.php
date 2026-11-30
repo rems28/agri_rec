@@ -21,6 +21,7 @@ $query = "
         pp.amm AS produit_amm,
         SUM(dip.volume_total) AS volume_total,
         u.entity,
+        u.siret,
         u.telepac
     FROM
         interventions_phytosanitaires ip, users u
