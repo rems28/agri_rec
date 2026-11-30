@@ -179,7 +179,7 @@ catch (Exception $e) {
                         
                     </form>
                 </div>
-                <div style="flex:1; margin-top:20px; text-align:right"><a class="button" autofocus href="stock-phyto-brut.php?annee=<?php echo $annee_filter; ?>" target="_blank">Imprimer le rapport</a></div>
+                <div style="flex:1; margin-top:20px; text-align:right"><a class="button" autofocus href="stock-phyto-brut.php?annee=<?= htmlspecialchars($annee_filter); ?>" target="_blank">Imprimer le rapport</a></div>
             </div>
 
         </section>

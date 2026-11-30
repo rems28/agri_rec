@@ -152,7 +152,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
         </div>
 
         <section class="card" style="margin-bottom: 3rem;">
-            <h3 style="display: inline">Filtrer le rapport</h3><a class="button" autofocus style="margin-left: 20px" href="rapport-engrais-brut.php?annee=<?php echo $annee_filter; ?>&parcelle=<?php echo $parcelle_filter; ?>&culture=<?php echo $culture_filter; ?>" target="_blank">Imprimer le rapport</a>
+            <h3 style="display: inline">Filtrer le rapport</h3><a class="button" autofocus style="margin-left: 20px" href="rapport-engrais-brut.php?annee=<?= htmlspecialchars($annee_filter); ?>&parcelle=<?= htmlspecialchars($parcelle_filter); ?>&culture=<?= htmlspecialchars($culture_filter); ?>" target="_blank">Imprimer le rapport</a>
             <div style="margin-top: 2rem;">
             <form method="get" style="display: flex; gap: 1rem; align-items: flex-end;">
                 <div style="flex:1;">

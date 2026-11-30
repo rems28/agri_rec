@@ -94,7 +94,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
     </head>
     <body>
         <h1>Registre des interventions engrais</h1>
-        <h2><?php echo $interventions[0]['entity']; ?> - Telepac: <?php echo $interventions[0]['telepac']; ?> - SIRET: <?php echo $interventions[0]['siret']; ?></h2>
+        <h2><?= htmlspecialchars($interventions[0]['entity']); ?> - Telepac: <?= htmlspecialchars($interventions[0]['telepac']); ?> - SIRET: <?= htmlspecialchars($interventions[0]['siret']); ?></h2>
         <!-- Formulaire de tri -->
         <form method="get">
             <select name="annee">

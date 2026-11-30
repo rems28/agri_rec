@@ -125,7 +125,7 @@ $interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_cultura
                             <?php
 $parcelles->reset();
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
-                            <option value="<?php echo $parcelle["id"]; ?>">
+                            <option value="<?= htmlspecialchars($parcelle["id"]); ?>">
                                 <?= htmlspecialchars($parcelle["nom"]); ?> (<?= htmlspecialchars($parcelle["surface"]); ?> ha <?= htmlspecialchars($parcelle["culture"]); ?> <?= htmlspecialchars($parcelle["annee_culturale"]); ?>)
                             </option>
                             <?php
@@ -141,7 +141,7 @@ endwhile; ?>
                             <?php
 $engrais->reset();
 while ($eng = $engrais->fetchArray(SQLITE3_ASSOC)): ?>
-                            <option value="<?php echo $eng["id"]; ?>">
+                            <option value="<?= htmlspecialchars($eng["id"]); ?>">
                                 <?= htmlspecialchars($eng["nom"]); ?> (<?= htmlspecialchars($eng["unite"]); ?>)
                             </option>
                             <?php
@@ -226,7 +226,7 @@ while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): ?>
                                         onclick='showUpdateForm(<?php echo json_encode($intervention); ?>)'>Modifier</button>
                                     <form method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="delete">
-                                        <input type="hidden" name="id" value="<?php echo $intervention["id"]; ?>">
+                                        <input type="hidden" name="id" value="<?= htmlspecialchars($intervention["id"]); ?>">
                                         <button type="submit" class="danger"
                                             onclick="return confirm('Supprimer cette intervention ?');">Supprimer</button>
                                     </form>
@@ -257,7 +257,7 @@ endwhile; ?>
                                 <?php
 $parcelles->reset();
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
-                                <option value="<?php echo $parcelle["id"]; ?>">
+                                <option value="<?= htmlspecialchars($parcelle["id"]); ?>">
                                     <?= htmlspecialchars($parcelle["nom"]); ?> (<?= htmlspecialchars($parcelle["surface"]); ?> ha <?= htmlspecialchars($parcelle["culture"]); ?> <?= htmlspecialchars($parcelle["annee_culturale"]); ?>)
                                 </option>
                                 <?php
@@ -270,7 +270,7 @@ endwhile; ?>
                                 <?php
 $engrais->reset();
 while ($eng = $engrais->fetchArray(SQLITE3_ASSOC)): ?>
-                                <option value="<?php echo $eng["id"]; ?>">
+                                <option value="<?= htmlspecialchars($eng["id"]); ?>">
                                     <?= htmlspecialchars($eng["nom"]); ?> (<?= htmlspecialchars($eng["unite"]); ?>)
                                 </option>
                                 <?php

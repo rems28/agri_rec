@@ -145,7 +145,7 @@ $intervenants = $db->query("SELECT * FROM intervenants");
                                         onclick="showUpdateForm(<?= htmlspecialchars(json_encode($intervenant)); ?>)">Modifier</button>
                                     <form method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="delete">
-                                        <input type="hidden" name="id" value="<?php echo $intervenant["id"]; ?>">
+                                        <input type="hidden" name="id" value="<?= htmlspecialchars($intervenant["id"]); ?>">
                                         <button type="submit" class="danger"
                                             onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet intervenant ?');">Supprimer</button>
                                     </form>

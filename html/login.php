@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php if (isset($error)): ?>
         <div
             style="background: rgba(239, 35, 60, 0.1); color: #ef233c; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: left;">
-            <?php echo $error; ?>
+            <?= htmlspecialchars($error); ?>
         </div>
         <?php
 endif; ?>

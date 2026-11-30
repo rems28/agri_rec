@@ -116,7 +116,7 @@ $interventions = $db->query('SELECT ip.*, p.nom AS parcelle_nom, p.annee_cultura
 $produits->reset();
 while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
 ?>
-                                <option value="<?php echo $produit['id']; ?>"><?= htmlspecialchars($produit['nom']); ?>
+                                <option value="<?= htmlspecialchars($produit['id']); ?>"><?= htmlspecialchars($produit['nom']); ?>
                                 <?php if ($produit['unite_emballage'] !== '') { ?> (<?= htmlspecialchars($produit['unite_emballage']); ?>) <?php } ?>
                                 </option>
                             <?php
@@ -182,8 +182,8 @@ endwhile; ?>
                             <?php
 $parcelles->reset();
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
-                            <option value="<?php echo $parcelle['id']; ?>">
-                                <?= htmlspecialchars($parcelle['nom']); ?> (<?php echo $parcelle['surface']; ?> ha <?= htmlspecialchars($parcelle["culture"]); ?> <?= htmlspecialchars($parcelle["annee_culturale"]); ?>)
+                            <option value="<?= htmlspecialchars($parcelle['id']); ?>">
+                                <?= htmlspecialchars($parcelle['nom']); ?> (<?= htmlspecialchars($parcelle['surface']); ?> ha <?= htmlspecialchars($parcelle["culture"]); ?> <?= htmlspecialchars($parcelle["annee_culturale"]); ?>)
                             </option>
                             <?php
 endwhile; ?>
@@ -226,7 +226,7 @@ endwhile; ?>
                             <?php
 $intervenants->reset();
 while ($intervenant = $intervenants->fetchArray(SQLITE3_ASSOC)): ?>
-                            <option value="<?php echo $intervenant['id']; ?>">
+                            <option value="<?= htmlspecialchars($intervenant['id']); ?>">
                                 <?= htmlspecialchars($intervenant['nom']); ?>
                             </option>
                             <?php
@@ -250,7 +250,7 @@ endwhile; ?>
                                     <?php
 $produits->reset();
 while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): ?>
-                                    <option value="<?php echo $produit['id']; ?>">
+                                    <option value="<?= htmlspecialchars($produit['id']); ?>">
                                         <?= htmlspecialchars($produit['nom']); ?>
                                         <?php if ($produit['unite_emballage'] !== '') { ?> (<?= htmlspecialchars($produit['unite_emballage']); ?>) <?php } ?>
                                     </option>
@@ -372,7 +372,7 @@ endwhile; ?>
                             <td style="text-align: right;">
                                 <form method="post" style="display:inline;">
                                     <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="id" value="<?php echo $intervention['id']; ?>">
+                                    <input type="hidden" name="id" value="<?= htmlspecialchars($intervention['id']); ?>">
                                     <button type="submit" class="danger"
                                         onclick="return confirm('Supprimer cette intervention ?');">Supprimer</button>
                                 </form>
