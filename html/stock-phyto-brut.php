@@ -18,6 +18,7 @@ $query = "
         p.annee_culturale,
         pp.nom AS produit_nom,
         pp.unite_emballage AS produit_unite,
+        pp.type_produit AS produit_type,
         pp.amm AS produit_amm,
         SUM(dip.volume_total) AS volume_total,
         u.entity,
@@ -136,6 +137,7 @@ try {
                     </tr>
                     <tr>
                         <th>Produit</th>
+                        <th>Type de produit</th>
                         <th>AMM</th>
                         <th>Volume total</th>
                     </tr>
@@ -144,6 +146,7 @@ try {
                     <?php foreach ($intervention['interventions'] as $detail) : ?>
                         <tr>
                             <td><?= htmlspecialchars_decode($detail['produit_nom']) ?></td>
+                            <td><?= htmlspecialchars($detail['produit_type'])?></td>
                             <td><?= htmlspecialchars($detail['produit_amm']) ?></td>
                             <td><?= htmlspecialchars($detail['volume_total']) ?> <?= htmlspecialchars($detail['produit_unite']) ?></td>
                         </tr>
