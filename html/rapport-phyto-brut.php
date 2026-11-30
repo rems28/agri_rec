@@ -95,6 +95,10 @@ try {
     // Stocker les interventions groupées
     $interventions = [];
 
+    $entity  = '';
+    $telepac = '';
+    $siret   = '';
+
     while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
         $key = $row['parcelle_annee_culturale'] . '_' . $row['parcelle_nom'];
 
@@ -176,7 +180,7 @@ $total_pages = ceil($total_interventions / $limit);
 </head>
 <body>
     <h1>Registre des interventions phytosanitaires</h1>
-    <h2><?php echo $entity; ?> - Telepac: <?php echo $telepac; ?> - SIRET: <?php echo $siret; ?></h2>
+    <h2><?php htmlspecialchars($entity); ?> - Telepac: <?php htmlspecialchars($telepac); ?> - SIRET: <?php htmlspeciachars($siret); ?></h2>
     <br>
     <!-- Formulaire de tri -->
     <form method="get">
@@ -196,7 +200,7 @@ $total_pages = ceil($total_interventions / $limit);
             $parcelles = $db->query("SELECT DISTINCT nom FROM parcelles ORDER BY nom");
             while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
                 $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
-                echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
+                echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars($parcelle['nom']) . "</option>";
             }
             ?>
         </select>
@@ -223,11 +227,11 @@ $total_pages = ceil($total_interventions / $limit);
                     <tr>
                         <th colspan="7">
                             Année culturale: <?= htmlspecialchars($intervention['parcelle_annee_culturale']) ?> |
-                            Parcelle : <?= htmlspecialchars_decode($intervention['parcelle_nom']) ?> <br/>
+                            Parcelle : <?= htmlspecialchars($intervention['parcelle_nom']) ?> <br/>
                             N°Ilot PAC: <?= htmlspecialchars($intervention['parcelle_ilot']) ?> |
-                            N°Parcelle PAC: <?= htmlspecialchars_decode($intervention['parcelle_parcelle']) ?> <br/>
+                            N°Parcelle PAC: <?= htmlspecialchars($intervention['parcelle_parcelle']) ?> <br/>
                             Surface : <?= htmlspecialchars($intervention['surface']) ?> ha |
-                            Culture : <?= htmlspecialchars_decode($intervention['type_culture']) ?>
+                            Culture : <?= htmlspecialchars($intervention['type_culture']) ?>
                         </th>
                     </tr>
                     <tr>
@@ -250,15 +254,15 @@ $total_pages = ceil($total_interventions / $limit);
                         <tr>
                             <td><?php if ($detail['date_debut'] !== $last_date_debut) { echo htmlspecialchars($detail['date_debut']); $last_date_debut = $detail['date_debut']; $print='1';} ?></td>
                             <td><?php if ($print == '1') { echo htmlspecialchars($detail['date_fin']);}  ?></td>
-                            <td><?php if ($print == '1') { echo htmlspecialchars_decode($detail['stade']); $print = '0';}  ?></td>
-                            <td><?= htmlspecialchars_decode($detail['produit_nom']) ?></td>
-                            <td><?= htmlspecialchars_decode($detail['produit_type']) ?></td>
+                            <td><?php if ($print == '1') { echo htmlspecialchars($detail['stade']); $print = '0';}  ?></td>
+                            <td><?= htmlspecialchars($detail['produit_nom']) ?></td>
+                            <td><?= htmlspecialchars($detail['produit_type']) ?></td>
                             <td><?= htmlspecialchars($detail['produit_amm']) ?></td>
                             <td><?= htmlspecialchars($detail['volume_total']) ?> <?= htmlspecialchars($detail['produit_unite']) ?></td>
                             <td><?= htmlspecialchars($detail['parcelle_pourcentage']) ?>%</td>
                             <td><?= htmlspecialchars($detail['intervenant_siret'])?></td>
                             <td><?= round($detail['volume_total'] / ($intervention['surface'] * ($detail['parcelle_pourcentage'] / 100)), 3); ?> <?= htmlspecialchars($detail['produit_unite']) ?></td>
-                            <td><?= htmlspecialchars_decode($detail['cible']) ?></td>
+                            <td><?= htmlspecialchars($detail['cible']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
