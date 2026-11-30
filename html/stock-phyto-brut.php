@@ -41,7 +41,7 @@ if ($annee_filter) {
 }
 
 $query .= " GROUP BY p.annee_culturale, pp.nom
-            ORDER BY p.annee_culturale, pp.nom";
+            ORDER BY p.annee_culturale DESC, pp.nom";
 
 try {
     $stmt = $db->prepare($query);
@@ -112,7 +112,7 @@ try {
         <select name="annee">
             <option value="">Toutes les années</option>
             <?php
-            $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale");
+            $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
             while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
                 $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
                 echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
