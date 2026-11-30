@@ -254,7 +254,7 @@ $total_pages = ceil($total_interventions / $limit);
                         $parcelles = $db->query("SELECT DISTINCT nom FROM parcelles ORDER BY nom");
                         while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
                             $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
-                            echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
+                            echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars($parcelle['nom']) . "</option>";
                         }
                         ?>
                     </select>
@@ -288,13 +288,13 @@ else: ?>
             <div class="report-header">
                 <div>
                     <h3 style="margin:0; color: white;">Parcelle :
-                        <?= htmlspecialchars_decode($intervention['parcelle_nom'])?>
+                        <?= htmlspecialchars($intervention['parcelle_nom'])?>
                     </h3>
                     <div class="report-meta">
                         <span>Ilot: <b><?= htmlspecialchars($intervention['parcelle_ilot'])?></b></span>
                         <span>Parcelle: <b><?= htmlspecialchars($intervention['parcelle_parcelle'])?></b></span>
                         <span>Surface: <b><?= htmlspecialchars($intervention['surface'])?> ha</b></span>
-                        <span>Culture: <b><?= htmlspecialchars_decode($intervention['type_culture'])?></b></span>
+                        <span>Culture: <b><?= htmlspecialchars($intervention['type_culture'])?></b></span>
                     </div>
                 </div>
                 <div style="text-align: right;">
@@ -347,7 +347,7 @@ else: ?>
                                 <?php $print = '0';} ?>
                             </td>
                             <td style="font-weight: 500;">
-                                <?= htmlspecialchars_decode($detail['produit_nom'])?>
+                                <?= htmlspecialchars($detail['produit_nom'])?>
                             </td>
                             <td><?= htmlspecialchars($detail['produit_type'])?></td>
                             <td><?= htmlspecialchars($detail['produit_amm'])?></td>
@@ -362,7 +362,7 @@ else: ?>
                                     <?= htmlspecialchars($detail['produit_unite'])?>/ha
                                 </span></td>
                             <td style="color: var(--text-muted); font-size: 0.85rem;">
-                                <?= htmlspecialchars_decode($detail['cible'])?>
+                                <?= htmlspecialchars($detail['cible'])?>
                             </td>
                         </tr>
                         <?php
