@@ -28,6 +28,8 @@ $query = "
         details_interventions_phytosanitaires dip ON ip.id = dip.intervention_id
     JOIN
         produits_phytosanitaires pp ON dip.produit_id = pp.id
+    JOIN
+        parcelles p ON ip.parcelle_id = p.id
 	
 ";
 
