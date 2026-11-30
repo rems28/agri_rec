@@ -140,7 +140,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
             function afficherTotal($annee, $totals) {
         ?>
                 <tr class="total-row">
-                    <td colspan="5">Total pour l'année <?php echo htmlspecialchars($annee); ?></td>
+                    <td colspan="5">Total pour l'année <?= htmlspecialchars($annee); ?></td>
                     <td><?php echo round($totals['NO3'], 2); ?></td>
                     <td><?php echo round($totals['P2O5'], 2); ?></td>
                     <td><?php echo round($totals['K2O'], 2); ?></td>
@@ -174,12 +174,12 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                     <table>
                         <tr>
                             <th>
-                            Année culturale : <?php echo htmlspecialchars($intervention['annee_culturale']); ?> |
-                            Nom Parcelle : <?php echo htmlspecialchars($intervention['parcelle_nom']); ?> <br/>
-                            Ilot PAC: <?php echo htmlspecialchars($intervention['parcelle_ilot']); ?> <br/>
-                            Parcelle PAC : <?php echo htmlspecialchars($intervention['parcelle_parcelle']); ?> <br/>
-                            Surface : <?php echo htmlspecialchars($intervention['parcelle_surface']); ?> |
-                            Culture : <?php echo htmlspecialchars($intervention['type_culture']); ?>
+                            Année culturale : <?= htmlspecialchars($intervention['annee_culturale']); ?> |
+                            Nom Parcelle : <?= htmlspecialchars($intervention['parcelle_nom']); ?> <br/>
+                            Ilot PAC: <?= htmlspecialchars($intervention['parcelle_ilot']); ?> <br/>
+                            Parcelle PAC : <?= htmlspecialchars($intervention['parcelle_parcelle']); ?> <br/>
+                            Surface : <?= htmlspecialchars($intervention['parcelle_surface']); ?> |
+                            Culture : <?= htmlspecialchars($intervention['type_culture']); ?>
                             </th>
                             <th colspan="10" class="emptyth"></th>
                         </tr>
@@ -201,11 +201,11 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                 } ;
                 ?>
                 <tr>
-                    <td><?php echo htmlspecialchars($intervention['date']); ?></td>
-                    <td><?php echo htmlspecialchars($intervention['engrais_nom']); ?></td>
-                    <td><?php echo htmlspecialchars($intervention['engrais_unite']); ?></td>
-                    <td><?php echo htmlspecialchars($intervention['quantite']); ?></td>
-                    <td><?php echo htmlspecialchars($intervention['quantite_par_ha']); ?></td>
+                    <td><?= htmlspecialchars($intervention['date']); ?></td>
+                    <td><?= htmlspecialchars($intervention['engrais_nom']); ?></td>
+                    <td><?= htmlspecialchars($intervention['engrais_unite']); ?></td>
+                    <td><?= htmlspecialchars($intervention['quantite']); ?></td>
+                    <td><?= htmlspecialchars($intervention['quantite_par_ha']); ?></td>
                     <td><?php echo round($intervention['total_NO3'], 2); ?></td>
                     <td><?php echo round($intervention['total_P2O5'], 2); ?></td>
                     <td><?php echo round($intervention['total_K2O'], 2); ?></td>

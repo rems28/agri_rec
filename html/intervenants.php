@@ -137,12 +137,12 @@ $intervenants = $db->query("SELECT * FROM intervenants");
                     <tbody>
                         <?php while ($intervenant = $intervenants->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
-                            <td style="font-weight: 600;"><?php echo htmlspecialchars($intervenant["nom"]); ?></td>
-                            <td><?php echo htmlspecialchars($intervenant["siret"]); ?></td>
+                            <td style="font-weight: 600;"><?= htmlspecialchars($intervenant["nom"]); ?></td>
+                            <td><?= htmlspecialchars($intervenant["siret"]); ?></td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
-                                        onclick="showUpdateForm(<?php echo htmlspecialchars(json_encode($intervenant)); ?>)">Modifier</button>
+                                        onclick="showUpdateForm(<?= htmlspecialchars(json_encode($intervenant)); ?>)">Modifier</button>
                                     <form method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?php echo $intervenant["id"]; ?>">

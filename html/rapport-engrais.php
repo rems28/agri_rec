@@ -266,26 +266,26 @@ else {
         <div class="report-header">
             <div>
                 <h3 style="margin:0; color: white;">Parcelle :
-                    <?php echo htmlspecialchars($intervention['parcelle_nom']); ?>
+                    <?= htmlspecialchars($intervention['parcelle_nom']); ?>
                 </h3>
                 <div class="report-meta">
                     <span>Ilot: <b>
-                            <?php echo htmlspecialchars($intervention['parcelle_ilot']); ?>
+                            <?= htmlspecialchars($intervention['parcelle_ilot']); ?>
                     </b></span>
                     <span>Parcelle: <b>
-                            <?php echo htmlspecialchars($intervention['parcelle_parcelle']); ?>
+                            <?= htmlspecialchars($intervention['parcelle_parcelle']); ?>
                     </b></span>
                     <span>Surface: <b>
-                            <?php echo htmlspecialchars($intervention['parcelle_surface']); ?> ha
+                            <?= htmlspecialchars($intervention['parcelle_surface']); ?> ha
                         </b></span>
                     <span>Culture: <b>
-                            <?php echo htmlspecialchars($intervention['type_culture']); ?>
+                            <?= htmlspecialchars($intervention['type_culture']); ?>
                         </b></span>
                 </div>
             </div>
             <div style="text-align: right;">
                 <span class="badge">CAMPAGNE
-                    <?php echo htmlspecialchars($intervention['annee_culturale']); ?>
+                    <?= htmlspecialchars($intervention['annee_culturale']); ?>
                 </span>
             </div>
         </div>
@@ -312,19 +312,19 @@ else {
         };?>
                     <tr>
                         <td>
-                            <?php echo htmlspecialchars($intervention['date']); ?>
+                            <?= htmlspecialchars($intervention['date']); ?>
                         </td>
                         <td style="font-weight: 500;">
-                            <?php echo htmlspecialchars($intervention['engrais_nom']); ?>
+                            <?= htmlspecialchars($intervention['engrais_nom']); ?>
                         </td>
                         <td>
-                            <?php echo htmlspecialchars($intervention['quantite']); ?>
+                            <?= htmlspecialchars($intervention['quantite']); ?>
                         </td>
                         <td>
-                            <?php echo htmlspecialchars($intervention['quantite_par_ha']); ?>
+                            <?= htmlspecialchars($intervention['quantite_par_ha']); ?>
                         </td>
                         <td style="color: var(--text-muted); font-size: 0.8rem;">
-                            <?php echo htmlspecialchars($intervention['engrais_unite']); ?>
+                            <?= htmlspecialchars($intervention['engrais_unite']); ?>
                         </td>
                         <td>
                             <?php echo round($intervention['total_NO3'], 2); ?>

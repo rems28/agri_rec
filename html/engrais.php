@@ -181,33 +181,33 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
                         <?php while ($engrais_item = $engrais->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
                             <td style="font-weight: 600;">
-                                <?php echo htmlspecialchars($engrais_item["nom"]); ?>
+                                <?= htmlspecialchars($engrais_item["nom"]); ?>
                             </td>
                             <td style="color: var(--text-muted);">
-                                <?php echo htmlspecialchars($engrais_item["unite"]); ?>
+                                <?= htmlspecialchars($engrais_item["unite"]); ?>
                             </td>
                             <td>
-                                <?php echo htmlspecialchars($engrais_item["NO3"]); ?>%
+                                <?= htmlspecialchars($engrais_item["NO3"]); ?>%
                             </td>
                             <td>
-                                <?php echo htmlspecialchars($engrais_item["P2O5"]); ?>%
+                                <?= htmlspecialchars($engrais_item["P2O5"]); ?>%
                             </td>
                             <td>
-                                <?php echo htmlspecialchars($engrais_item["K2O"]); ?>%
+                                <?= htmlspecialchars($engrais_item["K2O"]); ?>%
                             </td>
                             <td>
-                                <?php echo htmlspecialchars($engrais_item["SO3"]); ?>%
+                                <?= htmlspecialchars($engrais_item["SO3"]); ?>%
                             </td>
                             <td>
-                                <?php echo htmlspecialchars($engrais_item["MgO"]); ?>%
+                                <?= htmlspecialchars($engrais_item["MgO"]); ?>%
                             </td>
                             <td>
-                                <?php echo htmlspecialchars($engrais_item["CaO"]); ?>%
+                                <?= htmlspecialchars($engrais_item["CaO"]); ?>%
                             </td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
-                                        onclick="showUpdateForm(<?php echo htmlspecialchars(json_encode($engrais_item)); ?>)">Modifier</button>
+                                        onclick="showUpdateForm(<?= htmlspecialchars(json_encode($engrais_item)); ?>)">Modifier</button>
                                     <form method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?php echo $engrais_item["id"]; ?>">

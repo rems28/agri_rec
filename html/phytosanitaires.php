@@ -181,19 +181,19 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                         <?php while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
                             <td style="font-weight: 600;">
-                                <?php echo htmlspecialchars($produit["nom"]); ?>
+                                <?= htmlspecialchars($produit["nom"]); ?>
                             </td>
                             <td style="color: var(--text-muted);">
-                                <?php echo htmlspecialchars($produit["unite_emballage"]); ?>
+                                <?= htmlspecialchars($produit["unite_emballage"]); ?>
                             </td>
                             <td style="color: var(--text-muted);">
-                                <?php echo htmlspecialchars($produit["type_produit"]); ?>
+                                <?= htmlspecialchars($produit["type_produit"]); ?>
                             </td>
-                            <td><?php echo htmlspecialchars($produit["amm"]); ?></td>
+                            <td><?= htmlspecialchars($produit["amm"]); ?></td>
                             <td style="text-align: center;">
                                 <div>
                                     <button class="secondary"
-                                        onclick="showUpdateForm(<?php echo htmlspecialchars(json_encode($produit)); ?>)">Modifier</button>
+                                        onclick="showUpdateForm(<?= htmlspecialchars(json_encode($produit)); ?>)">Modifier</button>
                                     <form method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?php echo $produit["id"]; ?>">

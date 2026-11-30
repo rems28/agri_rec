@@ -116,8 +116,8 @@ $interventions = $db->query('SELECT ip.*, p.nom AS parcelle_nom, p.annee_cultura
 $produits->reset();
 while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
 ?>
-                                <option value="<?php echo $produit['id']; ?>"><?php echo htmlspecialchars($produit['nom']); ?>
-                                <?php if ($produit['unite_emballage'] !== '') { ?> (<?php echo htmlspecialchars($produit['unite_emballage']); ?>) <?php } ?>
+                                <option value="<?php echo $produit['id']; ?>"><?= htmlspecialchars($produit['nom']); ?>
+                                <?php if ($produit['unite_emballage'] !== '') { ?> (<?= htmlspecialchars($produit['unite_emballage']); ?>) <?php } ?>
                                 </option>
                             <?php
 endwhile; ?>
@@ -183,7 +183,7 @@ endwhile; ?>
 $parcelles->reset();
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                             <option value="<?php echo $parcelle['id']; ?>">
-                                <?php echo htmlspecialchars($parcelle['nom']); ?> (<?php echo $parcelle['surface']; ?> ha <?php echo htmlspecialchars($parcelle["culture"]); ?> <?php echo htmlspecialchars($parcelle["annee_culturale"]); ?>)
+                                <?= htmlspecialchars($parcelle['nom']); ?> (<?php echo $parcelle['surface']; ?> ha <?= htmlspecialchars($parcelle["culture"]); ?> <?= htmlspecialchars($parcelle["annee_culturale"]); ?>)
                             </option>
                             <?php
 endwhile; ?>
@@ -227,7 +227,7 @@ endwhile; ?>
 $intervenants->reset();
 while ($intervenant = $intervenants->fetchArray(SQLITE3_ASSOC)): ?>
                             <option value="<?php echo $intervenant['id']; ?>">
-                                <?php echo htmlspecialchars($intervenant['nom']); ?>
+                                <?= htmlspecialchars($intervenant['nom']); ?>
                             </option>
                             <?php
 endwhile; ?>
@@ -251,8 +251,8 @@ endwhile; ?>
 $produits->reset();
 while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): ?>
                                     <option value="<?php echo $produit['id']; ?>">
-                                        <?php echo htmlspecialchars($produit['nom']); ?>
-                                        <?php if ($produit['unite_emballage'] !== '') { ?> (<?php echo htmlspecialchars($produit['unite_emballage']); ?>) <?php } ?>
+                                        <?= htmlspecialchars($produit['nom']); ?>
+                                        <?php if ($produit['unite_emballage'] !== '') { ?> (<?= htmlspecialchars($produit['unite_emballage']); ?>) <?php } ?>
                                     </option>
                                     <?php
 endwhile; ?>
@@ -301,21 +301,21 @@ endwhile; ?>
                         <?php while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
                             <td><span class="badge" style="background: var(--primary-color); color: white;">
-                                    <?php echo htmlspecialchars($intervention['parcelle_annee_culturale']); ?>
+                                    <?= htmlspecialchars($intervention['parcelle_annee_culturale']); ?>
                                 </span>
                             </td>
                             <td>
                                 <div>
-                                    <?php echo htmlspecialchars($intervention['parcelle_nom']); ?>
+                                    <?= htmlspecialchars($intervention['parcelle_nom']); ?>
                                 </div>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot :
-                                    <?php echo htmlspecialchars($intervention['parcelle_ilot']); ?>
+                                    <?= htmlspecialchars($intervention['parcelle_ilot']); ?>
                                 </div>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle :
-                                    <?php echo htmlspecialchars($intervention['parcelle_parcelle']); ?>
+                                    <?= htmlspecialchars($intervention['parcelle_parcelle']); ?>
                                 </div>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Culture :
-                                    <?php echo htmlspecialchars($intervention['parcelle_culture']); ?>
+                                    <?= htmlspecialchars($intervention['parcelle_culture']); ?>
                                 </div>
                             </td>
                             <td>
@@ -328,17 +328,17 @@ endwhile; ?>
                             </td>
                             <td>
                                 <div>
-                                    <?php echo htmlspecialchars($intervention['stade']); ?>
+                                    <?= htmlspecialchars($intervention['stade']); ?>
                                 </div>
                             </td>
                             <td>
                                 <div>
-                                    <?php echo htmlspecialchars($intervention['intervenant_nom']); ?>
+                                    <?= htmlspecialchars($intervention['intervenant_nom']); ?>
                                 </div>
                             </td>
                             <td>
                                 <div>
-                                    <?php echo htmlspecialchars($intervention['pourcentage']); ?>
+                                    <?= htmlspecialchars($intervention['pourcentage']); ?>
                                 </div>
                             </td>
                             <td>
@@ -353,16 +353,16 @@ endwhile; ?>
                                     <div
                                         style="background: #f1f3f5; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem;">
                                         <b>
-                                            <?php echo htmlspecialchars($detail['produit_nom']); ?>
+                                            <?= htmlspecialchars($detail['produit_nom']); ?>
                                         </b>:
-                                        <?php echo htmlspecialchars($detail['volume_total']); ?>
-                                        <?php echo htmlspecialchars($detail['produit_unite']); ?>
+                                        <?= htmlspecialchars($detail['volume_total']); ?>
+                                        <?= htmlspecialchars($detail['produit_unite']); ?>
                                         (<span style="color: var(--primary-color); font-weight: 600;">
                                             <?php echo round($detail['volume_total'] / ($intervention['surface'] * ($intervention['pourcentage'] / 100)), 3); ?>
-                                            <?php echo htmlspecialchars($detail['produit_unite']); ?>/ha
+                                            <?= htmlspecialchars($detail['produit_unite']); ?>/ha
                                         </span>)
                                         <br /><small style="color: var(--text-muted);">Cible:
-                                            <?php echo htmlspecialchars($detail['cible']); ?>
+                                            <?= htmlspecialchars($detail['cible']); ?>
                                         </small>
                                     </div>
                                     <?php

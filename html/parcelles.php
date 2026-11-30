@@ -187,16 +187,16 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                     <tbody>
                         <?php while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
-                            <td style="font-weight: 600;"><?php echo htmlspecialchars($parcelle["nom"]); ?></td>
-                            <td><?php echo htmlspecialchars($parcelle["annee_culturale"]); ?></td>
-                            <td><?php echo htmlspecialchars($parcelle["ilot"]); ?></td>
-                            <td><?php echo htmlspecialchars($parcelle["parcelle"]); ?></td>
-                            <td><?php echo htmlspecialchars($parcelle["surface"]); ?> ha</td>
-                            <td><?php echo htmlspecialchars($parcelle["culture"]); ?></td>
+                            <td style="font-weight: 600;"><?= htmlspecialchars($parcelle["nom"]); ?></td>
+                            <td><?= htmlspecialchars($parcelle["annee_culturale"]); ?></td>
+                            <td><?= htmlspecialchars($parcelle["ilot"]); ?></td>
+                            <td><?= htmlspecialchars($parcelle["parcelle"]); ?></td>
+                            <td><?= htmlspecialchars($parcelle["surface"]); ?> ha</td>
+                            <td><?= htmlspecialchars($parcelle["culture"]); ?></td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
-                                        onclick="showUpdateForm(<?php echo htmlspecialchars(json_encode($parcelle)); ?>)">Modifier</button>
+                                        onclick="showUpdateForm(<?= htmlspecialchars(json_encode($parcelle)); ?>)">Modifier</button>
                                     <form method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?php echo $parcelle["id"]; ?>">
