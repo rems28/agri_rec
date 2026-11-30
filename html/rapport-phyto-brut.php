@@ -63,7 +63,7 @@ if ($annee_filter) {
     $params[':annee_culturale'] = $annee_filter;
 }
 if ($parcelle_filter) {
-    $query .= " AND p.nom = parcelle_nom";
+    $query .= " AND p.nom = :parcelle_nom";
     $params[':parcelle_nom'] = $parcelle_filter;
 }
 if ($culture_filter) {
@@ -143,7 +143,7 @@ if ($annee_filter) {
     $count_query .= " AND p.annee_culturale = :annee_culturale";
 }
 if ($parcelle_filter) {
-    $count_query .= " AND p.id = :parcelle_nom";
+    $count_query .= " AND p.nom = :parcelle_nom";
 }
 if ($culture_filter) {
     $count_query .= " AND p.culture = :culture";
@@ -154,7 +154,7 @@ if ($annee_filter) {
     $count_stmt->bindValue(':annee_culturale', $annee_filter, SQLITE3_TEXT);
 }
 if ($parcelle_filter) {
-    $count_stmt->bindValue(':parcelle_nom', $parcelle_filter, SQLITE3_INTEGER);
+    $count_stmt->bindValue(':parcelle_nom', $parcelle_filter, SQLITE3_TEXT);
 }
 if ($culture_filter) {
     $count_stmt->bindValue(':culture', $culture_filter, SQLITE3_TEXT);
@@ -273,7 +273,7 @@ $total_pages = ceil($total_interventions / $limit);
             <?php if ($i == $page) : ?>
                 <span class="current-page"><?= $i ?></span>
             <?php else : ?>
-                <a href="?page=<?= $i ?><?= $annee_filter ? '&annee=' . urlencode($annee_filter) : '' ?><?= $parcelle_filter ? '&parcelle=' . urlencode($parcelle_filter) : '' ?>"><?= $i ?></a>
+                <a href="?page=<?= $i ?><?= $annee_filter ? '&annee=' . urlencode($annee_filter) : '' ?><?= $parcelle_filter ? '&parcelle=' . urlencode($parcelle_filter) : '' ?><?= $culture_filter ? '&culture=' . urlencode($culture_filter) : '' ?>"><?= $i ?></a>
             <?php endif; ?>
         <?php endfor; ?>
     </div>
