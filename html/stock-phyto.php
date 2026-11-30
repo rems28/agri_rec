@@ -213,8 +213,7 @@ else: ?>
                         <?php foreach ($intervention['interventions'] as $detail): ?>
                         <tr>
                             <td style="font-weight: 500;">
-                                <?= htmlspecialchars_decode($detail['produit_nom'])?>
-                            </td>
+                                <?= htmlspecialchars($detail['produit_nom'])?></td>
                             <td><?= htmlspecialchars($detail['produit_type'])?></td>
                             <td><?= htmlspecialchars($detail['produit_amm'])?></td>
                             <td>

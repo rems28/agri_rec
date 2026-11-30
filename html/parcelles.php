@@ -157,7 +157,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                         <datalist id="listecultures">
                             <?php
                             foreach ($listecultures as $nomculture) {
-                                echo "<option value='" . htmlspecialchars($nomculture) . "'>" . htmlspecialchars_decode($nomculture) . "</option>";
+                                echo "<option value='" . htmlspecialchars($nomculture) . "'>" . htmlspecialchars($nomculture) . "</option>";
                             }
                             ?>
                         </datalist>
@@ -187,12 +187,12 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                     <tbody>
                         <?php while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
-                            <td style="font-weight: 600;"><?php echo htmlspecialchars_decode($parcelle["nom"]); ?></td>
+                            <td style="font-weight: 600;"><?php echo htmlspecialchars($parcelle["nom"]); ?></td>
                             <td><?php echo htmlspecialchars($parcelle["annee_culturale"]); ?></td>
                             <td><?php echo htmlspecialchars($parcelle["ilot"]); ?></td>
                             <td><?php echo htmlspecialchars($parcelle["parcelle"]); ?></td>
                             <td><?php echo htmlspecialchars($parcelle["surface"]); ?> ha</td>
-                            <td><?php echo htmlspecialchars_decode($parcelle["culture"]); ?></td>
+                            <td><?php echo htmlspecialchars($parcelle["culture"]); ?></td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"

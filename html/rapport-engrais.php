@@ -177,7 +177,7 @@ while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
 $parcelles = $db->query("SELECT DISTINCT nom FROM parcelles ORDER BY nom");
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
     $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
-    echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
+    echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars($parcelle['nom']) . "</option>";
 }
 ?>
                     </select>
@@ -266,7 +266,7 @@ else {
         <div class="report-header">
             <div>
                 <h3 style="margin:0; color: white;">Parcelle :
-                    <?php echo htmlspecialchars_decode($intervention['parcelle_nom']); ?>
+                    <?php echo htmlspecialchars($intervention['parcelle_nom']); ?>
                 </h3>
                 <div class="report-meta">
                     <span>Ilot: <b>
@@ -279,7 +279,7 @@ else {
                             <?php echo htmlspecialchars($intervention['parcelle_surface']); ?> ha
                         </b></span>
                     <span>Culture: <b>
-                            <?php echo htmlspecialchars_decode($intervention['type_culture']); ?>
+                            <?php echo htmlspecialchars($intervention['type_culture']); ?>
                         </b></span>
                 </div>
             </div>
@@ -315,7 +315,7 @@ else {
                             <?php echo htmlspecialchars($intervention['date']); ?>
                         </td>
                         <td style="font-weight: 500;">
-                            <?php echo htmlspecialchars_decode($intervention['engrais_nom']); ?>
+                            <?php echo htmlspecialchars($intervention['engrais_nom']); ?>
                         </td>
                         <td>
                             <?php echo htmlspecialchars($intervention['quantite']); ?>

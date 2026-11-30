@@ -145,7 +145,7 @@ try {
                 <tbody>
                     <?php foreach ($intervention['interventions'] as $detail) : ?>
                         <tr>
-                            <td><?= htmlspecialchars_decode($detail['produit_nom']) ?></td>
+                            <td><?= htmlspecialchars($detail['produit_nom']) ?></td>
                             <td><?= htmlspecialchars($detail['produit_type'])?></td>
                             <td><?= htmlspecialchars($detail['produit_amm']) ?></td>
                             <td><?= htmlspecialchars($detail['volume_total']) ?> <?= htmlspecialchars($detail['produit_unite']) ?></td>

@@ -113,7 +113,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                 $parcelles = $db->query("SELECT DISTINCT nom FROM parcelles ORDER BY nom");
                 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
                     $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
-                    echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars_decode($parcelle['nom']) . "</option>";
+                    echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars($parcelle['nom']) . "</option>";
                 }
                 ?>
             </select>
@@ -175,11 +175,11 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                         <tr>
                             <th>
                             Année culturale : <?php echo htmlspecialchars($intervention['annee_culturale']); ?> |
-                            Nom Parcelle : <?php echo htmlspecialchars_decode($intervention['parcelle_nom']); ?> <br/>
+                            Nom Parcelle : <?php echo htmlspecialchars($intervention['parcelle_nom']); ?> <br/>
                             Ilot PAC: <?php echo htmlspecialchars($intervention['parcelle_ilot']); ?> <br/>
                             Parcelle PAC : <?php echo htmlspecialchars($intervention['parcelle_parcelle']); ?> <br/>
                             Surface : <?php echo htmlspecialchars($intervention['parcelle_surface']); ?> |
-                            Culture : <?php echo htmlspecialchars_decode($intervention['type_culture']); ?>
+                            Culture : <?php echo htmlspecialchars($intervention['type_culture']); ?>
                             </th>
                             <th colspan="10" class="emptyth"></th>
                         </tr>
@@ -202,7 +202,7 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                 ?>
                 <tr>
                     <td><?php echo htmlspecialchars($intervention['date']); ?></td>
-                    <td><?php echo htmlspecialchars_decode($intervention['engrais_nom']); ?></td>
+                    <td><?php echo htmlspecialchars($intervention['engrais_nom']); ?></td>
                     <td><?php echo htmlspecialchars($intervention['engrais_unite']); ?></td>
                     <td><?php echo htmlspecialchars($intervention['quantite']); ?></td>
                     <td><?php echo htmlspecialchars($intervention['quantite_par_ha']); ?></td>

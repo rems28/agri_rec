@@ -137,8 +137,8 @@ $intervenants = $db->query("SELECT * FROM intervenants");
                     <tbody>
                         <?php while ($intervenant = $intervenants->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
-                            <td style="font-weight: 600;"><?php echo htmlspecialchars_decode($intervenant["nom"]); ?></td>
-                            <td><?php echo htmlspecialchars_decode($intervenant["siret"]); ?></td>
+                            <td style="font-weight: 600;"><?php echo htmlspecialchars($intervenant["nom"]); ?></td>
+                            <td><?php echo htmlspecialchars($intervenant["siret"]); ?></td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"

@@ -181,7 +181,7 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
                         <?php while ($engrais_item = $engrais->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
                             <td style="font-weight: 600;">
-                                <?php echo htmlspecialchars_decode($engrais_item["nom"]); ?>
+                                <?php echo htmlspecialchars($engrais_item["nom"]); ?>
                             </td>
                             <td style="color: var(--text-muted);">
                                 <?php echo htmlspecialchars($engrais_item["unite"]); ?>

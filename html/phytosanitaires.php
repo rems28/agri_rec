@@ -138,7 +138,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                             $produitspp = $pdo_public_ppp->query("SELECT id, type_produit, numero_amm, nom_produit FROM produits WHERE type_produit IN ('PPP', 'ADJUVANT', 'MFSC') AND etat_autorisation = 'AUTORISE' ORDER BY nom_produit");
                             $produitspp->execute();
                             while ($produitpp = $produitspp->fetch(PDO::FETCH_ASSOC)) {
-                                echo "<option data-typeproduit='" . htmlspecialchars($produitpp['type_produit']) . "' data-amm='" . htmlspecialchars($produitpp['numero_amm']) . "' value='" . htmlspecialchars($produitpp['nom_produit']) . "'>" . htmlspecialchars_decode($produitpp['nom_produit']) . "</option>";
+                                echo "<option data-typeproduit='" . htmlspecialchars($produitpp['type_produit']) . "' data-amm='" . htmlspecialchars($produitpp['numero_amm']) . "' value='" . htmlspecialchars($produitpp['nom_produit']) . "'>" . htmlspecialchars($produitpp['nom_produit']) . "</option>";
                             }
                             ?>
                         </datalist>
@@ -181,7 +181,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                         <?php while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
                             <td style="font-weight: 600;">
-                                <?php echo htmlspecialchars_decode($produit["nom"]); ?>
+                                <?php echo htmlspecialchars($produit["nom"]); ?>
                             </td>
                             <td style="color: var(--text-muted);">
                                 <?php echo htmlspecialchars($produit["unite_emballage"]); ?>

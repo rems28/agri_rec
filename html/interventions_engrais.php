@@ -126,7 +126,7 @@ $interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_cultura
 $parcelles->reset();
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                             <option value="<?php echo $parcelle["id"]; ?>">
-                                <?php echo htmlspecialchars_decode($parcelle["nom"]); ?> (<?php echo htmlspecialchars_decode($parcelle["surface"]); ?> ha <?php echo htmlspecialchars_decode($parcelle["culture"]); ?> <?php echo htmlspecialchars_decode($parcelle["annee_culturale"]); ?>)
+                                <?php echo htmlspecialchars($parcelle["nom"]); ?> (<?php echo htmlspecialchars($parcelle["surface"]); ?> ha <?php echo htmlspecialchars($parcelle["culture"]); ?> <?php echo htmlspecialchars($parcelle["annee_culturale"]); ?>)
                             </option>
                             <?php
 endwhile; ?>
@@ -142,7 +142,7 @@ endwhile; ?>
 $engrais->reset();
 while ($eng = $engrais->fetchArray(SQLITE3_ASSOC)): ?>
                             <option value="<?php echo $eng["id"]; ?>">
-                                <?php echo htmlspecialchars_decode($eng["nom"]); ?> (<?php echo htmlspecialchars_decode($eng["unite"]); ?>)
+                                <?php echo htmlspecialchars($eng["nom"]); ?> (<?php echo htmlspecialchars($eng["unite"]); ?>)
                             </option>
                             <?php
 endwhile; ?>
@@ -199,22 +199,22 @@ while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): ?>
                                     <?php echo htmlspecialchars($intervention["parcelle_annee_culturale"]); ?>
                                 </span></td>
                             <td>
-                                <?php echo htmlspecialchars_decode($intervention["parcelle_nom"]); ?>
+                                <?php echo htmlspecialchars($intervention["parcelle_nom"]); ?>
                             </td>
                             <td>
-                                <?php echo htmlspecialchars_decode($intervention["parcelle_culture"]); ?>
+                                <?php echo htmlspecialchars($intervention["parcelle_culture"]); ?>
                             </td>
                             <td>
-                                <?php echo htmlspecialchars_decode($intervention["parcelle_ilot"]); ?>
+                                <?php echo htmlspecialchars($intervention["parcelle_ilot"]); ?>
                             </td>
                             <td>
-                                <?php echo htmlspecialchars_decode($intervention["parcelle_parcelle"]); ?>
+                                <?php echo htmlspecialchars($intervention["parcelle_parcelle"]); ?>
                             </td>
                             <td>
                                 <?php echo date('d/m/Y', strtotime($intervention["date"])); ?>
                             </td>
                             <td>
-                                <?php echo htmlspecialchars_decode($intervention["engrais_nom"]); ?>
+                                <?php echo htmlspecialchars($intervention["engrais_nom"]); ?>
                             </td>
                             <td>
                                 <?php echo htmlspecialchars($intervention["quantite"]); ?>
@@ -258,7 +258,7 @@ endwhile; ?>
 $parcelles->reset();
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                                 <option value="<?php echo $parcelle["id"]; ?>">
-                                    <?php echo htmlspecialchars_decode($parcelle["nom"]); ?> (<?php echo htmlspecialchars_decode($parcelle["surface"]); ?> ha <?php echo htmlspecialchars_decode($parcelle["culture"]); ?> <?php echo htmlspecialchars_decode($parcelle["annee_culturale"]); ?>)
+                                    <?php echo htmlspecialchars($parcelle["nom"]); ?> (<?php echo htmlspecialchars($parcelle["surface"]); ?> ha <?php echo htmlspecialchars($parcelle["culture"]); ?> <?php echo htmlspecialchars($parcelle["annee_culturale"]); ?>)
                                 </option>
                                 <?php
 endwhile; ?>
@@ -271,7 +271,7 @@ endwhile; ?>
 $engrais->reset();
 while ($eng = $engrais->fetchArray(SQLITE3_ASSOC)): ?>
                                 <option value="<?php echo $eng["id"]; ?>">
-                                    <?php echo htmlspecialchars_decode($eng["nom"]); ?> (<?php echo htmlspecialchars_decode($eng["unite"]); ?>)
+                                    <?php echo htmlspecialchars($eng["nom"]); ?> (<?php echo htmlspecialchars($eng["unite"]); ?>)
                                 </option>
                                 <?php
 endwhile; ?>
