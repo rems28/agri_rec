@@ -69,6 +69,7 @@ try {
         $key = $row['annee_culturale'];
 
         $entity = $row['entity'];
+        $siret = $row['siret'];
         $telepac = $row['telepac'];
 
         if (!isset($interventions[$key])) {
