@@ -180,7 +180,7 @@ $total_pages = ceil($total_interventions / $limit);
 </head>
 <body>
     <h1>Registre des interventions phytosanitaires</h1>
-    <h2><?php htmlspecialchars($entity); ?> - Telepac: <?php htmlspecialchars($telepac); ?> - SIRET: <?php htmlspecialchars($siret); ?></h2>
+    <h2><?= htmlspecialchars($entity); ?> - Telepac: <?= htmlspecialchars($telepac); ?> - SIRET: <?= htmlspecialchars($siret); ?></h2>
     <br>
     <!-- Formulaire de tri -->
     <form method="get">
