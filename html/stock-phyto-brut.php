@@ -15,7 +15,7 @@ $annee_filter = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['an
 // Requête SQL avec filtres et pagination
 $query = "
     SELECT
-        ip.annee_culturale,
+        p.annee_culturale,
         pp.nom AS produit_nom,
         pp.unite_emballage AS produit_unite,
         pp.amm AS produit_amm,
@@ -33,12 +33,12 @@ $query = "
 
 $params = [];
 if ($annee_filter) {
-    $query .= " WHERE ip.annee_culturale = :annee_culturale";
+    $query .= " WHERE p.annee_culturale = :annee_culturale";
     $params[':annee_culturale'] = $annee_filter;
 }
 
-$query .= " GROUP BY ip.annee_culturale, pp.nom
-            ORDER BY ip.annee_culturale, pp.nom";
+$query .= " GROUP BY p.annee_culturale, pp.nom
+            ORDER BY p.annee_culturale, pp.nom";
 
 try {
     $stmt = $db->prepare($query);
@@ -58,6 +58,10 @@ try {
     // Stocker les interventions groupées
     $interventions = [];
 
+    $entity  = '';
+    $telepac = '';
+    $siret   = '';
+
     while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
         $key = $row['annee_culturale'];
 
@@ -68,23 +72,16 @@ try {
             $interventions[$key] = [
                 'annee_culturale' => $row['annee_culturale'],
                 'parcelle_id' => $row['parcelle_id'],
-                'parcelle_nom' => $row['parcelle_nom'],
-                'parcelle_ilot' => $row['parcelle_ilot'],
-                'surface' => $row['surface'],
-                'type_culture' => $row['type_culture'],
                 'interventions' => []
             ];
         }
 
         $interventions[$key]['interventions'][] = [
-            'date' => $row['date'],
-            'stade' => $row['stade'],
             'produit_nom' => $row['produit_nom'],
             'produit_unite' => $row['produit_unite'],
+            'produit_type' => $row['produit_type'],
             'produit_amm' => $row['produit_amm'],
             'volume_total' => $row['volume_total'],
-            'volume_par_ha' => $row['volume_par_ha'],
-            'cible' => $row['cible']
         ];
     }
 
@@ -99,19 +96,19 @@ try {
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stock phytosanitaire</title>
+    <title>Produits phytosanitaires utilisés</title>
     <link rel="stylesheet" href="includes/style.brut.css" />
 </head>
 <body>
-    <h1>Stock phytosanitaire</h1>
-    <h2><?php echo $entity; ?> - Telepac: <?php echo $telepac; ?></h2>
+    <h1>Produits phytosanitaires utilisés</h1>
+    <h2>Société: <?= htmlspecialchars($entity); ?> - Telepac: <?= htmlspecialchars($telepac); ?> - SIRET: <?=htmlspecialchars($siret); ?></h2>
     <br>
     <!-- Formulaire de tri -->
     <form method="get">
         <select name="annee">
             <option value="">Toutes les années</option>
             <?php
-            $annees = $db->query("SELECT DISTINCT annee_culturale FROM interventions_phytosanitaires ORDER BY annee_culturale");
+            $annees = $db->query("SELECT DISTINCT p.annee_culturale FROM parcelles ORDER BY p.annee_culturale");
             while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
                 $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
                 echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
