@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "includes/security.php";
 require_once 'includes/db.php';
 
 if (!isset($_SESSION['user_id'])) {
@@ -14,70 +14,91 @@ function clean_input($data)
     return htmlspecialchars(stripslashes(trim($data)));
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_POST['action'])) {
-        switch ($_POST['action']) {
-            case 'create':
-                $parcelle_id = intval($_POST['parcelle_id']);
-                $pourcentage = intval($_POST['pourcentage']);
-                $stade = clean_input($_POST['stade']);
-                $intervenant_id = intval($_POST['intervenant_id']);
-                $date_debut = clean_input($_POST['date_debut']);
-                $heure_debut = clean_input($_POST['heure_debut']);
-                $date_fin = clean_input($_POST['date_fin']);
-                $heure_fin = clean_input($_POST['heure_fin']);
-                
-                
-                $datetime_debut = $date_debut . ' ' . $heure_debut;
-                $datetime_fin = $date_fin . ' ' . $heure_fin;
+// Traitement du formulaire (CSRF vérifié, validation des formats)
+handle_post("interventions_phyto.php", function () use ($db) {
+    $action = $_POST['action'] ?? '';
 
-                $db->exec('BEGIN TRANSACTION');
+    if ($action === 'create') {
+        $parcelle_id = require_existing_id($db, 'parcelles', $_POST['parcelle_id'] ?? '', 'La parcelle');
+        $pourcentage = require_decimal($_POST['pourcentage'] ?? '', 'Le pourcentage réalisé de la parcelle', 0, 100, true);
+        $stade = clean_input(post_text('stade', 'Le stade'));
 
-                $stmt = $db->prepare('INSERT INTO interventions_phytosanitaires (parcelle_id, pourcentage, stade, intervenant_id, date_debut, date_fin) VALUES (:parcelle_id, :pourcentage, :stade, :intervenant_id, :date_debut, :date_fin)');
-                $stmt->bindValue(':parcelle_id', $parcelle_id, SQLITE3_INTEGER);
-                $stmt->bindValue(':pourcentage', $pourcentage, SQLITE3_FLOAT);
-                $stmt->bindValue(':stade', $stade, SQLITE3_TEXT);
-                $stmt->bindValue(':intervenant_id', $intervenant_id, SQLITE3_INTEGER);
-                $stmt->bindValue(':date_debut', $datetime_debut, SQLITE3_TEXT);
-                $stmt->bindValue(':date_fin', $datetime_fin, SQLITE3_TEXT);
-                $stmt->execute();
+        // Intervenant externe facultatif : NULL si non renseigné
+        $intervenant_brut = $_POST['intervenant_id'] ?? '';
+        $intervenant_id = ($intervenant_brut === '' || $intervenant_brut === null)
+            ? null
+            : require_existing_id($db, 'intervenants', $intervenant_brut, "L'intervenant externe");
 
-                $intervention_id = $db->lastInsertRowID();
+        $date_debut = require_date($_POST['date_debut'] ?? '', 'La date de début');
+        $heure_debut = require_time($_POST['heure_debut'] ?? '', "L'heure de début");
+        $date_fin = require_date($_POST['date_fin'] ?? '', 'La date de fin');
+        $heure_fin = require_time($_POST['heure_fin'] ?? '', "L'heure de fin");
 
-                foreach ($_POST['produit_id'] as $key => $produit_id) {
-                    $volume_total = floatval($_POST['volume_total'][$key]);
-                    $cible = clean_input($_POST['cible'][$key]);
-
-                    $stmt = $db->prepare('INSERT INTO details_interventions_phytosanitaires (intervention_id, produit_id, volume_total, cible) VALUES (:intervention_id, :produit_id, :volume_total, :cible)');
-                    $stmt->bindValue(':intervention_id', $intervention_id, SQLITE3_INTEGER);
-                    $stmt->bindValue(':produit_id', $produit_id, SQLITE3_INTEGER);
-                    $stmt->bindValue(':volume_total', $volume_total, SQLITE3_FLOAT);
-                    $stmt->bindValue(':cible', $cible, SQLITE3_TEXT);
-                    $stmt->execute();
-                }
-
-                $db->exec('COMMIT');
-                break;
-
-            case 'delete':
-                $id = intval($_POST['id']);
-
-                $db->exec('BEGIN TRANSACTION');
-
-                $stmt = $db->prepare('DELETE FROM details_interventions_phytosanitaires WHERE intervention_id = :id');
-                $stmt->bindValue(':id', $id, SQLITE3_INTEGER);
-                $stmt->execute();
-
-                $stmt = $db->prepare('DELETE FROM interventions_phytosanitaires WHERE id = :id');
-                $stmt->bindValue(':id', $id, SQLITE3_INTEGER);
-                $stmt->execute();
-
-                $db->exec('COMMIT');
-                break;
+        $datetime_debut = $date_debut . ' ' . $heure_debut;
+        $datetime_fin = $date_fin . ' ' . $heure_fin;
+        if ($datetime_fin < $datetime_debut) {
+            throw new ValidationException("La fin de l'intervention doit être postérieure ou égale au début.");
         }
+
+        // Produits : au moins un, chacun valide
+        $produits_ids = $_POST['produit_id'] ?? [];
+        if (!is_array($produits_ids) || count($produits_ids) === 0) {
+            throw new ValidationException("Au moins un produit doit être renseigné.");
+        }
+        $details = [];
+        $n = 0;
+        foreach ($produits_ids as $key => $produit_brut) {
+            $n++;
+            $details[] = [
+                'produit_id' => require_existing_id($db, 'produits_phytosanitaires', $produit_brut, "Le produit n°$n"),
+                'volume_total' => require_decimal($_POST['volume_total'][$key] ?? '', "Le volume total du produit n°$n", 0, 1000000, true),
+                'cible' => clean_input(trim((string) ($_POST['cible'][$key] ?? ''))),
+            ];
+            if ($details[$n - 1]['cible'] === '') {
+                throw new ValidationException("La cible du produit n°$n est obligatoire.");
+            }
+        }
+
+        $db->exec('BEGIN TRANSACTION');
+
+        $stmt = $db->prepare('INSERT INTO interventions_phytosanitaires (parcelle_id, pourcentage, stade, intervenant_id, date_debut, date_fin) VALUES (:parcelle_id, :pourcentage, :stade, :intervenant_id, :date_debut, :date_fin)');
+        $stmt->bindValue(':parcelle_id', $parcelle_id, SQLITE3_INTEGER);
+        $stmt->bindValue(':pourcentage', $pourcentage, SQLITE3_FLOAT);
+        $stmt->bindValue(':stade', $stade, SQLITE3_TEXT);
+        $stmt->bindValue(':intervenant_id', $intervenant_id, $intervenant_id === null ? SQLITE3_NULL : SQLITE3_INTEGER);
+        $stmt->bindValue(':date_debut', $datetime_debut, SQLITE3_TEXT);
+        $stmt->bindValue(':date_fin', $datetime_fin, SQLITE3_TEXT);
+        $stmt->execute();
+
+        $intervention_id = $db->lastInsertRowID();
+
+        $stmt = $db->prepare('INSERT INTO details_interventions_phytosanitaires (intervention_id, produit_id, volume_total, cible) VALUES (:intervention_id, :produit_id, :volume_total, :cible)');
+        foreach ($details as $detail) {
+            $stmt->bindValue(':intervention_id', $intervention_id, SQLITE3_INTEGER);
+            $stmt->bindValue(':produit_id', $detail['produit_id'], SQLITE3_INTEGER);
+            $stmt->bindValue(':volume_total', $detail['volume_total'], SQLITE3_FLOAT);
+            $stmt->bindValue(':cible', $detail['cible'], SQLITE3_TEXT);
+            $stmt->execute();
+            $stmt->reset();
+        }
+
+        $db->exec('COMMIT');
+    } elseif ($action === 'delete') {
+        $id = require_existing_id($db, 'interventions_phytosanitaires', $_POST['id'] ?? '', "L'intervention");
+
+        $db->exec('BEGIN TRANSACTION');
+
+        $stmt = $db->prepare('DELETE FROM details_interventions_phytosanitaires WHERE intervention_id = :id');
+        $stmt->bindValue(':id', $id, SQLITE3_INTEGER);
+        $stmt->execute();
+
+        $stmt = $db->prepare('DELETE FROM interventions_phytosanitaires WHERE id = :id');
+        $stmt->bindValue(':id', $id, SQLITE3_INTEGER);
+        $stmt->execute();
+
+        $db->exec('COMMIT');
     }
-    header("Location: interventions_phyto.php");
-}
+}, $db);
 
 $parcelles = $db->query('SELECT * FROM parcelles ORDER BY nom');
 $produits = $db->query('SELECT * FROM produits_phytosanitaires ORDER BY nom');
@@ -157,12 +178,14 @@ endwhile; ?>
                 <li><a href="rapport-phyto.php">Rapports</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
+<?= csrf_field(); ?>
             <button class="danger">Déconnexion</button>
         </form>
     </header>
 
     <div class="container">
+        <?= flash_render(); ?>
         <div style="margin-bottom: 2rem;">
             <h1>Interventions Phytosanitaires</h1>
             <p style="color: var(--text-muted);">Enregistrez les traitements de protection des cultures par parcelle.
@@ -172,6 +195,7 @@ endwhile; ?>
         <section class="card">
             <h3>Saisir une nouvelle intervention</h3>
             <form style="display:block" method="post">
+<?= csrf_field(); ?>
                 <input type="hidden" name="action" value="create">
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border-color);">
@@ -191,7 +215,7 @@ endwhile; ?>
                     </div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Pourcentage réalisé de la parcelle (%)</label>
-                        <input type="text" name="pourcentage" value="100" placeholder="" required style="width:100%;">
+                        <input type="text" name="pourcentage" value="100" inputmode="decimal" title="Pourcentage entre 0 (exclu) et 100" required style="width:100%;">
                     </div>
 
                     <div>
@@ -371,6 +395,7 @@ endwhile; ?>
                             </td>
                             <td style="text-align: right;">
                                 <form method="post" style="display:inline;">
+<?= csrf_field(); ?>
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="id" value="<?= htmlspecialchars($intervention['id']); ?>">
                                     <button type="submit" class="danger"

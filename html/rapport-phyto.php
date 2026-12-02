@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "includes/security.php";
 require_once 'includes/db.php';
 
 if (!isset($_SESSION['user_id'])) {
@@ -218,12 +218,14 @@ $total_pages = ceil($total_interventions / $limit);
                 <li><a href="interventions_phyto.php">Saisir une intervention phytosanitaire</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
+<?= csrf_field(); ?>
             <button class="danger">Déconnexion</button>
         </form>
     </header>
 
     <div class="container">
+        <?= flash_render(); ?>
         <div style="margin-bottom: 2rem;">
             <h1>Registre phytosanitaire</h1>
             <p style="color: var(--text-muted);">Consultez le registre des traitements phytosanitaires.</p>

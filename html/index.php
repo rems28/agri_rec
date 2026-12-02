@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "includes/security.php";
 require_once "includes/config.php";
 
 // Vérifier si le fichier de base de données existe
@@ -35,12 +35,14 @@ if (!isset($_SESSION["user_id"])) {
                 <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
             </a>
         </div>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
+<?= csrf_field(); ?>
             <button class="danger">Déconnexion</button>
         </form>
     </header>
 
     <div class="container">
+        <?= flash_render(); ?>
 
         <div class="dashboard-grid">
             <a autofocus href="parcelles.php" class="nav-card">

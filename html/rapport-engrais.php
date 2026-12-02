@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "includes/security.php";
 require_once 'includes/db.php';
 
 if (!isset($_SESSION['user_id'])) {
@@ -140,12 +140,14 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                 <li><a href="interventions_engrais.php">Saisir une intervention</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
+<?= csrf_field(); ?>
             <button class="danger">Déconnexion</button>
         </form>
     </header>
 
     <div class="container">
+        <?= flash_render(); ?>
         <div style="margin-bottom: 2rem;">
             <h1>Registre engrais</h1>
             <p style="color: var(--text-muted);">Consultez les bilans de fertilisation par campagne, parcelle et culture.</p>

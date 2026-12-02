@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "includes/security.php";
 require_once "includes/db.php";
 
 if (!isset($_SESSION["user_id"])) {
@@ -18,63 +18,44 @@ function clean_input($data)
     return $data;
 }
 
-// Traitement du formulaire
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    if (isset($_POST["action"])) {
-        switch ($_POST["action"]) {
-            case "create":
-                $nom = clean_input($_POST["nom"]);
-                $annee_culturale = intval($_POST["annee_culturale"]);
-                $ilot = intval($_POST["ilot"]);
-                $parcelle = intval($_POST["parcelle"]);
-                $surface = floatval($_POST["surface"]);
-                $culture = clean_input($_POST["culture"]);
+// Traitement du formulaire (CSRF vérifié, validation des formats)
+handle_post("parcelles.php", function () use ($db) {
+    $action = $_POST["action"] ?? "";
 
-                $stmt = $db->prepare(
-                    "INSERT INTO parcelles (nom, annee_culturale, ilot, parcelle, surface, culture) VALUES (:nom, :annee_culturale, :ilot, :parcelle, :surface, :culture)",
-                );
-                $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
-                $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
-                $stmt->bindValue(":ilot", $ilot, SQLITE3_INTEGER);
-                $stmt->bindValue(":parcelle", $parcelle, SQLITE3_INTEGER);
-                $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
-                $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
-                $stmt->execute();
-                break;
+    if ($action === "create" || $action === "update") {
+        $nom = clean_input(post_text("nom", "Le nom de la parcelle"));
+        $annee_max = (int) date("Y") + 2;
+        $annee_culturale = require_int($_POST["annee_culturale"] ?? "", "L'année culturale", 2000, $annee_max);
+        $ilot = require_int($_POST["ilot"] ?? "", "Le n° d'îlot", 1, 99999);
+        $parcelle = require_int($_POST["parcelle"] ?? "", "Le n° de parcelle", 1, 99999);
+        $surface = require_decimal($_POST["surface"] ?? "", "La surface (ha)", 0, 10000, true);
+        $culture = clean_input(post_text("culture", "La culture"));
 
-            case "update":
-                $id = intval($_POST["id"]);
-                $nom = clean_input($_POST["nom"]);
-                $annee_culturale = intval($_POST["annee_culturale"]);
-                $ilot = intval($_POST["ilot"]);
-                $parcelle = intval($_POST["parcelle"]);
-                $surface = floatval($_POST["surface"]);
-                $culture = clean_input($_POST["culture"]);
-
-                $stmt = $db->prepare(
-                    "UPDATE parcelles SET nom = :nom, annee_culturale = :annee_culturale, ilot = :ilot, parcelle = :parcelle, surface = :surface, culture = :culture WHERE id = :id",
-                );
-                $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
-                $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
-                $stmt->bindValue(":ilot", $ilot, SQLITE3_INTEGER);
-                $stmt->bindValue(":parcelle", $parcelle, SQLITE3_INTEGER);
-                $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
-                $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
-                $stmt->execute();
-                break;
-
-            case "delete":
-                $id = intval($_POST["id"]);
-
-                $stmt = $db->prepare("DELETE FROM parcelles WHERE id = :id");
-                $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->execute();
-                break;
+        if ($action === "create") {
+            $stmt = $db->prepare(
+                "INSERT INTO parcelles (nom, annee_culturale, ilot, parcelle, surface, culture) VALUES (:nom, :annee_culturale, :ilot, :parcelle, :surface, :culture)",
+            );
+        } else {
+            $id = require_existing_id($db, "parcelles", $_POST["id"] ?? "", "La parcelle");
+            $stmt = $db->prepare(
+                "UPDATE parcelles SET nom = :nom, annee_culturale = :annee_culturale, ilot = :ilot, parcelle = :parcelle, surface = :surface, culture = :culture WHERE id = :id",
+            );
+            $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
         }
+        $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
+        $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
+        $stmt->bindValue(":ilot", $ilot, SQLITE3_INTEGER);
+        $stmt->bindValue(":parcelle", $parcelle, SQLITE3_INTEGER);
+        $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
+        $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
+        $stmt->execute();
+    } elseif ($action === "delete") {
+        $id = require_existing_id($db, "parcelles", $_POST["id"] ?? "", "La parcelle");
+        $stmt = $db->prepare("DELETE FROM parcelles WHERE id = :id");
+        $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+        $stmt->execute();
     }
-    header("Location: parcelles.php");
-}
+});
 
 // Récupération des parcelles
 $parcelles = $db->query("SELECT * FROM parcelles");
@@ -106,12 +87,14 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                 <li><a href="intervenants.php">Intervenants externes</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
+<?= csrf_field(); ?>
             <button class="danger">Déconnexion</button>
         </form>
     </header>
 
     <div class="container">
+        <?= flash_render(); ?>
         <div style="margin-bottom: 2rem;">
             <h1>Gestion des parcelles</h1>
             <p style="color: var(--text-muted);">Répertoriez vos parcelles, leurs surfaces et les cultures en place.</p>
@@ -120,6 +103,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
         <section class="card">
             <h3>Ajouter une parcelle</h3>
             <form method="post">
+<?= csrf_field(); ?>
                 <input type="hidden" name="action" value="create">
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                     <div>
@@ -198,6 +182,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                                     <button class="secondary"
                                         onclick="showUpdateForm(<?= htmlspecialchars(json_encode($parcelle)); ?>)">Modifier</button>
                                     <form method="post" style="display:inline;">
+<?= csrf_field(); ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($parcelle["id"]); ?>">
                                         <button type="submit" class="danger"
@@ -219,6 +204,7 @@ endwhile; ?>
             <div class="card" style="width: 100%; max-width: 600px; margin: 2rem;">
                 <h3>Modifier la parcelle</h3>
                 <form method="post">
+<?= csrf_field(); ?>
                     <input type="hidden" name="action" value="update">
                     <input type="hidden" name="id" id="update_id">
 

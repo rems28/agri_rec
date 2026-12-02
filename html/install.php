@@ -1,4 +1,5 @@
 <?php
+require_once 'includes/security.php';
 require_once 'includes/db.php';
 
 // Vérifier si le fichier de base de données n'existe pas
@@ -15,8 +16,29 @@ if (!is_dir($folder)) {
     }
 }
 
+$installed = false;
+$install_error = null;
+
 // Création de l'utilisateur admin
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verify();
+
+    // Validation AVANT toute création de la base : un échec ne doit pas bloquer l'installation
+    try {
+        $username = htmlspecialchars(stripslashes(post_text('username', "L'identifiant administrateur", true, 100)));
+        $entity = htmlspecialchars(stripslashes(post_text('entity', 'Le nom de société')));
+        $telepac = htmlspecialchars(stripslashes(post_text('telepac', 'Le n° de compte Telepac', true, 20)));
+        $siret = require_siret($_POST['siret'] ?? '', "Le n° SIRET de l'entreprise");
+        $password_raw = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+        if (mb_strlen($password_raw) < 12) {
+            throw new ValidationException('Le mot de passe doit comporter au moins 12 caractères.');
+        }
+    } catch (ValidationException $e) {
+        $install_error = $e->getMessage();
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $install_error === null) {
 
     $db = getDB();
 
@@ -106,11 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id)
     )");
 
-    $username = htmlspecialchars(stripslashes(trim($_POST['username'])));
-    $entity = htmlspecialchars(stripslashes(trim($_POST['entity'])));
-    $telepac = htmlspecialchars(stripslashes(trim($_POST['telepac'])));
-    $siret = htmlspecialchars(stripslashes(trim($_POST['siret'])));
-    $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+    $password = password_hash($password_raw, PASSWORD_DEFAULT);
 
     $stmt = $db->prepare('INSERT OR IGNORE INTO users (username, entity, telepac, siret, password) VALUES (:username, :entity, :telepac, :siret, :password)');
     $stmt->bindValue(':username', $username, SQLITE3_TEXT);
@@ -140,6 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     //header('Location: login.php');
     //exit();
+    $installed = true;
 }
 ?>
 
@@ -211,7 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <section>
             <img src="assets/logo.png" alt="AgriRec Logo" class="logo">
 
-            <?php if ($_SERVER['REQUEST_METHOD'] === 'POST'): ?>
+            <?php if ($installed): ?>
             <div class="success-message">
                 <h3 style="margin-top:0;">Installation Terminée !</h3>
                 <p>La base de données a été initialisée avec succès.</p>
@@ -224,7 +243,13 @@ else: ?>
             <h1>Bienvenue</h1>
             <p>Initialisez votre instance <b>AgriRec</b>. Veuillez créer le compte administrateur principal.</p>
 
+            <?php if ($install_error !== null): ?>
+            <div role="alert" style="background: rgba(239, 35, 60, 0.1); color: #ef233c; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: left;">
+                <?= htmlspecialchars($install_error); ?>
+            </div>
+            <?php endif; ?>
             <form method="post">
+<?= csrf_field(); ?>
                 <div style="text-align: left; margin-bottom: 1.5rem;">
                     <label
                         style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Identifiant
@@ -248,13 +273,13 @@ else: ?>
                 <div style="text-align: left; margin-bottom: 1.5rem;">
                     <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° de
                         SIRET de l'entreprise</label>
-                    <input type="text" name="siret" placeholder="XXX XXX XXX XXXXX" required style="width:100%;">
+                    <input type="text" name="siret" placeholder="XXX XXX XXX XXXXX" inputmode="numeric" pattern="[0-9 ]{14,20}" title="14 chiffres" required style="width:100%;">
                 </div>
 
                 <div style="text-align: left; margin-bottom: 2.5rem;">
                     <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Mot de
                         passe sécurisé</label>
-                    <input type="password" name="password" placeholder="••••••••" required style="width:100%;">
+                    <input type="password" name="password" placeholder="12 caractères minimum" minlength="12" autocomplete="new-password" required style="width:100%;">
                 </div>
 
                 <button type="submit" style="width:100%; padding: 1.25rem; font-size: 1.1rem;">Démarrer

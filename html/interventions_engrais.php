@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "includes/security.php";
 require_once "includes/db.php";
 
 if (!isset($_SESSION["user_id"])) {
@@ -14,54 +14,35 @@ function clean_input($data)
     return htmlspecialchars(stripslashes(trim($data)));
 }
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    if (isset($_POST["action"])) {
-        switch ($_POST["action"]) {
-            case "create":
-                $parcelle_id = intval($_POST["parcelle_id"]);
-                $engrais_id = intval($_POST["engrais_id"]);
-                $date = clean_input($_POST["date"]);
-                $quantite = floatval($_POST["quantite"]);
+// Traitement du formulaire (CSRF vérifié, validation des formats)
+handle_post("interventions_engrais.php", function () use ($db) {
+    $action = $_POST["action"] ?? "";
 
-                $stmt = $db->prepare("INSERT INTO interventions_engrais (parcelle_id, engrais_id, date, quantite) VALUES (:parcelle_id, :engrais_id, :date, :quantite)",);
-                $stmt->bindValue(":parcelle_id", $parcelle_id, SQLITE3_INTEGER);
-                $stmt->bindValue(":engrais_id", $engrais_id, SQLITE3_INTEGER);
-                $stmt->bindValue(":date", $date, SQLITE3_TEXT);
-                $stmt->bindValue(":quantite", $quantite, SQLITE3_FLOAT);
-                $stmt->execute();
-                break;
+    if ($action === "create" || $action === "update") {
+        $parcelle_id = require_existing_id($db, "parcelles", $_POST["parcelle_id"] ?? "", "La parcelle");
+        $engrais_id = require_existing_id($db, "engrais", $_POST["engrais_id"] ?? "", "L'engrais");
+        $date = require_date($_POST["date"] ?? "", "La date d'intervention");
+        $quantite = require_decimal($_POST["quantite"] ?? "", "La quantité", 0, 1000000, true);
 
-            case "update":
-                $id = intval($_POST["id"]);
-                $parcelle_id = intval($_POST["parcelle_id"]);
-                $engrais_id = intval($_POST["engrais_id"]);
-                $date = clean_input($_POST["date"]);
-                $quantite = floatval($_POST["quantite"]);
-
-                $stmt = $db->prepare(
-                    "UPDATE interventions_engrais SET parcelle_id = :parcelle_id, engrais_id = :engrais_id, date = :date, quantite = :quantite WHERE id = :id",);
-                $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->bindValue(":parcelle_id", $parcelle_id, SQLITE3_INTEGER);
-                $stmt->bindValue(":engrais_id", $engrais_id, SQLITE3_INTEGER);
-                $stmt->bindValue(":date", $date, SQLITE3_TEXT);
-                $stmt->bindValue(":quantite", $quantite, SQLITE3_FLOAT);
-                
-                $stmt->execute();
-                break;
-
-            case "delete":
-                $id = intval($_POST["id"]);
-
-                $stmt = $db->prepare(
-                    "DELETE FROM interventions_engrais WHERE id = :id",
-                );
-                $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->execute();
-                break;
+        if ($action === "create") {
+            $stmt = $db->prepare("INSERT INTO interventions_engrais (parcelle_id, engrais_id, date, quantite) VALUES (:parcelle_id, :engrais_id, :date, :quantite)");
+        } else {
+            $id = require_existing_id($db, "interventions_engrais", $_POST["id"] ?? "", "L'intervention");
+            $stmt = $db->prepare("UPDATE interventions_engrais SET parcelle_id = :parcelle_id, engrais_id = :engrais_id, date = :date, quantite = :quantite WHERE id = :id");
+            $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
         }
+        $stmt->bindValue(":parcelle_id", $parcelle_id, SQLITE3_INTEGER);
+        $stmt->bindValue(":engrais_id", $engrais_id, SQLITE3_INTEGER);
+        $stmt->bindValue(":date", $date, SQLITE3_TEXT);
+        $stmt->bindValue(":quantite", $quantite, SQLITE3_FLOAT);
+        $stmt->execute();
+    } elseif ($action === "delete") {
+        $id = require_existing_id($db, "interventions_engrais", $_POST["id"] ?? "", "L'intervention");
+        $stmt = $db->prepare("DELETE FROM interventions_engrais WHERE id = :id");
+        $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+        $stmt->execute();
     }
-    header("Location: interventions_engrais.php");
-}
+});
 
 $parcelles = $db->query("SELECT * FROM parcelles ORDER BY annee_culturale DESC, nom");
 
@@ -99,12 +80,14 @@ $interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_cultura
                 <li><a href="rapport-engrais.php">Rapports</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
+<?= csrf_field(); ?>
             <button class="danger">Déconnexion</button>
         </form>
     </header>
 
     <div class="container">
+        <?= flash_render(); ?>
         <div style="margin-bottom: 2rem;">
             <h1>Interventions d'engrais</h1>
             <p style="color: var(--text-muted);">Enregistrez les apports de fertilisants effectués sur vos parcelles.
@@ -114,6 +97,7 @@ $interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_cultura
         <section class="card">
             <h3>Saisir une nouvelle intervention</h3>
             <form method="post">
+<?= csrf_field(); ?>
                 <input type="hidden" name="action" value="create">
                 <div
                     style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
@@ -225,6 +209,7 @@ while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): ?>
                                     <button class="secondary"
                                         onclick='showUpdateForm(<?php echo json_encode($intervention); ?>)'>Modifier</button>
                                     <form method="post" style="display:inline;">
+<?= csrf_field(); ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($intervention["id"]); ?>">
                                         <button type="submit" class="danger"
@@ -246,6 +231,7 @@ endwhile; ?>
             <div class="card" style="width: 100%; max-width: 700px; margin: 2rem;">
                 <h3>Modifier l'intervention</h3>
                 <form method="post">
+<?= csrf_field(); ?>
                     <input type="hidden" name="action" value="update">
                     <input type="hidden" name="id" id="update_id">
 
