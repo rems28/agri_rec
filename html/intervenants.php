@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "includes/security.php";
 require_once "includes/db.php";
 
 if (!isset($_SESSION["user_id"])) {
@@ -18,47 +18,31 @@ function clean_input($data)
     return $data;
 }
 
-// Traitement du formulaire
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    if (isset($_POST["action"])) {
-        switch ($_POST["action"]) {
-            case "create":
-                $nom = clean_input($_POST["nom"]);
-                $siret = clean_input($_POST["siret"]);
+// Traitement du formulaire (CSRF vérifié, validation des formats)
+handle_post("intervenants.php", function () use ($db) {
+    $action = $_POST["action"] ?? "";
 
-                $stmt = $db->prepare(
-                    "INSERT INTO intervenants (nom, siret) VALUES (:nom, :siret)",
-                );
-                $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
-                $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
-                $stmt->execute();
-                break;
+    if ($action === "create" || $action === "update") {
+        $nom = clean_input(post_text("nom", "Le nom de l'intervenant"));
+        $siret = require_siret($_POST["siret"] ?? "", "Le n° SIRET de l'intervenant");
 
-            case "update":
-                $id = intval($_POST["id"]);
-                $nom = clean_input($_POST["nom"]);
-                $siret = clean_input($_POST["siret"]);
-
-                $stmt = $db->prepare(
-                    "UPDATE intervenants SET nom = :nom, siret = :siret WHERE id = :id",
-                );
-                $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
-                $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
-                $stmt->execute();
-                break;
-
-            case "delete":
-                $id = intval($_POST["id"]);
-
-                $stmt = $db->prepare("DELETE FROM intervenants WHERE id = :id");
-                $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->execute();
-                break;
+        if ($action === "create") {
+            $stmt = $db->prepare("INSERT INTO intervenants (nom, siret) VALUES (:nom, :siret)");
+        } else {
+            $id = require_existing_id($db, "intervenants", $_POST["id"] ?? "", "L'intervenant");
+            $stmt = $db->prepare("UPDATE intervenants SET nom = :nom, siret = :siret WHERE id = :id");
+            $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
         }
+        $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
+        $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
+        $stmt->execute();
+    } elseif ($action === "delete") {
+        $id = require_existing_id($db, "intervenants", $_POST["id"] ?? "", "L'intervenant");
+        $stmt = $db->prepare("DELETE FROM intervenants WHERE id = :id");
+        $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+        $stmt->execute();
     }
-    header("Location: intervenants.php");
-}
+});
 
 // Récupération des intervenants
 $intervenants = $db->query("SELECT * FROM intervenants");
@@ -90,12 +74,14 @@ $intervenants = $db->query("SELECT * FROM intervenants");
                 <li><a href="phytosanitaires.php">Phyto</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
+<?= csrf_field(); ?>
             <button class="danger">Déconnexion</button>
         </form>
     </header>
 
     <div class="container">
+        <?= flash_render(); ?>
         <div style="margin-bottom: 2rem;">
             <h1>Gestion des intervenants externes</h1>
             <p style="color: var(--text-muted);">Répertoriez vos intervenants externes.</p>
@@ -104,6 +90,7 @@ $intervenants = $db->query("SELECT * FROM intervenants");
         <section class="card">
             <h3>Ajouter un intervenant</h3>
             <form method="post">
+<?= csrf_field(); ?>
                 <input type="hidden" name="action" value="create">
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                     <div>
@@ -114,7 +101,7 @@ $intervenants = $db->query("SELECT * FROM intervenants");
                 <div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">SIRET</label>
-                        <input type="text" name="siret" placeholder="xxx xxx xxx xxx xxx" required style="width:100%;">
+                        <input type="text" name="siret" placeholder="14 chiffres" inputmode="numeric" title="N° SIRET : 14 chiffres" required style="width:100%;">
                     </div>
                 </div>
                 <div style="margin-top: 1.5rem; text-align: right; width: 100%;">
@@ -144,6 +131,7 @@ $intervenants = $db->query("SELECT * FROM intervenants");
                                     <button class="secondary"
                                         onclick="showUpdateForm(<?= htmlspecialchars(json_encode($intervenant)); ?>)">Modifier</button>
                                     <form method="post" style="display:inline;">
+<?= csrf_field(); ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($intervenant["id"]); ?>">
                                         <button type="submit" class="danger"
@@ -165,6 +153,7 @@ endwhile; ?>
             <div class="card" style="width: 100%; max-width: 600px; margin: 2rem;">
                 <h3>Modifier l'intervenant</h3>
                 <form method="post">
+<?= csrf_field(); ?>
                     <input type="hidden" name="action" value="update">
                     <input type="hidden" name="id" id="update_id">
 
@@ -176,7 +165,7 @@ endwhile; ?>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1rem;">
                         <div>
                             <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">SIRET</label>
-                            <input type="text" name="siret" id="update_siret" required style="width:100%;">
+                            <input type="text" name="siret" id="update_siret" inputmode="numeric" title="N° SIRET : 14 chiffres" required style="width:100%;">
                         </div>
                     </div>
 

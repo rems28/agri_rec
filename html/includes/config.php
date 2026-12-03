@@ -2,7 +2,8 @@
 define('DB_PATH', __DIR__ . '/../../data/database.sqlite');
 define('DB_PUBLIC_PPP', __DIR__ . '/../../data/produits-publics.sqlite');
 define('SITE_URL', 'http://localhost/project');
-define('DEBUG_MODE', true);
+// Mode debug désactivé par défaut : activer uniquement en développement (variable d'environnement AGRIREC_DEBUG=1)
+define('DEBUG_MODE', getenv('AGRIREC_DEBUG') === '1');
 
 // depuis cultures.csv,
 // Chercher: "$

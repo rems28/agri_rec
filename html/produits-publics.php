@@ -1,3 +1,11 @@
+<?php
+// Synchronisation e-phy : réservée aux utilisateurs connectés (ou à la ligne de commande / cron)
+require_once 'includes/security.php';
+if (PHP_SAPI !== 'cli' && !is_logged_in()) {
+    http_response_code(403);
+    exit('Accès refusé : veuillez vous connecter.');
+}
+?>
 <body style="font-family: 'Outfit', sans-serif; font-size: 0.8rem;">
 
 <?php

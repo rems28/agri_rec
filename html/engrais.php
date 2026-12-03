@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "includes/security.php";
 require_once "includes/db.php";
 
 if (!isset($_SESSION["user_id"])) {
@@ -14,70 +14,46 @@ function clean_input($data)
     return htmlspecialchars(stripslashes(trim($data)));
 }
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    if (isset($_POST["action"])) {
-        switch ($_POST["action"]) {
-            case "create":
-                $nom = clean_input($_POST["nom"]);
-                $unite = clean_input($_POST["unite"]);
-                $NO3 = floatval($_POST["NO3"]);
-                $P2O5 = floatval($_POST["P2O5"]);
-                $K2O = floatval($_POST["K2O"]);
-                $SO3 = floatval($_POST["SO3"]);
-                $MgO = floatval($_POST["MgO"]);
-                $CaO = floatval($_POST["CaO"]);
+// Traitement du formulaire (CSRF vérifié, validation des formats)
+handle_post("engrais.php", function () use ($db) {
+    $action = $_POST["action"] ?? "";
 
-                $stmt = $db->prepare(
-                    "INSERT INTO engrais (nom, unite, NO3, P2O5, K2O, SO3, MgO, CaO) VALUES (:nom, :unite, :NO3, :P2O5, :K2O, :SO3, :MgO, :CaO)",
-                );
-                $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
-                $stmt->bindValue(":unite", $unite, SQLITE3_TEXT);
-                $stmt->bindValue(":NO3", $NO3, SQLITE3_FLOAT);
-                $stmt->bindValue(":P2O5", $P2O5, SQLITE3_FLOAT);
-                $stmt->bindValue(":K2O", $K2O, SQLITE3_FLOAT);
-                $stmt->bindValue(":SO3", $SO3, SQLITE3_FLOAT);
-                $stmt->bindValue(":MgO", $MgO, SQLITE3_FLOAT);
-                $stmt->bindValue(":CaO", $CaO, SQLITE3_FLOAT);
-                $stmt->execute();
-                break;
-
-            case "update":
-                $id = intval($_POST["id"]);
-                $nom = clean_input($_POST["nom"]);
-                $unite = clean_input($_POST["unite"]);
-                $NO3 = floatval($_POST["NO3"]);
-                $P2O5 = floatval($_POST["P2O5"]);
-                $K2O = floatval($_POST["K2O"]);
-                $SO3 = floatval($_POST["SO3"]);
-                $MgO = floatval($_POST["MgO"]);
-                $CaO = floatval($_POST["CaO"]);
-
-                $stmt = $db->prepare(
-                    "UPDATE engrais SET nom = :nom, unite = :unite, NO3 = :NO3, P2O5 = :P2O5, K2O = :K2O, SO3 = :SO3, MgO = :MgO, CaO = :CaO WHERE id = :id",
-                );
-                $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
-                $stmt->bindValue(":unite", $unite, SQLITE3_TEXT);
-                $stmt->bindValue(":NO3", $NO3, SQLITE3_FLOAT);
-                $stmt->bindValue(":P2O5", $P2O5, SQLITE3_FLOAT);
-                $stmt->bindValue(":K2O", $K2O, SQLITE3_FLOAT);
-                $stmt->bindValue(":SO3", $SO3, SQLITE3_FLOAT);
-                $stmt->bindValue(":MgO", $MgO, SQLITE3_FLOAT);
-                $stmt->bindValue(":CaO", $CaO, SQLITE3_FLOAT);
-                $stmt->execute();
-                break;
-
-            case "delete":
-                $id = intval($_POST["id"]);
-
-                $stmt = $db->prepare("DELETE FROM engrais WHERE id = :id");
-                $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->execute();
-                break;
+    if ($action === "create" || $action === "update") {
+        $nom = clean_input(post_text("nom", "Le nom de l'engrais"));
+        $unite = clean_input(post_text("unite", "L'unité", true, 50));
+        $teneurs = [];
+        foreach (["NO3" => "N", "P2O5" => "P2O5", "K2O" => "K2O", "SO3" => "SO3", "MgO" => "MgO", "CaO" => "CaO"] as $champ => $libelle) {
+            $brut = $_POST[$champ] ?? "";
+            // Champ vide = 0 (comportement existant), sinon nombre positif
+            $teneurs[$champ] = (is_string($brut) && trim($brut) === "")
+                ? 0.0
+                : require_decimal($brut, "La teneur en $libelle", 0, 1000);
         }
+
+        if ($action === "create") {
+            $stmt = $db->prepare(
+                "INSERT INTO engrais (nom, unite, NO3, P2O5, K2O, SO3, MgO, CaO) VALUES (:nom, :unite, :NO3, :P2O5, :K2O, :SO3, :MgO, :CaO)",
+            );
+        } else {
+            $id = require_existing_id($db, "engrais", $_POST["id"] ?? "", "L'engrais");
+            $stmt = $db->prepare(
+                "UPDATE engrais SET nom = :nom, unite = :unite, NO3 = :NO3, P2O5 = :P2O5, K2O = :K2O, SO3 = :SO3, MgO = :MgO, CaO = :CaO WHERE id = :id",
+            );
+            $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+        }
+        $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
+        $stmt->bindValue(":unite", $unite, SQLITE3_TEXT);
+        foreach ($teneurs as $champ => $valeur) {
+            $stmt->bindValue(":$champ", $valeur, SQLITE3_FLOAT);
+        }
+        $stmt->execute();
+    } elseif ($action === "delete") {
+        $id = require_existing_id($db, "engrais", $_POST["id"] ?? "", "L'engrais");
+        $stmt = $db->prepare("DELETE FROM engrais WHERE id = :id");
+        $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+        $stmt->execute();
     }
-    header("Location: engrais.php");
-}
+});
 
 $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
 ?>
@@ -106,12 +82,14 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
                 <li><a href="interventions_engrais.php">Nouvelle Intervention</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
+<?= csrf_field(); ?>
             <button class="danger">Déconnexion</button>
         </form>
     </header>
 
     <div class="container">
+        <?= flash_render(); ?>
         <div style="margin-bottom: 2rem;">
             <h1>Catalogue d'engrais</h1>
             <p style="color: var(--text-muted);">Configurez votre catalogue de fertilisants et précisez leurs
@@ -121,6 +99,7 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
         <section class="card">
             <h3>Ajouter un nouvel engrais</h3>
             <form method="post">
+<?= csrf_field(); ?>
                 <input type="hidden" name="action" value="create">
                 <div
                     style="display: grid; grid-template-columns: repeat(auto-fit, minmax(75px, 1fr)); gap: 1rem; width: 100%;">
@@ -209,6 +188,7 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
                                     <button class="secondary"
                                         onclick="showUpdateForm(<?= htmlspecialchars(json_encode($engrais_item)); ?>)">Modifier</button>
                                     <form method="post" style="display:inline;">
+<?= csrf_field(); ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($engrais_item["id"]); ?>">
                                         <button type="submit" class="danger"
@@ -230,6 +210,7 @@ endwhile; ?>
             <div class="card" style="width: 100%; max-width: 800px; margin: 2rem;">
                 <h3>Modifier l'engrais</h3>
                 <form method="post">
+<?= csrf_field(); ?>
                     <input type="hidden" name="action" value="update">
                     <input type="hidden" name="id" id="update_id">
 

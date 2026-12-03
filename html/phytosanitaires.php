@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "includes/security.php";
 require_once "includes/config.php";
 require_once "includes/db.php";
 
@@ -15,56 +15,39 @@ function clean_input($data)
     return htmlspecialchars(stripslashes(trim($data)));
 }
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    if (isset($_POST["action"])) {
-        switch ($_POST["action"]) {
-            case "create":
-                $nom = clean_input($_POST["nom"]);
-                $unite_emballage = clean_input($_POST["unite_emballage"]);
-                $type_produit = clean_input($_POST["type_produit"]);
-                $amm = clean_input($_POST["amm"]);
+// Traitement du formulaire (CSRF vérifié, validation des formats)
+handle_post("phytosanitaires.php", function () use ($db) {
+    $action = $_POST["action"] ?? "";
 
-                $stmt = $db->prepare(
-                    "INSERT INTO produits_phytosanitaires (nom, unite_emballage, type_produit, amm) VALUES (:nom, :unite_emballage, :type_produit, :amm)",
-                );
-                $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
-                $stmt->bindValue(":unite_emballage", $unite_emballage, SQLITE3_TEXT);
-                $stmt->bindValue(":type_produit", $type_produit, SQLITE3_TEXT);
-                $stmt->bindValue(":amm", $amm, SQLITE3_TEXT);
-                $stmt->execute();
-                break;
+    if ($action === "create" || $action === "update") {
+        $nom = clean_input(post_text("nom", "Le nom du produit"));
+        $unite_emballage = clean_input(post_text("unite_emballage", "L'unité d'emballage", true, 50));
+        $type_produit = clean_input(post_text("type_produit", "Le type de produit", true, 50));
+        $amm = require_amm($_POST["amm"] ?? "");
 
-            case "update":
-                $id = intval($_POST["id"]);
-                $nom = clean_input($_POST["nom"]);
-                $unite_emballage = clean_input($_POST["unite_emballage"]);
-                $type_produit = clean_input($_POST["type_produit"]);
-                $amm = clean_input($_POST["amm"]);
-
-                $stmt = $db->prepare(
-                    "UPDATE produits_phytosanitaires SET nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, amm = :amm WHERE id = :id",
-                );
-                $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
-                $stmt->bindValue(":unite_emballage", $unite_emballage, SQLITE3_TEXT);
-                $stmt->bindValue(":type_produit", $type_produit, SQLITE3_TEXT);
-                $stmt->bindValue(":amm", $amm, SQLITE3_TEXT);
-                $stmt->execute();
-                break;
-
-            case "delete":
-                $id = intval($_POST["id"]);
-
-                $stmt = $db->prepare(
-                    "DELETE FROM produits_phytosanitaires WHERE id = :id",
-                );
-                $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->execute();
-                break;
+        if ($action === "create") {
+            $stmt = $db->prepare(
+                "INSERT INTO produits_phytosanitaires (nom, unite_emballage, type_produit, amm) VALUES (:nom, :unite_emballage, :type_produit, :amm)",
+            );
+        } else {
+            $id = require_existing_id($db, "produits_phytosanitaires", $_POST["id"] ?? "", "Le produit");
+            $stmt = $db->prepare(
+                "UPDATE produits_phytosanitaires SET nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, amm = :amm WHERE id = :id",
+            );
+            $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
         }
+        $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
+        $stmt->bindValue(":unite_emballage", $unite_emballage, SQLITE3_TEXT);
+        $stmt->bindValue(":type_produit", $type_produit, SQLITE3_TEXT);
+        $stmt->bindValue(":amm", $amm, SQLITE3_TEXT);
+        $stmt->execute();
+    } elseif ($action === "delete") {
+        $id = require_existing_id($db, "produits_phytosanitaires", $_POST["id"] ?? "", "Le produit");
+        $stmt = $db->prepare("DELETE FROM produits_phytosanitaires WHERE id = :id");
+        $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+        $stmt->execute();
     }
-    header("Location: phytosanitaires.php");
-}
+});
 
 $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
 ?>
@@ -94,7 +77,8 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                 <li><a href="interventions_phyto.php">Nouvelle Intervention</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
+<?= csrf_field(); ?>
             <button class="danger">Déconnexion</button>
         </form>
     </header>
@@ -109,6 +93,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
     </div>
 
     <div class="container">
+        <?= flash_render(); ?>
         <div style="margin-bottom: 2rem;">
             <h1>Catalogue Phytosanitaires</h1>
             <p style="color: var(--text-muted);">Gérez votre catalogue de produits de protection des cultures.</p>
@@ -120,6 +105,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                 <a style="margin-left: auto;" href="#" onclick='ouvrirPopupProduits(); return false;' class="button">Mettre à jour la base produits</a>
             </div>
             <form method="post">
+<?= csrf_field(); ?>
                 <input type="hidden" name="action" value="create">
                 <div
                     style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
@@ -155,7 +141,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°
                             AMM</label>
-                        <input type="text" id="amm" name="amm" placeholder="ex: 2040523" required style="width:100%;">
+                        <input type="text" id="amm" name="amm" placeholder="ex: 2040523" inputmode="numeric" pattern="[0-9]{7}" title="N° AMM : 7 chiffres" required style="width:100%;">
                     </div>
                 </div>
                 <div style="margin-top: 1.5rem; text-align: right; width: 100%;">
@@ -195,6 +181,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                                     <button class="secondary"
                                         onclick="showUpdateForm(<?= htmlspecialchars(json_encode($produit)); ?>)">Modifier</button>
                                     <form method="post" style="display:inline;">
+<?= csrf_field(); ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($produit["id"]); ?>">
                                         <button type="submit" class="danger"
@@ -216,6 +203,7 @@ endwhile; ?>
             <div class="card" style="width: 100%; max-width: 600px; margin: 2rem;">
                 <h3>Modifier le produit</h3>
                 <form method="post">
+<?= csrf_field(); ?>
                     <input type="hidden" name="action" value="update">
                     <input type="hidden" name="id" id="update_id">
 
@@ -242,7 +230,7 @@ endwhile; ?>
                         <div>
                             <label
                                 style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">AMM</label>
-                            <input type="text" name="amm" id="update_amm" required style="width:100%;">
+                            <input type="text" name="amm" id="update_amm" inputmode="numeric" pattern="[0-9]{7}" title="N° AMM : 7 chiffres" required style="width:100%;">
                         </div>
                     </div>
 
