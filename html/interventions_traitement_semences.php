@@ -85,7 +85,7 @@ $intervenants = $db->query('SELECT * FROM intervenants ORDER BY nom');
 $interventions = $db->query('SELECT its.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, i.nom AS intervenant_nom
                              FROM interventions_traitement_semences its
                              JOIN parcelles p ON its.parcelle_id = p.id
-                             LEFT JOIN intervenants i ON ip.intervenant_id = i.id
+                             LEFT JOIN intervenants i ON its.intervenant_id = i.id
                              ORDER BY ip.date_debut DESC');
 
 ?>
