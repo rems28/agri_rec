@@ -357,7 +357,7 @@ endwhile; ?>
                                         </b>:
                                         <?= htmlspecialchars($detail['volume_total']); ?>
                                         <?= htmlspecialchars($detail['produit_unite']); ?>
-                                        <br /><small style="color: var(--primary-color);">Dose:
+                                        <br /><small style="color: var(--text-muted);">Dose:
                                             <?php echo round($detail['volume_total'] / ($intervention['surface'] * ($intervention['pourcentage'] / 100)), 3); ?>
                                             <?= htmlspecialchars($detail['produit_unite']); ?>/ha
                                         </small>
