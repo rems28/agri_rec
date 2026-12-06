@@ -335,7 +335,7 @@ endwhile; ?>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle PAC:
                                         <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
                                     </div>
-                                <?php case 2:?>
+                                <?php break; case 2:?>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">Longitude GPS:
                                         <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
                                     </div>
