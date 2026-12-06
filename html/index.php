@@ -49,7 +49,7 @@ if (!isset($_SESSION["user_id"])) {
                 <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
             </a>
 
-            <a autofocus href="intervenants.php" class="nav-card">
+            <a href="intervenants.php" class="nav-card">
                 <h3>Gestion des intervenants externes</h3>
                 <p>Créez et listez les intervenants externes</p>
                 <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
@@ -77,6 +77,12 @@ if (!isset($_SESSION["user_id"])) {
             <a href="interventions_phyto.php" class="nav-card">
                 <h3>Intervention phyto</h3>
                 <p>Saisir les traitements phytosanitaires</p>
+                <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
+            </a>
+
+            <a href="interventions_traitement_semences.php" class="nav-card">
+                <h3>Intervention de traitement de semences fermières</h3>
+                <p>Saisir les traitements sur semences fermières</p>
                 <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
             </a>
         </div>
