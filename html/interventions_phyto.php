@@ -317,8 +317,7 @@ endwhile; ?>
                     </thead>
                     <tbody>
                         <?php while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): 
-                            $ilot_retval = detecterTypeNombre($intervention['parcelle_ilot_ou_x']);
-                            $parcelle_retval = detecterTypeNombre($intervention['parcelle_parcelle_ou_y']);?>
+                            $ilot_retval = detecterTypeNombre($intervention['parcelle_ilot_ou_x']);?>
                         <tr>
                             <td><span class="badge" style="background: var(--primary-color); color: white;">
                                     <?= htmlspecialchars($intervention['parcelle_annee_culturale']); ?>
@@ -333,16 +332,13 @@ endwhile; ?>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot PAC:
                                         <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
                                     </div>
-                                <?php case 2:?>
-                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Longitude GPS:
-                                        <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
-                                    </div><?php } ?>
-                                <?php switch ($parcelle_retval) {
-                                    case 1:?>
-                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot PAC:
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle PAC:
                                         <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
                                     </div>
                                 <?php case 2:?>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Longitude GPS:
+                                        <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
+                                    </div>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">Latitude GPS:
                                         <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
                                     </div><?php } ?>
