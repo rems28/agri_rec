@@ -302,7 +302,7 @@ endwhile; ?>
                     <thead>
                         <tr>
                             <th>Campagne</th>
-                            <th>Parcelle</th>
+                            <th>Lieu du traitement</th>
                             <th>Date / Heure</th>
                             <th>Culture</th>
                             <th>Intervenant</th>
@@ -321,14 +321,11 @@ endwhile; ?>
                             </td>
                             <td>
                                 <div><?= htmlspecialchars($intervention['parcelle_nom']); ?></div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot :
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">Longitude :
                                     <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
                                 </div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle :
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">Latitude :
                                     <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
-                                </div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">Culture :
-                                    <?= htmlspecialchars($intervention['parcelle_culture']); ?>
                                 </div>
                             </td>
                             <td>
@@ -341,7 +338,7 @@ endwhile; ?>
                             </td>
                             <td><div><?= htmlspecialchars($intervention['culture']); ?></div></td>
                             <td><div><?= htmlspecialchars($intervention['intervenant_nom']); ?></div></td>
-                            <td><div><?= htmlspecialchars($intervention['quantite']); ?></div></td>
+                            <td><div><?= htmlspecialchars($intervention['quantite']); ?> T</div></td>
                             <td><div><?= htmlspecialchars($intervention['n_lot']); ?></div></td>
                             <td>
                                 <div style="display: flex; flex-direction: column; gap: 0.5rem;">
