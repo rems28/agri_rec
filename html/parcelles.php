@@ -46,8 +46,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $id = intval($_POST["id"]);
                 $nom = clean_input($_POST["nom"]);
                 $annee_culturale = intval($_POST["annee_culturale"]);
-                $ilot_ou_x = intval($_POST["ilot_ou_x"]);
-                $parcelle_ou_y = intval($_POST["parcelle_ou_y"]);
+                $ilot_ou_x = floatval($_POST["ilot_ou_x"]);
+                $parcelle_ou_y = floatval($_POST["parcelle_ou_y"]);
                 $surface = floatval($_POST["surface"]);
                 $culture = clean_input($_POST["culture"]);
 
