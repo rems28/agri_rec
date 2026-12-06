@@ -86,7 +86,7 @@ $interventions = $db->query('SELECT its.*, p.nom AS parcelle_nom, p.annee_cultur
                              FROM interventions_traitement_semences its
                              JOIN parcelles p ON its.parcelle_id = p.id
                              LEFT JOIN intervenants i ON its.intervenant_id = i.id
-                             ORDER BY ip.date_debut DESC');
+                             ORDER BY its.date_debut DESC');
 
 ?>
 
@@ -348,7 +348,7 @@ endwhile; ?>
                                     <?php
     $details = $db->query('SELECT dits.*, pp.nom as produit_nom, pp.unite_emballage as produit_unite
                                                            FROM details_interventions_traitement_semences dits
-                                                           JOIN produits_phytosanitaires pp ON dip.produit_id = pp.id
+                                                           JOIN produits_phytosanitaires pp ON dits.produit_id = pp.id
                                                            WHERE dits.intervention_id = ' . $intervention['id']);
     while ($detail = $details->fetchArray(SQLITE3_ASSOC)):
 ?>
