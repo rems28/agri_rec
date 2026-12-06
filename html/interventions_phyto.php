@@ -14,6 +14,25 @@ function clean_input($data)
     return htmlspecialchars(stripslashes(trim($data)));
 }
 
+function detecterTypeNombre(mixed $valeur): int
+{
+    if (is_bool($valeur) || !is_numeric($valeur)) {
+        return 127;
+    }
+
+    if (is_float($valeur)) {
+        return 2;
+    }
+
+    $chaine = trim((string)$valeur);
+
+    if (str_contains($chaine, '.') || str_contains($chaine, ',')) {
+        return 2;
+    }
+
+    return 1;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['action'])) {
         switch ($_POST['action']) {
@@ -298,7 +317,9 @@ endwhile; ?>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): ?>
+                        <?php while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): 
+                            $ilot_retval = detecterTypeNombre($intervention['parcelle_ilot_ou_x']);
+                            $parcelle_retval = detecterTypeNombre($intervention['parcelle_parcelle_ou_y']);?>
                         <tr>
                             <td><span class="badge" style="background: var(--primary-color); color: white;">
                                     <?= htmlspecialchars($intervention['parcelle_annee_culturale']); ?>
@@ -308,12 +329,30 @@ endwhile; ?>
                                 <div>
                                     <?= htmlspecialchars($intervention['parcelle_nom']); ?>
                                 </div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot PAC ou longitude GPS:
-                                    <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
-                                </div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle PAC ou latitude GPS:
-                                    <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
-                                </div>
+                                <?php if ($ilot_retval == '1') { ?>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot PAC:
+                                        <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
+                                    </div><?php } ?>
+                                <?php if ($ilot_retval == '2') { ?>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Longitude GPS:
+                                        <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
+                                    </div><?php } ?>
+                                <?php if ($ilot_retval == '127') { ?>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot PAC:
+                                        <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
+                                    </div><?php } ?>
+                                 <?php if ($parcelle_retval == '1') { ?>   
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle PAC:
+                                        <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
+                                    </div><?php } ?>
+                                <?php if ($parcelle_retval == '2') { ?>   
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Latitude GPS:
+                                        <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
+                                    </div><?php } ?>
+                                <?php if ($parcelle_retval == '127') { ?>   
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle PAC:
+                                        <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
+                                    </div><?php } ?>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Culture :
                                     <?= htmlspecialchars($intervention['parcelle_culture']); ?>
                                 </div>
