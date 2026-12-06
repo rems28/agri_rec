@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $db->exec('BEGIN TRANSACTION');
 
-                $stmt = $db->prepare('INSERT INTO interventions_phytosanitaires (parcelle_id, quantite, culture, n_lot, intervenant_id, date_debut, date_fin) VALUES (:parcelle_id, :quantite, :culture, :n_lot, :intervenant_id, :date_debut, :date_fin)');
+                $stmt = $db->prepare('INSERT INTO interventions_traitement_semences (parcelle_id, quantite, culture, n_lot, intervenant_id, date_debut, date_fin) VALUES (:parcelle_id, :quantite, :culture, :n_lot, :intervenant_id, :date_debut, :date_fin)');
                 $stmt->bindValue(':parcelle_id', $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(':quantite', $quantite, SQLITE3_FLOAT);
                 $stmt->bindValue(':culture', $culture, SQLITE3_TEXT);
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $volume_total = floatval($_POST['volume_total'][$key]);
                     $cible = clean_input($_POST['cible'][$key]);
 
-                    $stmt = $db->prepare('INSERT INTO details_interventions_phytosanitaires (intervention_id, produit_id, volume_total, cible) VALUES (:intervention_id, :produit_id, :volume_total, :cible)');
+                    $stmt = $db->prepare('INSERT INTO details_interventions_traitement_semences (intervention_id, produit_id, volume_total, cible) VALUES (:intervention_id, :produit_id, :volume_total, :cible)');
                     $stmt->bindValue(':intervention_id', $intervention_id, SQLITE3_INTEGER);
                     $stmt->bindValue(':produit_id', $produit_id, SQLITE3_INTEGER);
                     $stmt->bindValue(':volume_total', $volume_total, SQLITE3_FLOAT);
