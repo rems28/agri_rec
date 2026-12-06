@@ -309,7 +309,7 @@ endwhile; ?>
                             <th>Quantité totale</th>
                             <th>N° de lot</th>
                             <th>Détail intervention</th>
-                            <th style="text-align: center;">Cible</th>
+                            <th style="text-align: center;">Action</th>
                         </tr>
                     </thead>
                     <tbody>
