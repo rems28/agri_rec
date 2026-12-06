@@ -20,17 +20,16 @@ function detecterTypeNombre(mixed $valeur): int
         return 127;
     }
 
-    if (is_float($valeur)) {
-        return 2;
+    // Normalise la virgule décimale éventuelle (ex. "12,5" -> "12.5") puis convertit en float
+    $chaineNormalisee = str_replace(',', '.', trim((string)$valeur));
+    $nombre = (float)$chaineNormalisee;
+
+    // Si la valeur numérique n'a pas de partie décimale (ex. 10.0, "10.0", 42), c'est un entier
+    if (floor($nombre) === $nombre) {
+        return 1;
     }
 
-    $chaine = trim((string)$valeur);
-
-    if (str_contains($chaine, '.') || str_contains($chaine, ',')) {
-        return 2;
-    }
-
-    return 1;
+    return 2;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -329,28 +328,22 @@ endwhile; ?>
                                 <div>
                                     <?= htmlspecialchars($intervention['parcelle_nom']); ?>
                                 </div>
-                                <?php if ($ilot_retval == '1') { ?>
+                                <?php switch ($ilot_retval) {
+                                    case 1:?>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot PAC:
                                         <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
-                                    </div><?php } ?>
-                                <?php if ($ilot_retval == '2') { ?>
+                                    </div>
+                                <?php case 2:?>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">Longitude GPS:
                                         <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
                                     </div><?php } ?>
-                                <?php if ($ilot_retval == '127') { ?>
+                                <?php switch ($parcelle_retval) {
+                                    case 1:?>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot PAC:
-                                        <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
-                                    </div><?php } ?>
-                                 <?php if ($parcelle_retval == '1') { ?>   
-                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle PAC:
                                         <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
-                                    </div><?php } ?>
-                                <?php if ($parcelle_retval == '2') { ?>   
+                                    </div>
+                                <?php case 2:?>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">Latitude GPS:
-                                        <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
-                                    </div><?php } ?>
-                                <?php if ($parcelle_retval == '127') { ?>   
-                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle PAC:
                                         <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
                                     </div><?php } ?>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Culture :
