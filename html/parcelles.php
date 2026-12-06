@@ -135,11 +135,11 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° ilot ou coordonnée GPS 1 (Décimal)</label>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° ilot ou longitude GPS (Décimal)</label>
                         <input type="number" name="ilot_ou_x" step="0.000000000000001" placeholder="ex: 12 ou 1.213245" required style="width:100%;">
                     </div>
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° parcelle ou coordonnée GPS 2 (Décimal)</label>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° parcelle ou latitude GPS (Décimal)</label>
                         <input type="number" name="parcelle_ou_y" step="0.000000000000001" placeholder="ex: 1 ou 48.46897" required style="width:100%;">
                     </div>
                 </div>
@@ -177,8 +177,8 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                         <tr>
                             <th>Nom</th>
                             <th>Année culturale</th>
-                            <th>N°Ilot ou coordonnée GPS 1 (Décimal)</th>
-                            <th>N°Parcelle ou coordonnée GPS 2 (Décimal)</th>
+                            <th>N°Ilot ou longitude GPS (Décimal)</th>
+                            <th>N°Parcelle ou latitude GPS (Décimal)</th>
                             <th>Surface (ha)</th>
                             <th>Culture</th>
                             <th style="text-align: center;">Actions</th>
@@ -234,11 +234,11 @@ endwhile; ?>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1rem;">
                         <div>
-                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°Ilot ou coordonnée GPS 1 (Décimal)</label>
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°Ilot ou longitude GPS (Décimal)</label>
                             <input type="number" name="ilot_ou_x" id="update_ilot_ou_x" step="0.000000000000001" required style="width:auto;">
                         </div>
                         <div>
-                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°Parcelle ou coordonnée GPS 2 (Décimal)</label>
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°Parcelle ou latitude GPS (Décimal)</label>
                             <input type="number" name="parcelle_ou_y" id="update_parcelle_ou_y" step="0.000000000000001" required style="width:auto;">
                         </div>
                     </div>

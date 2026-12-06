@@ -30,8 +30,8 @@ $query = "
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.annee_culturale AS parcelle_annee_culturale,
-        p.ilot AS parcelle_ilot_ou_x,
-        p.parcelle AS parcelle_parcelle_ou_y,
+        p.ilot_ou_x AS parcelle_ilot_ou_x,
+        p.parcelle_ou_y AS parcelle_parcelle_ou_y,
         i.id AS intervenant_id,
         i.siret AS intervenant_siret,
         p.culture AS type_culture,
@@ -291,8 +291,8 @@ else: ?>
                         <?= htmlspecialchars($intervention['parcelle_nom'])?>
                     </h3>
                     <div class="report-meta">
-                        <span>Ilot ou coordonnée GPS 1: <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x'])?></b></span>
-                        <span>Parcelle ou coordonnée GPS 2(Décimal): <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y'])?></b></span>
+                        <span>Ilot ou longitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x'])?></b></span>
+                        <span>Parcelle ou latitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y'])?></b></span>
                         <span>Surface: <b><?= htmlspecialchars($intervention['surface'])?> ha</b></span>
                         <span>Culture: <b><?= htmlspecialchars($intervention['type_culture'])?></b></span>
                     </div>
