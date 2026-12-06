@@ -191,11 +191,11 @@ endwhile; ?>
                     </div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Quantité totale réalisée (en T)</label>
-                        <input type="number" name="quantite" value="100" step="0.001" placeholder="Ex: 2.525" required style="width:100%;">
+                        <input type="number" name="quantite" step="0.001" placeholder="Ex: 2.525" required style="width:100%;">
                     </div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Culture</label>
-                        <input type="text" id="culture" name="culture" value="" placeholder="Ex: 1er noeud" required style="width:100%;"
+                        <input type="text" id="culture" name="culture" value="" placeholder="Ex: Blé" required style="width:100%;"
                             onkeyup="if(this.value.length>=2)this.setAttribute('list','listecultures');"
                             onkeydown="if(this.value.length<2||event.keyCode==8)this.removeAttribute('list');"
                             onblur="fillFromCulture('culture')"/>
