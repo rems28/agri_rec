@@ -63,7 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     header("Location: interventions_engrais.php");
 }
 
-$parcelles = $db->query("SELECT * FROM parcelles ORDER BY annee_culturale DESC, nom");
+$parcelles = $db->query("SELECT * FROM parcelles WHERE >= 0.02 ORDER BY annee_culturale DESC, nom");
 
 $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
 
