@@ -30,8 +30,8 @@ $query = "
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.annee_culturale AS parcelle_annee_culturale,
-        p.ilot AS parcelle_ilot,
-        p.parcelle AS parcelle_parcelle,
+        p.ilot AS parcelle_ilot_ou_x,
+        p.parcelle AS parcelle_parcelle_ou_y,
         i.id AS intervenant_id,
         i.siret AS intervenant_siret,
         p.culture AS type_culture,
@@ -111,8 +111,8 @@ try {
                 'parcelle_id' => $row['parcelle_id'],
                 'parcelle_nom' => $row['parcelle_nom'],
                 'parcelle_annee_culturale' => $row['parcelle_annee_culturale'],
-                'parcelle_ilot' => $row['parcelle_ilot'],
-                'parcelle_parcelle' => $row['parcelle_parcelle'],
+                'parcelle_ilot_ou_x' => $row['parcelle_ilot_ou_x'],
+                'parcelle_parcelle_ou_y' => $row['parcelle_parcelle_ou_y'],
                 'surface' => $row['surface'],
                 'type_culture' => $row['type_culture'],
                 'interventions' => []
@@ -228,8 +228,8 @@ $total_pages = ceil($total_interventions / $limit);
                         <th colspan="7">
                             Année culturale: <?= htmlspecialchars($intervention['parcelle_annee_culturale']) ?> |
                             Parcelle : <?= htmlspecialchars($intervention['parcelle_nom']) ?> <br/>
-                            N°Ilot PAC: <?= htmlspecialchars($intervention['parcelle_ilot']) ?> |
-                            N°Parcelle PAC: <?= htmlspecialchars($intervention['parcelle_parcelle']) ?> <br/>
+                            N°Ilot PAC ou coordonnée GPS 1: <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']) ?> |
+                            N°Parcelle PAC ou coordonnée GPS 2: <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']) ?> <br/>
                             Surface : <?= htmlspecialchars($intervention['surface']) ?> ha |
                             Culture : <?= htmlspecialchars($intervention['type_culture']) ?>
                         </th>

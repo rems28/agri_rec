@@ -22,8 +22,8 @@ $query = "
         p.annee_culturale,
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
-        p.ilot AS parcelle_ilot,
-        p.parcelle AS parcelle_parcelle,
+        p.ilot_ou_x AS parcelle_ilot_ou_x,
+        p.parcelle AS parcelle_parcelle_ou_y,
         p.culture AS type_culture,
         p.surface AS parcelle_surface,
         e.nom AS engrais_nom,
@@ -269,11 +269,11 @@ else {
                     <?= htmlspecialchars($intervention['parcelle_nom']); ?>
                 </h3>
                 <div class="report-meta">
-                    <span>Ilot: <b>
-                            <?= htmlspecialchars($intervention['parcelle_ilot']); ?>
+                    <span>Ilot ou coordonnée GPS 1 (Décimal): <b>
+                            <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
                     </b></span>
                     <span>Parcelle: <b>
-                            <?= htmlspecialchars($intervention['parcelle_parcelle']); ?>
+                            <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
                     </b></span>
                     <span>Surface: <b>
                             <?= htmlspecialchars($intervention['parcelle_surface']); ?> ha

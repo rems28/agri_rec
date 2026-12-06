@@ -23,7 +23,7 @@ $query = "
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.ilot AS parcelle_ilot,
-        p.parcelle AS parcelle_parcelle,
+        p.parcelle AS parcelle_parcelle_ou_y,
         p.culture AS type_culture,
         p.surface AS parcelle_surface,
         e.nom AS engrais_nom,
@@ -176,8 +176,8 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                             <th>
                             Année culturale : <?= htmlspecialchars($intervention['annee_culturale']); ?> |
                             Nom Parcelle : <?= htmlspecialchars($intervention['parcelle_nom']); ?> <br/>
-                            Ilot PAC: <?= htmlspecialchars($intervention['parcelle_ilot']); ?> <br/>
-                            Parcelle PAC : <?= htmlspecialchars($intervention['parcelle_parcelle']); ?> <br/>
+                            Ilot PAC ou coordonnées GPS 1 (Décimal): <?= htmlspecialchars($intervention['parcelle_ilot']); ?> <br/>
+                            Parcelle PAC ou coordonnée GPS 2 (Décimal): <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?> <br/>
                             Surface : <?= htmlspecialchars($intervention['parcelle_surface']); ?> |
                             Culture : <?= htmlspecialchars($intervention['type_culture']); ?>
                             </th>

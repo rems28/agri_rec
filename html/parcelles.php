@@ -25,18 +25,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             case "create":
                 $nom = clean_input($_POST["nom"]);
                 $annee_culturale = intval($_POST["annee_culturale"]);
-                $ilot = intval($_POST["ilot"]);
-                $parcelle = intval($_POST["parcelle"]);
+                $ilot_ou_x = floatval($_POST["ilot_ou_x"]);
+                $parcelle_ou_y = floatval($_POST["parcelle_ou_y"]);
                 $surface = floatval($_POST["surface"]);
                 $culture = clean_input($_POST["culture"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO parcelles (nom, annee_culturale, ilot, parcelle, surface, culture) VALUES (:nom, :annee_culturale, :ilot, :parcelle, :surface, :culture)",
+                    "INSERT INTO parcelles (nom, annee_culturale, ilot_ou_x, parcelle_ou_y, surface, culture) VALUES (:nom, :annee_culturale, :ilot_ou_x, :parcelle_ou_y, :surface, :culture)",
                 );
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
-                $stmt->bindValue(":ilot", $ilot, SQLITE3_INTEGER);
-                $stmt->bindValue(":parcelle", $parcelle, SQLITE3_INTEGER);
+                $stmt->bindValue(":ilot_ou_x", $ilot_ou_x, SQLITE3_FLOAT);
+                $stmt->bindValue(":parcelle_ou_y", $parcelle_ou_y, SQLITE3_FLOAT);
                 $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
                 $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
                 $stmt->execute();
@@ -46,19 +46,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $id = intval($_POST["id"]);
                 $nom = clean_input($_POST["nom"]);
                 $annee_culturale = intval($_POST["annee_culturale"]);
-                $ilot = intval($_POST["ilot"]);
-                $parcelle = intval($_POST["parcelle"]);
+                $ilot_ou_x = intval($_POST["ilot_ou_x"]);
+                $parcelle_ou_y = intval($_POST["parcelle_ou_y"]);
                 $surface = floatval($_POST["surface"]);
                 $culture = clean_input($_POST["culture"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE parcelles SET nom = :nom, annee_culturale = :annee_culturale, ilot = :ilot, parcelle = :parcelle, surface = :surface, culture = :culture WHERE id = :id",
+                    "UPDATE parcelles SET nom = :nom, annee_culturale = :annee_culturale, ilot_ou_x = :ilot_ou_x, parcelle_ou_y = :parcelle_ou_y, surface = :surface, culture = :culture WHERE id = :id",
                 );
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
-                $stmt->bindValue(":ilot", $ilot, SQLITE3_INTEGER);
-                $stmt->bindValue(":parcelle", $parcelle, SQLITE3_INTEGER);
+                $stmt->bindValue(":ilot_ou_x", $ilot_ou_x, SQLITE3_FLOAT);
+                $stmt->bindValue(":parcelle_ou_y", $parcelle_ou_y, SQLITE3_FLOAT);
                 $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
                 $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
                 $stmt->execute();
@@ -135,12 +135,12 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° Ilot</label>
-                        <input type="number" name="ilot" step="1" placeholder="ex: 12" required style="width:100%;">
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° ilot ou coordonnée GPS 1 (Décimal)</label>
+                        <input type="number" name="ilot_ou_x" step="1" placeholder="ex: 12" required style="width:100%;">
                     </div>
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° Parcelle</label>
-                        <input type="text" name="parcelle" placeholder="ex: 1" required style="width:100%;" autofocus>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° parcelle ou coordonnée GPS 2 (Décimal)</label>
+                        <input type="text" name="parcelle_ou_y" placeholder="ex: 1" required style="width:100%;" autofocus>
                     </div>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%; margin-top: 1rem;">
@@ -177,8 +177,8 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                         <tr>
                             <th>Nom</th>
                             <th>Année culturale</th>
-                            <th>N°Ilot</th>
-                            <th>N°Parcelle</th>
+                            <th>N°Ilot ou coordonnée GPS 1 (Décimal)</th>
+                            <th>N°Parcelle ou coordonnée GPS 2 (Décimal)</th>
                             <th>Surface (ha)</th>
                             <th>Culture</th>
                             <th style="text-align: center;">Actions</th>
@@ -189,8 +189,8 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                         <tr>
                             <td style="font-weight: 600;"><?= htmlspecialchars($parcelle["nom"]); ?></td>
                             <td><?= htmlspecialchars($parcelle["annee_culturale"]); ?></td>
-                            <td><?= htmlspecialchars($parcelle["ilot"]); ?></td>
-                            <td><?= htmlspecialchars($parcelle["parcelle"]); ?></td>
+                            <td><?= htmlspecialchars($parcelle["ilot_ou_x"]); ?></td>
+                            <td><?= htmlspecialchars($parcelle["parcelle_ou_y"]); ?></td>
                             <td><?= htmlspecialchars($parcelle["surface"]); ?> ha</td>
                             <td><?= htmlspecialchars($parcelle["culture"]); ?></td>
                             <td style="text-align: right;">
@@ -234,12 +234,12 @@ endwhile; ?>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1rem;">
                         <div>
-                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°Ilot</label>
-                            <input type="number" name="ilot" id="update_ilot" step="1" required style="width:auto;">
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°Ilot ou coordonnée GPS 1 (Décimal)</label>
+                            <input type="number" name="ilot_ou_x" id="update_ilot_ou_x" step="1" required style="width:auto;">
                         </div>
                         <div>
-                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°Parcelle</label>
-                            <input type="number" name="parcelle" id="update_parcelle" step="1" required style="width:auto;">
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°Parcelle ou coordonnée GPS 2 (Décimal)</label>
+                            <input type="number" name="parcelle_ou_y" id="update_parcelle_ou_y" step="1" required style="width:auto;">
                         </div>
                     </div>
 
@@ -273,8 +273,8 @@ endwhile; ?>
             document.getElementById('update_id').value = parcelle.id;
             document.getElementById('update_nom').value = htmlSpecialCharsDecode(parcelle.nom);
             document.getElementById('update_annee_culturale').value = parcelle.annee_culturale;
-            document.getElementById('update_ilot').value = parcelle.ilot;
-            document.getElementById('update_parcelle').value = parcelle.parcelle;
+            document.getElementById('update_ilot_ou_x').value = parcelle.ilot_ou_x;
+            document.getElementById('update_parcelle_ou_y').value = parcelle.parcelle_ou_y;
             document.getElementById('update_surface').value = parcelle.surface;
             document.getElementById('update_culture').value = htmlSpecialCharsDecode(parcelle.culture);
         }

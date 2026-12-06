@@ -67,7 +67,7 @@ $parcelles = $db->query("SELECT * FROM parcelles ORDER BY annee_culturale DESC, 
 
 $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
 
-$interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.ilot AS parcelle_ilot, p.parcelle AS parcelle_parcelle, e.nom as engrais_nom, e.unite as engrais_unite
+$interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle AS parcelle_parcelle_ou_y, e.nom as engrais_nom, e.unite as engrais_unite
                              FROM interventions_engrais ie
                              JOIN parcelles p ON ie.parcelle_id = p.id
                              JOIN engrais e ON ie.engrais_id = e.id
@@ -182,8 +182,8 @@ endwhile; ?>
                             <th>Campagne</th>
                             <th>Nom Parcelle</th>
                             <th>Culture</th>
-                            <th>N°Ilot PAC</th>
-                            <th>N°Parcelle PAC</th>
+                            <th>N°Ilot PAC ou coordonnée GPS 1 (Décimal)</th>
+                            <th>N°Parcelle PAC ou coordonnée GPS 2 (Décimal)</th>
                             <th>Date</th>
                             <th>Engrais</th>
                             <th>Quantité</th>
@@ -205,10 +205,10 @@ while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): ?>
                                 <?= htmlspecialchars($intervention["parcelle_culture"]); ?>
                             </td>
                             <td>
-                                <?= htmlspecialchars($intervention["parcelle_ilot"]); ?>
+                                <?= htmlspecialchars($intervention["parcelle_ilot_ou_x"]); ?>
                             </td>
                             <td>
-                                <?= htmlspecialchars($intervention["parcelle_parcelle"]); ?>
+                                <?= htmlspecialchars($intervention["parcelle_parcelle_ou_y"]); ?>
                             </td>
                             <td>
                                 <?php echo date('d/m/Y', strtotime($intervention["date"])); ?>

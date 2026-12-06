@@ -48,8 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         nom TEXT NOT NULL,
         annee_culturale INTEGER NOT NULL,
-        ilot INTEGER NOT NULL,
-        parcelle INTEGER NOT NULL,
+        ilot_ou_x REAL NOT NULL,
+        parcelle_ou_y REAL NOT NULL,
         surface REAL NOT NULL,
         culture TEXT NOT NULL
     )");

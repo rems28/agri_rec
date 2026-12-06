@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $parcelles = $db->query('SELECT * FROM parcelles ORDER BY nom');
 $produits = $db->query('SELECT * FROM produits_phytosanitaires ORDER BY nom');
 $intervenants = $db->query('SELECT * FROM intervenants ORDER BY nom');
-$interventions = $db->query('SELECT ip.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.surface, p.ilot AS parcelle_ilot, p.parcelle AS parcelle_parcelle, i.nom AS intervenant_nom
+$interventions = $db->query('SELECT ip.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.surface, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, i.nom AS intervenant_nom
                              FROM interventions_phytosanitaires ip
                              JOIN parcelles p ON ip.parcelle_id = p.id
                              LEFT JOIN intervenants i ON ip.intervenant_id = i.id
@@ -309,10 +309,10 @@ endwhile; ?>
                                     <?= htmlspecialchars($intervention['parcelle_nom']); ?>
                                 </div>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot :
-                                    <?= htmlspecialchars($intervention['parcelle_ilot']); ?>
+                                    <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
                                 </div>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle :
-                                    <?= htmlspecialchars($intervention['parcelle_parcelle']); ?>
+                                    <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
                                 </div>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Culture :
                                     <?= htmlspecialchars($intervention['parcelle_culture']); ?>

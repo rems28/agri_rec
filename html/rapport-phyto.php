@@ -30,8 +30,8 @@ $query = "
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.annee_culturale AS parcelle_annee_culturale,
-        p.ilot AS parcelle_ilot,
-        p.parcelle AS parcelle_parcelle,
+        p.ilot AS parcelle_ilot_ou_x,
+        p.parcelle AS parcelle_parcelle_ou_y,
         i.id AS intervenant_id,
         i.siret AS intervenant_siret,
         p.culture AS type_culture,
@@ -107,8 +107,8 @@ try {
                 'parcelle_annee_culturale' => $row['parcelle_annee_culturale'],
                 'parcelle_id' => $row['parcelle_id'],
                 'parcelle_nom' => $row['parcelle_nom'],
-                'parcelle_ilot' => $row['parcelle_ilot'],
-                'parcelle_parcelle' => $row['parcelle_parcelle'],                
+                'parcelle_ilot_ou_x' => $row['parcelle_ilot_ou_x'],
+                'parcelle_parcelle_ou_y' => $row['parcelle_parcelle_ou_y'],                
                 'surface' => $row['surface'],
                 'type_culture' => $row['type_culture'],
                 'interventions' => []
@@ -291,8 +291,8 @@ else: ?>
                         <?= htmlspecialchars($intervention['parcelle_nom'])?>
                     </h3>
                     <div class="report-meta">
-                        <span>Ilot: <b><?= htmlspecialchars($intervention['parcelle_ilot'])?></b></span>
-                        <span>Parcelle: <b><?= htmlspecialchars($intervention['parcelle_parcelle'])?></b></span>
+                        <span>Ilot ou coordonnée GPS 1: <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x'])?></b></span>
+                        <span>Parcelle ou coordonnée GPS 2(Décimal): <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y'])?></b></span>
                         <span>Surface: <b><?= htmlspecialchars($intervention['surface'])?> ha</b></span>
                         <span>Culture: <b><?= htmlspecialchars($intervention['type_culture'])?></b></span>
                     </div>
