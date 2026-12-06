@@ -182,8 +182,8 @@ endwhile; ?>
                             <th>Campagne</th>
                             <th>Nom Parcelle</th>
                             <th>Culture</th>
-                            <th>N°Ilot PAC ou coordonnée GPS 1 (Décimal)</th>
-                            <th>N°Parcelle PAC ou coordonnée GPS 2 (Décimal)</th>
+                            <th>N°Ilot PAC ou longitude GPS (Décimal)</th>
+                            <th>N°Parcelle PAC ou latitude GPS (Décimal)</th>
                             <th>Date</th>
                             <th>Engrais</th>
                             <th>Quantité</th>

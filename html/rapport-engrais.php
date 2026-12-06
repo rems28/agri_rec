@@ -265,14 +265,14 @@ else {
     <div style="margin-bottom: 3rem; box-shadow: var(--shadow-md); border-radius: var(--radius); overflow: hidden;">
         <div class="report-header">
             <div>
-                <h3 style="margin:0; color: white;">Parcelle :
+                <h3 style="margin:0; color: white;">Nom de Parcelle :
                     <?= htmlspecialchars($intervention['parcelle_nom']); ?>
                 </h3>
                 <div class="report-meta">
-                    <span>Ilot ou coordonnée GPS 1 (Décimal): <b>
+                    <span>Ilot PAC ou longitude GPS (Décimal): <b>
                             <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
                     </b></span>
-                    <span>Parcelle: <b>
+                    <span>Parcelle PAC ou latitude GPS (Décimal): <b>
                             <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
                     </b></span>
                     <span>Surface: <b>

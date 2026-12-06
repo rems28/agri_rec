@@ -228,8 +228,8 @@ $total_pages = ceil($total_interventions / $limit);
                         <th colspan="7">
                             Année culturale: <?= htmlspecialchars($intervention['parcelle_annee_culturale']) ?> |
                             Parcelle : <?= htmlspecialchars($intervention['parcelle_nom']) ?> <br/>
-                            N°Ilot PAC ou coordonnée GPS 1: <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']) ?> |
-                            N°Parcelle PAC ou coordonnée GPS 2: <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']) ?> <br/>
+                            N°Ilot PAC ou longitude GPS (Décimal): <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']) ?> |
+                            N°Parcelle PAC ou latitude GPS (Décimal): <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']) ?> <br/>
                             Surface : <?= htmlspecialchars($intervention['surface']) ?> ha |
                             Culture : <?= htmlspecialchars($intervention['type_culture']) ?>
                         </th>
