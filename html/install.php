@@ -257,27 +257,23 @@ else: ?>
                 </div>
 
                 <div style="text-align: left; margin-bottom: 1.5rem;">
-                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom de
-                        société</label>
+                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom de société</label>
                     <input type="text" name="entity" placeholder="EARL du terrier" required style="width:100%;">
                 </div>
 
                 <div style="text-align: left; margin-bottom: 1.5rem;">
-                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° de
-                        compte Telepac</label>
-                    <input type="text" name="telepac" placeholder="ex: 0123456" required style="width:100%;">
+                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° de compte Telepac</label>
+                    <input type="text" name="telepac" placeholder="ex: 0123456" min="7" max="7" required style="width:100%;">
                 </div>
 
                 <div style="text-align: left; margin-bottom: 1.5rem;">
-                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° de
-                        SIRET de l'entreprise</label>
-                    <input type="text" name="siret" placeholder="XXX XXX XXX XXXXX" required style="width:100%;">
+                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° de SIRET de l'entreprise</label>
+                    <input type="text" name="siret" placeholder="XXX XXX XXX XXXXX" min="14" max="14" required style="width:100%;">
                 </div>
 
                 <div style="text-align: left; margin-bottom: 2.5rem;">
-                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Mot de
-                        passe sécurisé</label>
-                    <input type="password" name="password" placeholder="••••••••" required style="width:100%;">
+                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Mot de passe sécurisé</label>
+                    <input type="password" name="password" placeholder="••••••••" min="8" required style="width:100%;">
                 </div>
 
                 <button type="submit" style="width:100%; padding: 1.25rem; font-size: 1.1rem;">Démarrer
