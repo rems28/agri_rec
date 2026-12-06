@@ -113,17 +113,17 @@ $parcelles = $db->query("SELECT * FROM parcelles");
 
     <div class="container">
         <div style="margin-bottom: 2rem;">
-            <h1>Gestion des parcelles</h1>
+            <h1>Gestion des parcelles / lieux de traitements</h1>
             <p style="color: var(--text-muted);">Répertoriez vos parcelles, leurs surfaces et les cultures en place.</p>
         </div>
 
         <section class="card">
-            <h3>Ajouter une parcelle</h3>
+            <h3>Ajouter une parcelle / un lieu</h3>
             <form method="post">
                 <input type="hidden" name="action" value="create">
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom de la parcelle</label>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom de la parcelle / du lieu</label>
                         <input type="text" name="nom" placeholder="ex: La Grande Plaine" required style="width:100%;" autofocus>
                     </div>
                 </div>

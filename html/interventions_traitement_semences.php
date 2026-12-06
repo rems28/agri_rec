@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header("Location: interventions_traitement_semences.php");
 }
 
-$parcelles = $db->query('SELECT * FROM parcelles ORDER BY nom');
+$parcelles = $db->query('SELECT * FROM parcelles WHERE surface <= 0.02 ORDER BY nom');
 $produits = $db->query('SELECT * FROM produits_phytosanitaires ORDER BY nom');
 $intervenants = $db->query('SELECT * FROM intervenants ORDER BY nom');
 $interventions = $db->query('SELECT its.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, i.nom AS intervenant_nom
