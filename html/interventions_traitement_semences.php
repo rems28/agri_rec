@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 break;
         }
     }
-    header("Location: interventions_phyto.php");
+    header("Location: interventions_traitement_semences.php");
 }
 
 $parcelles = $db->query('SELECT * FROM parcelles ORDER BY nom');
