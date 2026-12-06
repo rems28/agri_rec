@@ -353,10 +353,10 @@ endwhile; ?>
                                         style="background: #f1f3f5; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem;">
                                         <b><?= htmlspecialchars($detail['produit_nom']); ?></b>:
                                         <?= htmlspecialchars($detail['volume_total']); ?><?= htmlspecialchars($detail['produit_unite']); ?>
-                                        (<span style="color: var(--primary-color); font-weight: 600;">
+                                        <br /><small style="color: var(--primary-color);">
                                             <?php echo round($detail['volume_total'] / ($intervention['quantite']), 2); ?>
                                             <?= htmlspecialchars($detail['produit_unite']); ?>/T
-                                        </span>)
+                                        </small>
                                         <br /><small style="color: var(--text-muted);">Cible:
                                             <?= htmlspecialchars($detail['cible']); ?>
                                         </small>
