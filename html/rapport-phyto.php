@@ -291,8 +291,8 @@ else: ?>
                         <?= htmlspecialchars($intervention['parcelle_nom'])?>
                     </h3>
                     <div class="report-meta">
-                        <span>Ilot ou longitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x'])?></b></span>
-                        <span>Parcelle ou latitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y'])?></b></span>
+                        <span>Ilot PAC ou longitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x'])?></b></span>
+                        <span>Parcelle PAC ou latitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y'])?></b></span>
                         <span>Surface: <b><?= htmlspecialchars($intervention['surface'])?> ha</b></span>
                         <span>Culture: <b><?= htmlspecialchars($intervention['type_culture'])?></b></span>
                     </div>

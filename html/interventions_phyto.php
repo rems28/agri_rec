@@ -308,10 +308,10 @@ endwhile; ?>
                                 <div>
                                     <?= htmlspecialchars($intervention['parcelle_nom']); ?>
                                 </div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot :
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot PAC ou longitude GPS:
                                     <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
                                 </div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle :
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">Parcelle PAC ou latitude GPS:
                                     <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
                                 </div>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Culture :
