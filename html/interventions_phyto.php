@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         switch ($_POST['action']) {
             case 'create':
                 $parcelle_id = intval($_POST['parcelle_id']);
-                $surface_traitee = intval($_POST['surface_traitee']);
+                $surface_traitee = floatval($_POST['surface_traitee']);
                 $stade = clean_input($_POST['stade']);
                 $intervenant_id = intval($_POST['intervenant_id']);
                 $date_debut = clean_input($_POST['date_debut']);
@@ -195,12 +195,12 @@ endwhile; ?>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border-color);">
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Parcelle</label>
-                        <select name="parcelle_id" required style="width:100%;" autofocus>
+                        <select id="parcelle_id" name="parcelle_id" required style="width:100%;" autofocus onchange="mettreAJourSurface()">
                             <option value="" disabled selected>Choisir une parcelle</option>
                             <?php
 $parcelles->reset();
 while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
-                            <option value="<?= htmlspecialchars($parcelle['id']); ?>">
+                            <option value="<?= htmlspecialchars($parcelle['id']); ?>" data-surface="<?= htmlspecialchars($parcelle['surface']); ?>">
                                 <?= htmlspecialchars($parcelle['nom']); ?> (<?= htmlspecialchars($parcelle['surface']); ?> ha <?= htmlspecialchars($parcelle["culture"]); ?> <?= htmlspecialchars($parcelle["annee_culturale"]); ?>)
                             </option>
                             <?php
@@ -208,8 +208,8 @@ endwhile; ?>
                         </select>
                     </div>
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Surface traitée</label>
-                        <input type="text" name="surface_traitee" value="100" placeholder="" required style="width:100%;">
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Surface traitée réelle (ha)</label>
+                        <input type="number" name="surface_traitee" id="surface_traitee" required style="width:100%;">
                     </div>
 
                     <div>
@@ -270,7 +270,7 @@ $produits->reset();
 while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): ?>
                                     <option value="<?= htmlspecialchars($produit['id']); ?>">
                                         <?= htmlspecialchars($produit['nom']); ?>
-                                        <?php if ($produit['unite_emballage'] !== '') { ?> (<?= htmlspecialchars($produit['unite_emballage']); ?>) <?php } ?>
+                                        (<?= htmlspecialchars($produit['unite_emballage']); ?>)
                                     </option>
                                     <?php
 endwhile; ?>
@@ -323,10 +323,7 @@ endwhile; ?>
                                     <?= htmlspecialchars($intervention['parcelle_annee_culturale']); ?>
                                 </span>
                             </td>
-                            <td>
-                                <div>
-                                    <?= htmlspecialchars($intervention['parcelle_nom']); ?>
-                                </div>
+                            <td><div><?= htmlspecialchars($intervention['parcelle_nom']); ?></div>
                                 <?php switch ($ilot_retval) {
                                     case 1:?>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">Ilot PAC:
@@ -346,29 +343,14 @@ endwhile; ?>
                                     <?= htmlspecialchars($intervention['parcelle_culture']); ?>
                                 </div>
                             </td>
-                            <td>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">Début :
-                                    <?php echo date('d/m/Y H:i', strtotime($intervention['date_debut'])); ?>
-                                </div>
+                            <td><div style="font-size: 0.8rem; color: var(--text-muted);">Début :
+                                    <?php echo date('d/m/Y H:i', strtotime($intervention['date_debut'])); ?></div>
                                 <div style="font-size: 0.8rem; color: var(--text-muted);">Fin :
-                                    <?php echo date('d/m/Y H:i', strtotime($intervention['date_fin'])); ?>
-                                </div>
+                                    <?php echo date('d/m/Y H:i', strtotime($intervention['date_fin'])); ?></div>
                             </td>
-                            <td>
-                                <div>
-                                    <?= htmlspecialchars($intervention['stade']); ?>
-                                </div>
-                            </td>
-                            <td>
-                                <div>
-                                    <?= htmlspecialchars($intervention['intervenant_nom']); ?>
-                                </div>
-                            </td>
-                            <td>
-                                <div>
-                                    <?= htmlspecialchars($intervention['surface_traitee']); ?>
-                                </div>
-                            </td>
+                            <td><div><?= htmlspecialchars($intervention['stade']); ?></div></td>
+                            <td><div><?= htmlspecialchars($intervention['intervenant_nom']); ?></div></td>
+                            <td><div><?= htmlspecialchars($intervention['surface_traitee']); ?></div></td>
                             <td>
                                 <div style="display: flex; flex-direction: column; gap: 0.5rem;">
                                     <?php
@@ -378,15 +360,12 @@ endwhile; ?>
                                                            WHERE dip.intervention_id = ' . $intervention['id']);
     while ($detail = $details->fetchArray(SQLITE3_ASSOC)):
 ?>
-                                    <div
-                                        style="background: #f1f3f5; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem;">
-                                        <b>
-                                            <?= htmlspecialchars($detail['produit_nom']); ?>
-                                        </b>:
+                                    <div style="background: #f1f3f5; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem;">
+                                        <b><?= htmlspecialchars($detail['produit_nom']); ?></b>:
                                         <?= htmlspecialchars($detail['volume_total']); ?>
                                         <?= htmlspecialchars($detail['produit_unite']); ?>
                                         <br /><small style="color: var(--text-muted);">Dose:
-                                            <?php echo round($detail['volume_total'] / ($intervention['surface'] * ($intervention['surface_traitee'] / 100)), 3); ?>
+                                            <?php echo round($detail['volume_total'] / ($intervention['surface_traitee']), 3); ?>
                                             <?= htmlspecialchars($detail['produit_unite']); ?>/ha
                                         </small>
                                         <br /><small style="color: var(--text-muted);">Cible:
@@ -436,11 +415,17 @@ endwhile; ?>
       heureFin.value = pad(date.getHours()) + ':' +
                         pad(date.getMinutes());
     }
+
+    function mettreAJourSurface() {
+        const selectParcelle = document.getElementById('parcelle_id');
+        const champSurface = document.getElementById('surface_traitee');
+        const optionChoisie = selectParcelle.options[selectParcelle.selectedIndex];
+
+        if (optionChoisie && optionChoisie.dataset.surface !== undefined) {
+            champSurface.value = optionChoisie.dataset.surface;
+        }
+    }
     </script>
-</body>
-
-</html>
-
 </body>
 
 </html>
