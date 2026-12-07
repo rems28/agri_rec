@@ -197,18 +197,15 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                                 <?= htmlspecialchars($produit["type_produit"]); ?>
                             </td>
                             <td><?= htmlspecialchars($produit["amm"]); ?></td>
-                            <td>
-                                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                                    <div style="background: #f1f3f5; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem;">
-                                        <?php $substance_activeArray = explode('|', $produit["substances_actives"]);
+                            <td><div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                    <?php $substances_activeArray = explode('|', $produit["substances_actives"]);
                                         foreach ($substances_activeArray as $substance_active) { ?>
-                                            <br /><small style="color: var(--text-muted);">
-                                            <?= htmlspecialchars($substance_active); ?></small>
-                                        <?php }?>
-                                    </div>
+                                            <div style="background: #f1f3f5; padding: 0.25rem; border-radius: 8px; font-size: 0.85rem;">
+                                                <small style="color: var(--text-muted);">
+                                                <?= htmlspecialchars($substance_active); ?></small>
+                                            </div><?php } ?>
                                 </div>
                             </td>
-                            
                             <td style="text-align: center;">
                                 <div>
                                     <button class="secondary"
