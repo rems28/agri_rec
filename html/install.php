@@ -153,8 +153,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         type_produit TEXT,
         numero_amm TEXT,
         nom_produit TEXT,
+        substances_actives TEXT,
         etat_autorisation TEXT,
-        date_retrait TEXT
+        date_retrait TEXT,
+        date_fin_utilisation TEXT
     )");
     // Création de l'index unique indispensable pour l'UPSERT
     $pdo_public_ppp->exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_produit_unique ON produits(numero_amm, nom_produit);");

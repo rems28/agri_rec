@@ -63,7 +63,8 @@ $stored_date = $stmt->fetchColumn();
 
 if ($stored_date && $stored_date === $file_date) {
     echo "=> La base de données est déjà à jour (Date : $file_date). Aucune action requise.\n";
-    exit; // Arrêt propre du script, pas de téléchargement inutile
+    echo "<script>window.parent.postMessage(\"produits_termines\", window.location.origin);</script></body>";
+    exit;
 }
 
 echo "=> Nouvelle version détectée (Ancienne : " . ($stored_date ?: 'Aucune') . "). Lancement de la mise à jour...\n";
@@ -86,12 +87,11 @@ if ($download_code !== 200 || !file_exists($zip_filename)) {
 }
 echo "Téléchargement terminé : $zip_filename\n";
 
-echo "--- ÉTAPE 4 : Extraction stricte du fichier 'produits_utf8.csv' ---\n";
+echo "--- ÉTAPE 4 : Extraction stricte du fichier 'usages_des_produits_autorises_utf8.csv' ---\n";
 $zip = new ZipArchive();
-$csv_filename = 'produits_utf8.csv'; // Nom exact avec un 's'
+$csv_filename = 'usages_des_produits_autorises_utf8.csv';
 
 if ($zip->open($zip_filename) === TRUE) {
-    // Vérification stricte de la présence du fichier exact dans l'archive
     if ($zip->locateName($csv_filename) !== false) {
         $zip->extractTo('.', $csv_filename);
     } else {
@@ -116,45 +116,59 @@ echo "--- ÉTAPE 5 : Initialisation SQLite & Synchronisation (UPSERT) ---\n";
 $pdo_public_ppp = new PDO('sqlite:' . DB_PUBLIC_PPP);
 $pdo_public_ppp->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+$normalize = function ($str) {
+    $str = preg_replace('/^\xEF\xBB\xBF/', '', (string)$str);
+    $str = str_replace(["’", "'"], "'", $str);
+    return mb_strtolower(trim(preg_replace('/\s+/', ' ', $str)), 'UTF-8');
+};
+
 if (($handle = fopen($csv_filename, 'r')) !== FALSE) {
     $header = fgetcsv($handle, 0, ';');
     if (isset($header[0])) {
         $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]); // Nettoyage BOM UTF-8
     }
 
-    $idx_type = array_search('type produit', $header);
-    $idx_amm = array_search('numero AMM', $header);
-    $idx_nom = array_search('nom produit', $header);
-    $idx_sec = array_search('seconds noms commerciaux', $header);
-
-    $idx_etat = false;
-    $idx_retrait = false;
+    $map = [];
     foreach ($header as $i => $h) {
-        $h_clean = trim(strtolower($h));
-        if (strpos($h_clean, 'etat') !== false) $idx_etat = $i;
-        if (strpos($h_clean, 'retrait') !== false) $idx_retrait = $i;
+        $map[$normalize($h)] = $i;
+    }
+
+    $idx_type       = $map['type produit'] ?? false;
+    $idx_amm        = $map['numero amm'] ?? false;
+    $idx_nom        = $map['nom produit'] ?? false;
+    $idx_sec        = $map['seconds noms commerciaux'] ?? false;
+    $idx_substances = $map['substances actives'] ?? false;
+
+    if ($idx_type === false || $idx_amm === false || $idx_nom === false) {
+        fclose($handle);
+        if (file_exists($zip_filename)) unlink($zip_filename);
+        if (file_exists($csv_filename)) unlink($csv_filename);
+        die("Erreur : Colonnes obligatoires manquantes dans l'en-tête du CSV.\n");
     }
 
     $pdo_public_ppp->beginTransaction();
 
     $stmt = $pdo_public_ppp->prepare("
-        INSERT INTO produits (type_produit, numero_amm, nom_produit, etat_autorisation, date_retrait)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO produits (
+            type_produit,
+            numero_amm,
+            nom_produit,
+            substances_actives,
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(numero_amm, nom_produit)
         DO UPDATE SET
             type_produit = excluded.type_produit,
-            etat_autorisation = excluded.etat_autorisation,
-            date_retrait = excluded.date_retrait
+            substances_actives = excluded.substances_actives,
     ");
 
     $count = 0;
     while (($row = fgetcsv($handle, 0, ';')) !== FALSE) {
-        $type = isset($row[$idx_type]) ? trim($row[$idx_type]) : '';
-        $amm = isset($row[$idx_amm]) ? trim($row[$idx_amm]) : '';
-        $nom_principal = isset($row[$idx_nom]) ? trim($row[$idx_nom]) : '';
-        $seconds = ($idx_sec !== false && isset($row[$idx_sec])) ? trim($row[$idx_sec]) : '';
-        $etat = ($idx_etat !== false && isset($row[$idx_etat])) ? trim($row[$idx_etat]) : '';
-        $retrait = ($idx_retrait !== false && isset($row[$idx_retrait])) ? trim($row[$idx_retrait]) : '';
+        $type          = ($idx_type !== false && isset($row[$idx_type])) ? trim($row[$idx_type]) : '';
+        $amm           = ($idx_amm !== false && isset($row[$idx_amm])) ? trim($row[$idx_amm]) : '';
+        $nom_principal = ($idx_nom !== false && isset($row[$idx_nom])) ? trim($row[$idx_nom]) : '';
+        $seconds       = ($idx_sec !== false && isset($row[$idx_sec])) ? trim($row[$idx_sec]) : '';
+        $substances    = ($idx_substances !== false && isset($row[$idx_substances])) ? trim($row[$idx_substances]) : '';
 
         $noms = [];
         if (!empty($nom_principal)) {
@@ -172,7 +186,7 @@ if (($handle = fopen($csv_filename, 'r')) !== FALSE) {
         }
 
         foreach ($noms as $nom) {
-            $stmt->execute([$type, $amm, $nom, $etat, $retrait]);
+            $stmt->execute([$type, $amm, $nom, $substances]);
             $count++;
         }
     }
@@ -183,11 +197,9 @@ if (($handle = fopen($csv_filename, 'r')) !== FALSE) {
     $stmt = $pdo->prepare("INSERT INTO synchro (synchro_name, date_synchro) VALUES (:synchro_name, :date_synchro) ON CONFLICT(synchro_name) DO UPDATE SET date_synchro = :date_synchro");
     $stmt->execute([':synchro_name' => 'synchro_ppp', ':date_synchro' => $file_date]);
 
-
     echo "Synchronisation terminée avec succès !\n";
     echo "Total de lignes traitées / synchronisées : $count\n";
 } else {
-    // Nettoyage en cas d'échec d'ouverture du CSV
     if (file_exists($zip_filename)) unlink($zip_filename);
     if (file_exists($csv_filename)) unlink($csv_filename);
     die("Erreur : Impossible d'ouvrir le fichier CSV extrait.\n");
