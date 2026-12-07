@@ -25,12 +25,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $amm = clean_input($_POST["amm"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO produits_phytosanitaires (nom, unite_emballage, type_produit, amm) VALUES (:nom, :unite_emballage, :type_produit, :amm)",
+                    "INSERT INTO produits_phytosanitaires (nom, unite_emballage, type_produit, amm, substances_actives) VALUES (:nom, :unite_emballage, :type_produit, :amm, :substances_actives)",
                 );
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":unite_emballage", $unite_emballage, SQLITE3_TEXT);
                 $stmt->bindValue(":type_produit", $type_produit, SQLITE3_TEXT);
                 $stmt->bindValue(":amm", $amm, SQLITE3_TEXT);
+                $stmt->bindValue(":substances_actives", $substances_actives, SQLITE3_TEXT);
                 $stmt->execute();
                 break;
 
@@ -40,15 +41,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $unite_emballage = clean_input($_POST["unite_emballage"]);
                 $type_produit = clean_input($_POST["type_produit"]);
                 $amm = clean_input($_POST["amm"]);
+                $substances_actives = clean_input($_POST["substances_actives"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE produits_phytosanitaires SET nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, amm = :amm WHERE id = :id",
+                    "UPDATE produits_phytosanitaires SET nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, amm = :amm, substances_actives = :substances_actives WHERE id = :id",
                 );
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":unite_emballage", $unite_emballage, SQLITE3_TEXT);
                 $stmt->bindValue(":type_produit", $type_produit, SQLITE3_TEXT);
                 $stmt->bindValue(":amm", $amm, SQLITE3_TEXT);
+                $stmt->bindValue(":substances_actives", $substances_actives, SQLITE3_TEXT);
                 $stmt->execute();
                 break;
 
@@ -135,27 +138,29 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                             $pdo_public_ppp = new PDO('sqlite:' . DB_PUBLIC_PPP);
                             $pdo_public_ppp->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-                            $produitspp = $pdo_public_ppp->query("SELECT id, type_produit, numero_amm, nom_produit FROM produits WHERE type_produit IN ('PPP', 'ADJUVANT', 'MFSC') ORDER BY nom_produit");
+                            $produitspp = $pdo_public_ppp->query("SELECT id, substances_actives, type_produit, numero_amm, nom_produit FROM produits WHERE type_produit IN ('PPP', 'ADJUVANT', 'MFSC') ORDER BY nom_produit");
                             $produitspp->execute();
                             while ($produitpp = $produitspp->fetch(PDO::FETCH_ASSOC)) {
-                                echo "<option data-typeproduit='" . htmlspecialchars($produitpp['type_produit']) . "' data-amm='" . htmlspecialchars($produitpp['numero_amm']) . "' value='" . htmlspecialchars($produitpp['nom_produit']) . "'>" . htmlspecialchars($produitpp['nom_produit']) . "</option>";
+                                echo "<option data-substancesactives='" . htmlspecialchars($produitpp['substances_actives']) . "' data-typeproduit='" . htmlspecialchars($produitpp['type_produit']) . "' data-amm='" . htmlspecialchars($produitpp['numero_amm']) . "' value='" . htmlspecialchars($produitpp['nom_produit']) . "'>" . htmlspecialchars($produitpp['nom_produit']) . "</option>";
                             }
                             ?>
                         </datalist>
                     </div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Type produit</label>
-                        <input type="text" id="type_produit" name="type_produit" placeholder="ex: ADJUVANT" required style="width:100%;">
+                        <input type="text" id="type_produit" name="type_produit" placeholder="Ex: ADJUVANT" required style="width:100%;">
                     </div>
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Unité
-                            d'emballage</label>
-                        <input type="text" name="unite_emballage" placeholder="ex: Litre" required style="width:100%;">
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Unité d'emballage</label>
+                        <input type="text" name="unite_emballage" placeholder="Ex: Litre" required style="width:100%;">
                     </div>
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N°
-                            AMM</label>
-                        <input type="text" id="amm" name="amm" placeholder="ex: 2040523" required style="width:100%;">
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° AMM</label>
+                        <input type="text" id="amm" name="amm" placeholder="Ex: 2040523" required style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Substances actives</label>
+                        <input type="text" id="substances_actives" name="substances_actives" placeholder="Ex: Azoxystrobine 90g/L" required style="width:100%;">
                     </div>
                 </div>
                 <div style="margin-top: 1.5rem; text-align: right; width: 100%;">
@@ -174,6 +179,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                             <th>Unité</th>
                             <th>Type produit</th>
                             <th>AMM</th>
+                            <th>Substances actives</th>
                             <th style="text-align: center;">Actions</th>
                         </tr>
                     </thead>
@@ -190,6 +196,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                                 <?= htmlspecialchars($produit["type_produit"]); ?>
                             </td>
                             <td><?= htmlspecialchars($produit["amm"]); ?></td>
+                            <td><?= htmlspecialchars($produit["substances_actives"]); ?></td>
                             <td style="text-align: center;">
                                 <div>
                                     <button class="secondary"
@@ -244,6 +251,11 @@ endwhile; ?>
                                 style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">AMM</label>
                             <input type="text" name="amm" id="update_amm" required style="width:100%;">
                         </div>
+                        <div>
+                            <label
+                                style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Substances actives</label>
+                            <input type="text" name="substances_actives" id="update_substances_actives" required style="width:100%;">
+                        </div>
                     </div>
 
                     <div style="display: flex; justify-content: flex-end; gap: 1rem; width: 100%;">
@@ -264,6 +276,7 @@ endwhile; ?>
         document.getElementById('update_unite_emballage').value = produit.unite_emballage;
         document.getElementById('update_type_produit').value = produit.type_produit;
         document.getElementById('update_amm').value = produit.amm;
+        document.getElementById('update_substances_actives').value = produit.substances_actives;
       }
 
       function hideUpdateForm() {
@@ -301,6 +314,7 @@ endwhile; ?>
 
         document.getElementById('type_produit').value = produit.dataset.typeproduit || '';
         document.getElementById('amm').value = produit.dataset.amm || '';
+        document.getElementById('substances_actives').value = produit.dataset.substancesactives || '';
       }
     </script>
 </body>
