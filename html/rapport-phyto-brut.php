@@ -26,7 +26,7 @@ $query = "
         STRFTIME('%d/%m/%Y %H:%M', ip.date_debut) AS date_debut,
         STRFTIME('%d/%m/%Y %H:%M', ip.date_fin) AS date_fin,
         ip.stade,
-        ip.pourcentage AS parcelle_pourcentage,
+        ip.surface_traitee AS parcelle_surface_traitee,
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.annee_culturale AS parcelle_annee_culturale,
@@ -129,7 +129,7 @@ try {
             'produit_amm' => $row['produit_amm'],
             'volume_total' => $row['volume_total'],
             'surface' => $row['surface'],
-            'parcelle_pourcentage' => $row['parcelle_pourcentage'],
+            'parcelle_surface_traitee' => $row['parcelle_surface_traitee'],
             'intervenant_siret' => $row['intervenant_siret'],
             'cible' => $row['cible']
         ];
@@ -238,12 +238,12 @@ $total_pages = ceil($total_interventions / $limit);
                         <th>Date & heure de début</th>
                         <th>Date & heure de fin</th>
                         <th>Stade</th>
+                        <th>Surface traitée réelle</th>
+                        <th>Intervenant</th>
                         <th>Produit</th>
                         <th>Type de produit</th>
                         <th>AMM</th>
                         <th>Volume total</th>
-                        <th>% réalisé</th>
-                        <th>Intervenant</th>
                         <th>Dose/ha</th>
                         <th>Cible</th>
                     </tr>
@@ -253,15 +253,15 @@ $total_pages = ceil($total_interventions / $limit);
                     <?php foreach ($intervention['interventions'] as $detail) : ?>
                         <tr>
                             <td><?php if ($detail['date_debut'] !== $last_date_debut) { echo htmlspecialchars($detail['date_debut']); $last_date_debut = $detail['date_debut']; $print='1';} ?></td>
-                            <td><?php if ($print == '1') { echo htmlspecialchars($detail['date_fin']);}  ?></td>
-                            <td><?php if ($print == '1') { echo htmlspecialchars($detail['stade']); $print = '0';}  ?></td>
+                            <td><?php if ($print == '1') { echo htmlspecialchars($detail['date_fin']);} ?></td>
+                            <td><?php if ($print == '1') { echo htmlspecialchars($detail['stade']);} ?></td>
+                            <td><?php if ($print == '1') { echo htmlspecialchars($detail['parcelle_surface_traitee']);} ?>ha</td>
+                            <td><?php if ($print == '1') { echo htmlspecialchars($detail['intervenant_siret']); $print = '0';} ?></td>
                             <td><?= htmlspecialchars($detail['produit_nom']) ?></td>
                             <td><?= htmlspecialchars($detail['produit_type']) ?></td>
                             <td><?= htmlspecialchars($detail['produit_amm']) ?></td>
                             <td><?= htmlspecialchars($detail['volume_total']) ?> <?= htmlspecialchars($detail['produit_unite']) ?></td>
-                            <td><?= htmlspecialchars($detail['parcelle_pourcentage']) ?>%</td>
-                            <td><?= htmlspecialchars($detail['intervenant_siret'])?></td>
-                            <td><?= round($detail['volume_total'] / ($intervention['surface'] * ($detail['parcelle_pourcentage'] / 100)), 3); ?> <?= htmlspecialchars($detail['produit_unite']) ?></td>
+                            <td><?= round($detail['volume_total'] / ($detail['parcelle_surface_traitee']), 3); ?> <?= htmlspecialchars($detail['produit_unite']) ?></td>
                             <td><?= htmlspecialchars($detail['cible']) ?></td>
                         </tr>
                     <?php endforeach; ?>
