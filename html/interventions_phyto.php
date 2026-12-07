@@ -209,7 +209,7 @@ endwhile; ?>
                     </div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Surface traitée réelle (ha)</label>
-                        <input type="number" name="surface_traitee" id="surface_traitee" required style="width:100%;">
+                        <input type="number" name="surface_traitee" id="surface_traitee" step="0.01" required style="width:100%;">
                     </div>
 
                     <div>
