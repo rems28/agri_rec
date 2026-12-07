@@ -26,7 +26,7 @@ $query = "
         STRFTIME('%d/%m/%Y %H:%M', ip.date_debut) AS date_debut,
         STRFTIME('%d/%m/%Y %H:%M', ip.date_fin) AS date_fin,
         ip.stade,
-        ip.pourcentage AS parcelle_pourcentage,
+        ip.surface_traiteee AS parcelle_surface_traiteee,
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.annee_culturale AS parcelle_annee_culturale,
@@ -124,8 +124,7 @@ try {
             'produit_type' => $row['produit_type'],
             'produit_amm' => $row['produit_amm'],
             'volume_total' => $row['volume_total'],
-            'surface' => $row['surface'],
-            'parcelle_pourcentage' => $row['parcelle_pourcentage'],
+            'parcelle_surface_traiteee' => $row['parcelle_surface_traiteee'],
             'intervenant_siret' => $row['intervenant_siret'],
             'cible' => $row['cible']
         ];
@@ -313,7 +312,7 @@ else: ?>
                             <th>Type de produit</th>
                             <th>AMM</th>
                             <th>Volume total</th>
-                            <th>% réalisé</th>
+                            <th>Surface traitée réelle</th>
                             <th>Intervenant</th>
                             <th>Dose/ha</th>
                             <th>Cible</th>
@@ -355,10 +354,10 @@ else: ?>
                                 <?= htmlspecialchars($detail['volume_total'])?>
                                 <?= htmlspecialchars($detail['produit_unite'])?>
                             </td>
-                            <td><?= htmlspecialchars($detail['parcelle_pourcentage'])?></td>
+                            <td><?= htmlspecialchars($detail['parcelle_surface_traiteee'])?></td>
                             <td><?= htmlspecialchars($detail['intervenant_siret'])?></td>
                             <td><span style="color: var(--primary-color); font-weight: 600;">
-                                    <?= round($detail['volume_total'] / ($intervention['surface'] * ($detail['parcelle_pourcentage'] / 100)), 3);?>
+                                    <?= round($detail['volume_total'] / ($intervention['surface_traitee']), 3);?>
                                     <?= htmlspecialchars($detail['produit_unite'])?>/ha
                                 </span></td>
                             <td style="color: var(--text-muted); font-size: 0.85rem;">
