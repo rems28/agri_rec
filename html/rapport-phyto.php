@@ -308,12 +308,12 @@ else: ?>
                             <th>Date & heure de début</th>
                             <th>Date & heure de fin</th>
                             <th>Stade</th>
+                            <th>Surface traitée réelle</th>
+                            <th>Intervenant</th>
                             <th>Produit</th>
                             <th>Type de produit</th>
                             <th>AMM</th>
                             <th>Volume total</th>
-                            <th>Surface traitée réelle</th>
-                            <th>Intervenant</th>
                             <th>Dose/ha</th>
                             <th>Cible</th>
                         </tr>
@@ -343,6 +343,18 @@ else: ?>
                                 <span style="font-weight: 600;">
                                     <?= htmlspecialchars($detail['stade'])?>
                                 </span>
+                            </td>
+                            <td>
+                                <?php if ($print == '1') { ?>
+                                <span style="font-weight: 600;">
+                                    <?= htmlspecialchars($detail['parcelle_surface_traitee'])?>
+                                </span>
+                            </td>
+                            <td>
+                                <?php if ($print == '1') { ?>
+                                <span style="font-weight: 600;">
+                                    <?= htmlspecialchars($detail['intervenant_siret'])?>
+                                </span>
                                 <?php $print = '0';} ?>
                             </td>
                             <td style="font-weight: 500;">
@@ -354,8 +366,6 @@ else: ?>
                                 <?= htmlspecialchars($detail['volume_total'])?>
                                 <?= htmlspecialchars($detail['produit_unite'])?>
                             </td>
-                            <td><?= htmlspecialchars($detail['parcelle_surface_traitee'])?></td>
-                            <td><?= htmlspecialchars($detail['intervenant_siret'])?></td>
                             <td><span style="color: var(--primary-color); font-weight: 600;">
                                     <?= round($detail['volume_total'] / ($detail['parcelle_surface_traitee']), 3);?>
                                     <?= htmlspecialchars($detail['produit_unite'])?>/ha
