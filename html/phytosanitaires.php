@@ -127,9 +127,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                 <input type="hidden" name="action" value="create">
                 <div
                     style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
-                    <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom
-                            du produit</label>
+                    <div><label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom du produit</label>
                         <input type="text" id="nom_produit" name="nom" placeholder="ex: RoundUp" required style="width:100%;"
                             onkeyup="if(this.value.length>=2)this.setAttribute('list','produitspublics');"
                             onkeydown="if(this.value.length<2||event.keyCode==8)this.removeAttribute('list');"
