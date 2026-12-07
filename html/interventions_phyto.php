@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         switch ($_POST['action']) {
             case 'create':
                 $parcelle_id = intval($_POST['parcelle_id']);
-                $pourcentage = intval($_POST['pourcentage']);
+                $surface_traitee = intval($_POST['surface_traitee']);
                 $stade = clean_input($_POST['stade']);
                 $intervenant_id = intval($_POST['intervenant_id']);
                 $date_debut = clean_input($_POST['date_debut']);
@@ -51,9 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $db->exec('BEGIN TRANSACTION');
 
-                $stmt = $db->prepare('INSERT INTO interventions_phytosanitaires (parcelle_id, pourcentage, stade, intervenant_id, date_debut, date_fin) VALUES (:parcelle_id, :pourcentage, :stade, :intervenant_id, :date_debut, :date_fin)');
+                $stmt = $db->prepare('INSERT INTO interventions_phytosanitaires (parcelle_id, surface_traitee, stade, intervenant_id, date_debut, date_fin) VALUES (:parcelle_id, :surface_traitee, :stade, :intervenant_id, :date_debut, :date_fin)');
                 $stmt->bindValue(':parcelle_id', $parcelle_id, SQLITE3_INTEGER);
-                $stmt->bindValue(':pourcentage', $pourcentage, SQLITE3_FLOAT);
+                $stmt->bindValue(':surface_traitee', $surface_traitee, SQLITE3_FLOAT);
                 $stmt->bindValue(':stade', $stade, SQLITE3_TEXT);
                 $stmt->bindValue(':intervenant_id', $intervenant_id, SQLITE3_INTEGER);
                 $stmt->bindValue(':date_debut', $datetime_debut, SQLITE3_TEXT);
@@ -208,8 +208,8 @@ endwhile; ?>
                         </select>
                     </div>
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Pourcentage réalisé de la parcelle (%)</label>
-                        <input type="text" name="pourcentage" value="100" placeholder="" required style="width:100%;">
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Surface traitée</label>
+                        <input type="text" name="surface_traitee" value="100" placeholder="" required style="width:100%;">
                     </div>
 
                     <div>
@@ -366,7 +366,7 @@ endwhile; ?>
                             </td>
                             <td>
                                 <div>
-                                    <?= htmlspecialchars($intervention['pourcentage']); ?>
+                                    <?= htmlspecialchars($intervention['surface_traitee']); ?>
                                 </div>
                             </td>
                             <td>
@@ -386,7 +386,7 @@ endwhile; ?>
                                         <?= htmlspecialchars($detail['volume_total']); ?>
                                         <?= htmlspecialchars($detail['produit_unite']); ?>
                                         <br /><small style="color: var(--text-muted);">Dose:
-                                            <?php echo round($detail['volume_total'] / ($intervention['surface'] * ($intervention['pourcentage'] / 100)), 3); ?>
+                                            <?php echo round($detail['volume_total'] / ($intervention['surface'] * ($intervention['surface_traitee'] / 100)), 3); ?>
                                             <?= htmlspecialchars($detail['produit_unite']); ?>/ha
                                         </small>
                                         <br /><small style="color: var(--text-muted);">Cible:
