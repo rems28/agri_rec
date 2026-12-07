@@ -343,12 +343,14 @@ else: ?>
                                 <span style="font-weight: 600;">
                                     <?= htmlspecialchars($detail['stade'])?>
                                 </span>
+                                <?php } ?>
                             </td>
                             <td>
                                 <?php if ($print == '1') { ?>
                                 <span style="font-weight: 600;">
                                     <?= htmlspecialchars($detail['parcelle_surface_traitee'])?>
                                 </span>
+                                <?php } ?>
                             </td>
                             <td>
                                 <?php if ($print == '1') { ?>
@@ -374,8 +376,7 @@ else: ?>
                                 <?= htmlspecialchars($detail['cible'])?>
                             </td>
                         </tr>
-                        <?php
-        endforeach; ?>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
