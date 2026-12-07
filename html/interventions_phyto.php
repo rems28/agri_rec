@@ -310,7 +310,7 @@ endwhile; ?>
                             <th>Date / Heure</th>
                             <th>Stade</th>
                             <th>Intervenant</th>
-                            <th>% réalisé</th>
+                            <th>Surface traitée (ha)</th>
                             <th>Détail intervention</th>
                             <th style="text-align: center;">Actions</th>
                         </tr>
