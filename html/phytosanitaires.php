@@ -23,6 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $unite_emballage = clean_input($_POST["unite_emballage"]);
                 $type_produit = clean_input($_POST["type_produit"]);
                 $amm = clean_input($_POST["amm"]);
+                $substances_actives = clean_input($_POST["substances_actives"]);
 
                 $stmt = $db->prepare(
                     "INSERT INTO produits_phytosanitaires (nom, unite_emballage, type_produit, amm, substances_actives) VALUES (:nom, :unite_emballage, :type_produit, :amm, :substances_actives)",
