@@ -63,7 +63,6 @@ $stored_date = $stmt->fetchColumn();
 
 if ($stored_date && $stored_date === $file_date) {
     echo "=> La base de données est déjà à jour (Date : $file_date). Aucune action requise.\n";
-    echo "<script>window.parent.postMessage(\"produits_termines\", window.location.origin);</script></body>";
     exit;
 }
 
