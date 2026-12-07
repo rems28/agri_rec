@@ -238,7 +238,7 @@ $total_pages = ceil($total_interventions / $limit);
                         <th>Date & heure de début</th>
                         <th>Date & heure de fin</th>
                         <th>Stade</th>
-                        <th>Surface traitée réelle</th>
+                        <th>Surface traitée réelle (ha)</th>
                         <th>Intervenant</th>
                         <th>Produit</th>
                         <th>Type de produit</th>
@@ -255,7 +255,7 @@ $total_pages = ceil($total_interventions / $limit);
                             <td><?php if ($detail['date_debut'] !== $last_date_debut) { echo htmlspecialchars($detail['date_debut']); $last_date_debut = $detail['date_debut']; $print='1';} ?></td>
                             <td><?php if ($print == '1') { echo htmlspecialchars($detail['date_fin']);} ?></td>
                             <td><?php if ($print == '1') { echo htmlspecialchars($detail['stade']);} ?></td>
-                            <td><?php if ($print == '1') { echo htmlspecialchars($detail['parcelle_surface_traitee']);} ?>ha</td>
+                            <td><?php if ($print == '1') { echo htmlspecialchars($detail['parcelle_surface_traitee']);} ?></td>
                             <td><?php if ($print == '1') { echo htmlspecialchars($detail['intervenant_siret']); $print = '0';} ?></td>
                             <td><?= htmlspecialchars($detail['produit_nom']) ?></td>
                             <td><?= htmlspecialchars($detail['produit_type']) ?></td>
