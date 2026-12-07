@@ -26,7 +26,7 @@ $query = "
         STRFTIME('%d/%m/%Y %H:%M', ip.date_debut) AS date_debut,
         STRFTIME('%d/%m/%Y %H:%M', ip.date_fin) AS date_fin,
         ip.stade,
-        ip.surface_traiteee AS parcelle_surface_traiteee,
+        ip.surface_traitee AS parcelle_surface_traitee,
         p.id AS parcelle_id,
         p.nom AS parcelle_nom,
         p.annee_culturale AS parcelle_annee_culturale,
@@ -124,7 +124,7 @@ try {
             'produit_type' => $row['produit_type'],
             'produit_amm' => $row['produit_amm'],
             'volume_total' => $row['volume_total'],
-            'parcelle_surface_traiteee' => $row['parcelle_surface_traiteee'],
+            'parcelle_surface_traitee' => $row['parcelle_surface_traitee'],
             'intervenant_siret' => $row['intervenant_siret'],
             'cible' => $row['cible']
         ];
@@ -354,7 +354,7 @@ else: ?>
                                 <?= htmlspecialchars($detail['volume_total'])?>
                                 <?= htmlspecialchars($detail['produit_unite'])?>
                             </td>
-                            <td><?= htmlspecialchars($detail['parcelle_surface_traiteee'])?></td>
+                            <td><?= htmlspecialchars($detail['parcelle_surface_traitee'])?></td>
                             <td><?= htmlspecialchars($detail['intervenant_siret'])?></td>
                             <td><span style="color: var(--primary-color); font-weight: 600;">
                                     <?= round($detail['volume_total'] / ($intervention['surface_traitee']), 3);?>
