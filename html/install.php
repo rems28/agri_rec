@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         parcelle_id INTEGER,
         date_debut DATE NOT NULL,
         date_fin DATE NOT NULL,
-        pourcentage REAL NOT NULL,
+        surface_traitee REAL NOT NULL,
         stade TEXT NOT NULL,
         intervenant_id INTEGER,
         FOREIGN KEY (intervenant_id) REFERENCES intervenants(id),
