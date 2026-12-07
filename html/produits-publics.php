@@ -152,13 +152,13 @@ if (($handle = fopen($csv_filename, 'r')) !== FALSE) {
             type_produit,
             numero_amm,
             nom_produit,
-            substances_actives,
+            substances_actives
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?)
         ON CONFLICT(numero_amm, nom_produit)
         DO UPDATE SET
             type_produit = excluded.type_produit,
-            substances_actives = excluded.substances_actives,
+            substances_actives = excluded.substances_actives
     ");
 
     $count = 0;
