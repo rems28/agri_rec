@@ -357,7 +357,7 @@ else: ?>
                             <td><?= htmlspecialchars($detail['parcelle_surface_traitee'])?></td>
                             <td><?= htmlspecialchars($detail['intervenant_siret'])?></td>
                             <td><span style="color: var(--primary-color); font-weight: 600;">
-                                    <?= round($detail['volume_total'] / ($intervention['surface_traitee']), 3);?>
+                                    <?= round($detail['volume_total'] / ($detail['parcelle_surface_traitee']), 3);?>
                                     <?= htmlspecialchars($detail['produit_unite'])?>/ha
                                 </span></td>
                             <td style="color: var(--text-muted); font-size: 0.85rem;">
