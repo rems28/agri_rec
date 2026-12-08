@@ -107,6 +107,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id)
     )");
 
+    $db->exec("CREATE TABLE IF NOT EXISTS interventions_semences_traitees (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        parcelle_id INTEGER,
+        date_debut DATE NOT NULL,
+        date_fin DATE NOT NULL,
+        surface_semee REAL NOT NULL,
+        variete TEXT NOT NULL,
+        quantite REAL NOT NULL,
+        n_lot TEXT NOT NULL,
+        intervenant_id INTEGER,
+        FOREIGN KEY (intervenant_id) REFERENCES intervenants(id),
+        FOREIGN KEY (parcelle_id) REFERENCES parcelles(id)
+    )");
+
+    $db->exec("CREATE TABLE IF NOT EXISTS details_interventions_semences_traitees (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        intervention_id INTEGER,
+        produit_id INTEGER,
+        FOREIGN KEY (intervention_id) REFERENCES interventions_phytosanitaires(id),
+        FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id)
+    )");
+
     $db->exec("CREATE TABLE IF NOT EXISTS interventions_traitement_semences (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         parcelle_id INTEGER,
