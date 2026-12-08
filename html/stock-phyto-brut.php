@@ -14,25 +14,43 @@ $annee_filter = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['an
 
 // Requête SQL avec filtres et pagination
 $query = "
+WITH toutes_interventions_details AS (
+    -- 1. Branche Interventions Phytosanitaires
     SELECT
-        p.annee_culturale,
-        pp.nom AS produit_nom,
-        pp.unite_emballage AS produit_unite,
-        pp.type_produit AS produit_type,
-        pp.amm AS produit_amm,
-        SUM(dip.volume_total) AS volume_total,
-        u.entity,
-        u.siret,
-        u.telepac
-    FROM
-        interventions_phytosanitaires ip, users u
-    JOIN
-        details_interventions_phytosanitaires dip ON ip.id = dip.intervention_id
-    JOIN
-        produits_phytosanitaires pp ON dip.produit_id = pp.id
-    JOIN
-        parcelles p ON ip.parcelle_id = p.id
-	
+        ip.parcelle_id,
+        dip.produit_id,
+        dip.volume_total
+    FROM interventions_phytosanitaires ip
+    JOIN details_interventions_phytosanitaires dip
+        ON ip.id = dip.intervention_id
+
+    UNION ALL
+
+    -- 2. Branche Traitements de Semences (table d'interventions distincte)
+    SELECT
+        its.parcelle_id,
+        dits.produit_id,
+        dits.volume_total
+    FROM interventions_traitement_semences its -- Nom exact de la table d'interventions à vérifier
+    JOIN details_interventions_traitement_semences dits
+        ON its.id = dits.intervention_id
+)
+SELECT
+    p.id AS parcelle_id,
+    p.annee_culturale AS parcelle_annee_culturale,
+    pp.nom AS produit_nom,
+    pp.unite_emballage AS produit_unite,
+    pp.type_produit AS produit_type,
+    pp.amm AS produit_amm,
+    COALESCE(SUM(tid.volume_total), 0) AS volume_total,
+    u.entity,
+    u.siret,
+    u.telepac
+FROM toutes_interventions_details tid, users u
+JOIN produits_phytosanitaires pp
+    ON tid.produit_id = pp.id
+JOIN parcelles p
+    ON tid.parcelle_id = p.id
 ";
 
 $params = [];
