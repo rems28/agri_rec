@@ -55,8 +55,8 @@ JOIN parcelles p
 
 $params = [];
 if ($annee_filter) {
-    $query .= " WHERE p.annee_culturale = :annee_culturale";
-    $params[':annee_culturale'] = $annee_filter;
+    $query .= " WHERE p.annee_culturale = :parcelle_annee_culturale";
+    $params[':parcelle_annee_culturale'] = $annee_filter;
 }
 
 $query .= " GROUP BY p.annee_culturale, pp.nom
@@ -85,7 +85,7 @@ try {
     $siret   = '';
 
     while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-        $key = $row['annee_culturale'];
+        $key = $row['parcelle_annee_culturale'];
 
         $entity = $row['entity'];
         $siret = $row['siret'];
@@ -93,7 +93,7 @@ try {
 
         if (!isset($interventions[$key])) {
             $interventions[$key] = [
-                'annee_culturale' => $row['annee_culturale'],
+                'parcelle_annee_culturale' => $row['parcelle_annee_culturale'],
                 'parcelle_id' => $row['parcelle_id'],
                 'interventions' => []
             ];
@@ -133,8 +133,8 @@ try {
             <?php
             $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
             while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
-                $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
-                echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
+                $selected = ($annee['parcelle_annee_culturale'] == $annee_filter) ? 'selected' : '';
+                echo "<option value='" . htmlspecialchars($annee['parcelle_annee_culturale']) . "' $selected>" . htmlspecialchars($annee['parcelle_annee_culturale']) . "</option>";
             }
             ?>
         </select>
@@ -150,7 +150,7 @@ try {
                 <thead>
                     <tr>
                         <th colspan="7">
-                            Année culturale: <?= htmlspecialchars($intervention['annee_culturale']) ?>
+                            Année culturale: <?= htmlspecialchars($intervention['parcelle_annee_culturale']) ?>
                         </th>
                     </tr>
                     <tr>
