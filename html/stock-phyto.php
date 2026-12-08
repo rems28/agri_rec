@@ -51,8 +51,6 @@ JOIN produits_phytosanitaires pp
     ON tid.produit_id = pp.id
 JOIN parcelles p
     ON tid.parcelle_id = p.id
-GROUP BY p.annee_culturale, pp.nom
-            ORDER BY p.annee_culturale DESC, pp.nom
 ";
 
 $params = [];
