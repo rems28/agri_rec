@@ -133,8 +133,8 @@ try {
             <?php
             $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
             while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
-                $selected = ($annee['parcelle_annee_culturale'] == $annee_filter) ? 'selected' : '';
-                echo "<option value='" . htmlspecialchars($annee['parcelle_annee_culturale']) . "' $selected>" . htmlspecialchars($annee['parcelle_annee_culturale']) . "</option>";
+                $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
+                echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
             }
             ?>
         </select>
