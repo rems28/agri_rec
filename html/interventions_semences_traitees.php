@@ -260,12 +260,11 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                             <div>
                                 <label style="font-size: 0.8rem; font-weight: 600;">Produit</label>
                                 <select name="produit_id[]" required style="width:100%;">
-                                    <option value="" disabled selected>Choisir un phyto</option>
+                                    <option value="" disabled selected>Choisir un produit de traitement de semences</option>
                                     <?php $produits->reset();
                                     while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): ?>
                                         <option value="<?= htmlspecialchars($produit['id']); ?>">
                                             <?= htmlspecialchars($produit['nom']); ?>
-                                            (<?= htmlspecialchars($produit['unite_emballage']); ?>)
                                         </option>
                                     <?php endwhile; ?>
                                 </select>
