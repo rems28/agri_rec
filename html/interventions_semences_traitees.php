@@ -129,7 +129,7 @@ $interventions = $db->query('SELECT ist.*, p.nom AS parcelle_nom, p.annee_cultur
                     <div>
                         <label style="font-size: 0.8rem; font-weight: 600;">Produit</label>
                         <select name="produit_id[]" required style="width:100%;">
-                            <option value="" disabled selected>Choisir un phyto</option>
+                            <option value="" disabled selected>Choisir un produit de traitement de semences</option>
                             <?php
 $produits->reset();
 while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
@@ -285,7 +285,7 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
         </section>
 
         <section>
-            <h3>Historique des interventions phyto</h3>
+            <h3>Historique des interventions de semences traitées</h3>
             <div class="table-container">
                 <table>
                     <thead>
@@ -299,7 +299,7 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                             <th>Dose/densité</th>
                             <th>N° lot</th>
                             <th>Intervenant</th>
-                            <th>Détail intervention</th>
+                            <th>Détail produit</th>
                             <th style="text-align: center;">Actions</th>
                         </tr>
                     </thead>
@@ -337,9 +337,9 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                                     <?php echo date('d/m/Y H:i', strtotime($intervention['date_fin'])); ?></div>
                             </td>
                             <td><div><?= htmlspecialchars($intervention['variete']); ?></div></td>
-                            <td><div><?= htmlspecialchars($intervention['quantite']); ?>(KG)</div></td>
-                            <td><div><?= htmlspecialchars($intervention['surface_semee']); ?>ha</div></td>
-                            <td><div><?php echo round($intervention['quantite'] / ($intervention['surface_semee']), 3); ?>KG/ha</div></td>
+                            <td><div><?= htmlspecialchars($intervention['quantite']); ?> KG</div></td>
+                            <td><div><?= htmlspecialchars($intervention['surface_semee']); ?> ha</div></td>
+                            <td><div><?php echo round($intervention['quantite'] / ($intervention['surface_semee']), 1); ?> KG/ha</div></td>
                             <td><div><?= htmlspecialchars($intervention['n_lot']); ?></div></td>
                             <td><div><?= htmlspecialchars($intervention['intervenant_nom']); ?></div></td>
                             <td>
