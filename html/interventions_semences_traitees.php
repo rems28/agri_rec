@@ -343,7 +343,7 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                             <td>
                                 <div style="display: flex; flex-direction: column; gap: 0.5rem;">
                                     <?php $details = $db->query('SELECT dist.*, pp.nom as produit_nom, pp.unite_emballage as produit_unite
-                                        FROM details_interventions_semences_traitees dip
+                                        FROM details_interventions_semences_traitees dist
                                         JOIN produits_phytosanitaires pp ON dist.produit_id = pp.id
                                         WHERE dist.intervention_id = ' . $intervention['id']);
 
