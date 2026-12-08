@@ -185,8 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     //header('Location: login.php');
     //exit();
-}
-?>
+}?>
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -262,20 +261,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <p>La base de données a été initialisée avec succès.</p>
             </div>
             <a href="login.php" class="button"
-                style="display: block; width: 100%; text-decoration: none; padding: 1rem;">Accéder au Tableau de
-                Bord</a>
-            <?php
-else: ?>
+                style="display: block; width: 100%; text-decoration: none; padding: 1rem;">Accéder au Tableau de Bord</a>
+            <?php else: ?>
             <h1>Bienvenue</h1>
             <p>Initialisez votre instance <b>AgriRec</b>. Veuillez créer le compte administrateur principal.</p>
 
             <form method="post">
                 <div style="text-align: left; margin-bottom: 1.5rem;">
-                    <label
-                        style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Identifiant
-                        Administrateur</label>
-                    <input type="text" name="username" placeholder="ex: admin_exploitation" required
-                        style="width:100%;">
+                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Identifiant Administrateur</label>
+                    <input type="text" name="username" placeholder="ex: admin_exploitation" required style="width:100%;">
                 </div>
 
                 <div style="text-align: left; margin-bottom: 1.5rem;">
@@ -285,24 +279,22 @@ else: ?>
 
                 <div style="text-align: left; margin-bottom: 1.5rem;">
                     <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° de compte Telepac</label>
-                    <input type="text" name="telepac" placeholder="ex: 0123456" min="7" max="7" required style="width:100%;">
+                    <input type="text" name="telepac" placeholder="ex: 0123456" pattern="[0-9]{7}" required style="width:100%;">
                 </div>
 
                 <div style="text-align: left; margin-bottom: 1.5rem;">
                     <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° de SIRET de l'entreprise</label>
-                    <input type="text" name="siret" placeholder="XXX XXX XXX XXXXX" min="14" max="14" required style="width:100%;">
+                    <input type="text" name="siret" placeholder="XXX XXX XXX XXXXX" pattern="[0-9]{14}" required style="width:100%;">
                 </div>
 
                 <div style="text-align: left; margin-bottom: 2.5rem;">
-                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Mot de passe sécurisé</label>
-                    <input type="password" name="password" placeholder="••••••••" min="8" required style="width:100%;">
+                    <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Mot de passe sécurisé (Minimum 8 caractères)</label>
+                    <input type="password" name="password" placeholder="••••••••" minlength="8" required style="width:100%;">
                 </div>
 
-                <button type="submit" style="width:100%; padding: 1.25rem; font-size: 1.1rem;">Démarrer
-                    l'installation</button>
+                <button type="submit" style="width:100%; padding: 1.25rem; font-size: 1.1rem;">Démarrer l'installation</button>
             </form>
-            <?php
-endif; ?>
+            <?php endif; ?>
         </section>
     </div>
 </body>
