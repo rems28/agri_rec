@@ -172,13 +172,13 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
 
     <div class="container">
         <div style="margin-bottom: 2rem;">
-            <h1>Interventions Phytosanitaires</h1>
-            <p style="color: var(--text-muted);">Enregistrez les traitements de protection des cultures par parcelle.
+            <h1>Interventions de semis de semences traitées</h1>
+            <p style="color: var(--text-muted);">Enregistrez les semis de semences traitées.
             </p>
         </div>
 
         <section class="card">
-            <h3>Saisir une nouvelle intervention</h3>
+            <h3>Saisir un nouveau semis</h3>
             <form style="display:block" method="post">
                 <input type="hidden" name="action" value="create">
 
