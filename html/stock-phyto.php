@@ -14,20 +14,26 @@ $annee_filter = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['an
 
 // Requête SQL avec filtres et pagination
 $query = "
-	WITH tous_details AS (
+WITH toutes_interventions_details AS (
+    -- 1. Branche Interventions Phytosanitaires
     SELECT
-        intervention_id,
-        produit_id,
-        volume_total
-    FROM details_interventions_phytosanitaires
+        ip.parcelle_id,
+        dip.produit_id,
+        dip.volume_total
+    FROM interventions_phytosanitaires ip
+    JOIN details_interventions_phytosanitaires dip
+        ON ip.id = dip.intervention_id
 
     UNION ALL
 
+    -- 2. Branche Traitements de Semences (table d'interventions distincte)
     SELECT
-        intervention_id,
-        produit_id,
-        volume_total
-    FROM details_interventions_traitement_semences
+        its.parcelle_id,
+        dits.produit_id,
+        dits.volume_total
+    FROM interventions_traitement_semences its -- Nom exact de la table d'interventions à vérifier
+    JOIN details_interventions_traitement_semences dits
+        ON its.id = dits.intervention_id
 )
 SELECT
     p.id AS parcelle_id,
@@ -36,17 +42,17 @@ SELECT
     pp.unite_emballage AS produit_unite,
     pp.type_produit AS produit_type,
     pp.amm AS produit_amm,
-    COALESCE(SUM(d.volume_total), 0) AS volume_total,
+    COALESCE(SUM(tid.volume_total), 0) AS volume_total,
     u.entity,
     u.siret,
     u.telepac
-FROM tous_details d, users u
-JOIN interventions_phytosanitaires ip
-    ON d.intervention_id = ip.id
+FROM toutes_interventions_details tid, users u
 JOIN produits_phytosanitaires pp
-    ON d.produit_id = pp.id
+    ON tid.produit_id = pp.id
 JOIN parcelles p
-    ON ip.parcelle_id = p.id
+    ON tid.parcelle_id = p.id
+GROUP BY p.annee_culturale, pp.nom
+            ORDER BY p.annee_culturale DESC, pp.nom
 ";
 
 $params = [];
