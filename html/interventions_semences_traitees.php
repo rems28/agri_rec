@@ -295,7 +295,8 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                             <th>Date / Heure</th>
                             <th>Variété</th>
                             <th>Quantité totale</th>
-                            <th>Surface semée (ha)</th>
+                            <th>Surface semée</th>
+                            <th>Dose/densité</th>
                             <th>N° lot</th>
                             <th>Intervenant</th>
                             <th>Détail intervention</th>
@@ -336,8 +337,9 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                                     <?php echo date('d/m/Y H:i', strtotime($intervention['date_fin'])); ?></div>
                             </td>
                             <td><div><?= htmlspecialchars($intervention['variete']); ?></div></td>
-                            <td><div><?= htmlspecialchars($intervention['quantite']); ?></div></td>
-                            <td><div><?= htmlspecialchars($intervention['surface_semee']); ?></div></td>
+                            <td><div><?= htmlspecialchars($intervention['quantite']); ?>(KG)</div></td>
+                            <td><div><?= htmlspecialchars($intervention['surface_semee']); ?>ha</div></td>
+                            <td><div><?php echo round($intervention['quantite'] / ($intervention['surface_semee']), 3); ?>KG/ha</div></td>
                             <td><div><?= htmlspecialchars($intervention['n_lot']); ?></div></td>
                             <td><div><?= htmlspecialchars($intervention['intervenant_nom']); ?></div></td>
                             <td>
@@ -350,11 +352,7 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                                         while ($detail = $details->fetchArray(SQLITE3_ASSOC)):?>
                                         
                                     <div style="background: #f1f3f5; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem;">
-                                        <b><?= htmlspecialchars($detail['produit_nom']); ?></b>:
-                                        <?= htmlspecialchars($detail['quantite']); ?>KG
-                                        <br /><small style="color: var(--text-muted);">Dose:
-                                            <?php echo round($detail['quantite'] / ($intervention['surface_semee']), 3); ?>KG/ha
-                                        </small>
+                                        <b><?= htmlspecialchars($detail['produit_nom']); ?></b>
                                     </div>
                                     <?php endwhile; ?>
                                 </div>
@@ -368,8 +366,7 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                                 </form>
                             </td>
                         </tr>
-                        <?php
-endwhile; ?>
+                        <?php endwhile; ?>
                     </tbody>
                 </table>
             </div>
