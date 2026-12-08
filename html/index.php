@@ -85,6 +85,11 @@ if (!isset($_SESSION["user_id"])) {
                 <p>Saisir les traitements sur semences fermières</p>
                 <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
             </a>
+            <a href="interventions_semences_traitees.php" class="nav-card">
+                <h3>Intervention de semis de semences traitées</h3>
+                <p>Saisir les semis de semences traitées</p>
+                <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
+            </a>
         </div>
         <div class="dashboard-grid">
             <a href="rapport-engrais.php" class="nav-card">
