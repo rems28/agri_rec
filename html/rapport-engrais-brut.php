@@ -9,14 +9,52 @@ if (!isset($_SESSION['user_id'])) {
 
 $db = getDB();
 
+// Récupération des informations de l'utilisateur connecté
+$user_stmt = $db->prepare("SELECT entity, telepac, siret FROM users WHERE id = :user_id");
+if (!$user_stmt) {
+    die('Erreur : ' . $db->lastErrorMsg());
+}
+$user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
+$user_result = $user_stmt->execute();
+$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+
+$entity  = $user_info['entity'] ?? '';
+$telepac = $user_info['telepac'] ?? '';
+$siret   = $user_info['siret'] ?? '';
+
 // Paramètres de filtre
-$annee_filter = isset($_GET['annee']) ? $_GET['annee'] : null;
-$parcelle_filter = isset($_GET['parcelle']) ? $_GET['parcelle'] : null;
-$culture_filter = isset($_GET['culture']) ? $_GET['culture'] : null;
+$annee_filter    = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['annee'] : null;
+$parcelle_filter = isset($_GET['parcelle']) && $_GET['parcelle'] !== '' ? $_GET['parcelle'] : null;
+$culture_filter  = isset($_GET['culture']) && $_GET['culture'] !== '' ? $_GET['culture'] : null;
+
+// Tronc commun SQL (sans users)
+$base_sql = "
+    FROM
+        interventions_engrais ie
+    JOIN
+        parcelles p ON ie.parcelle_id = p.id
+    JOIN
+        engrais e ON ie.engrais_id = e.id
+    WHERE 1=1
+";
+
+$base_params = [];
+if ($annee_filter) {
+    $base_sql .= " AND p.annee_culturale = :annee_culturale";
+    $base_params[':annee_culturale'] = $annee_filter;
+}
+if ($parcelle_filter) {
+    $base_sql .= " AND p.nom = :parcelle_nom";
+    $base_params[':parcelle_nom'] = $parcelle_filter;
+}
+if ($culture_filter) {
+    $base_sql .= " AND p.culture = :parcelle_culture";
+    $base_params[':parcelle_culture'] = $culture_filter;
+}
 
 // Requête SQL avec filtres
 $query = "
-    SELECT 
+    SELECT
         ie.id AS intervention_id,
         STRFTIME('%d/%m/%Y', ie.date) AS date,
         p.annee_culturale,
@@ -29,59 +67,81 @@ $query = "
         e.nom AS engrais_nom,
         e.unite AS engrais_unite,
         ie.quantite,
-        round((ie.quantite / p.surface), 2) AS quantite_par_ha,
-        round((ie.quantite * (e.NO3 / 100) / p.surface), 2)  AS total_NO3,
-        round((ie.quantite * (e.P2O5 / 100) / p.surface), 2) AS total_P2O5,
-        round((ie.quantite * (e.K2O / 100) / p.surface), 2) AS total_K2O,
-        round((ie.quantite * (e.SO3 / 100) / p.surface), 2) AS total_SO3,
-        round((ie.quantite * (e.MgO / 100) / p.surface), 2) AS total_MgO,
-        round((ie.quantite * (e.CaO / 100) / p.surface), 2) AS total_CaO,
-        u.entity,
-        u.siret,
-        u.telepac
-    FROM 
-        interventions_engrais ie, users u
-    JOIN 
-        parcelles p ON ie.parcelle_id = p.id
-    JOIN 
-        engrais e ON ie.engrais_id = e.id
-    " . ($annee_filter ? "AND p.annee_culturale = :annee_culturale " : "") . "
-    " . ($parcelle_filter ? "AND p.nom = :parcelle_nom " : "") . "
-    " . ($culture_filter ? "AND p.culture = :parcelle_culture " : "") . "
-    ORDER BY 
+        CASE WHEN p.surface > 0 THEN round((ie.quantite / p.surface), 2) ELSE 0 END AS quantite_par_ha,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.NO3 / 100) / p.surface), 2) ELSE 0 END AS total_NO3,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.P2O5 / 100) / p.surface), 2) ELSE 0 END AS total_P2O5,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.K2O / 100) / p.surface), 2) ELSE 0 END AS total_K2O,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.SO3 / 100) / p.surface), 2) ELSE 0 END AS total_SO3,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.MgO / 100) / p.surface), 2) ELSE 0 END AS total_MgO,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.CaO / 100) / p.surface), 2) ELSE 0 END AS total_CaO
+    " . $base_sql . "
+    ORDER BY
         p.nom, p.annee_culturale DESC, p.culture, ie.date
 ";
 
-$stmt = $db->prepare($query);
-if ($annee_filter) {
-    $stmt->bindValue(':annee_culturale', $annee_filter, SQLITE3_TEXT);
-}
-if ($parcelle_filter) {
-    $stmt->bindValue(':parcelle_nom', $parcelle_filter, SQLITE3_TEXT);
-}
-if ($culture_filter) {
-    $stmt->bindValue(':parcelle_culture', $culture_filter, SQLITE3_TEXT);
-}
-$result = $stmt->execute();
-
-// Stocker les interventions
-$totals = [];
-
-while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-    $interventions[] = $row;
-    
-    $key = $row['parcelle_nom'];
-    if (!isset($totals[$key])) {
-        $totals[$key] = [
-            'parcelle_nom' => $row['parcelle_nom'],
-            'parcelle_surface' => $row['parcelle_surface'],
-            'NO3' => 0, 'P2O5' => 0, 'K2O' => 0,
-            'SO3' => 0, 'MgO' => 0, 'CaO' => 0
-        ];
+try {
+    $stmt = $db->prepare($query);
+    if (!$stmt) {
+        throw new Exception($db->lastErrorMsg());
     }
-    foreach (['NO3', 'P2O5', 'K2O', 'SO3', 'MgO', 'CaO'] as $element) {
-        $totals[$key][$element] += $row['total_' . $element];
+
+    foreach ($base_params as $key => $value) {
+        $stmt->bindValue($key, $value, is_int($value) ? SQLITE3_INTEGER : SQLITE3_TEXT);
     }
+
+    $result = $stmt->execute();
+    if (!$result) {
+        throw new Exception($db->lastErrorMsg());
+    }
+
+    // Stocker les interventions
+    $interventions = [];
+    while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+        $interventions[] = $row;
+    }
+
+    // Récupération des années, parcelles et cultures présentes dans la requête filtrée
+    $filters_sql = "
+        SELECT DISTINCT
+            p.annee_culturale,
+            p.nom AS parcelle_nom,
+            p.culture AS type_culture
+        " . $base_sql . "
+        ORDER BY p.annee_culturale DESC, p.nom, p.culture
+    ";
+    $filters_stmt = $db->prepare($filters_sql);
+    if (!$filters_stmt) {
+        throw new Exception($db->lastErrorMsg());
+    }
+    foreach ($base_params as $key => $value) {
+        $filters_stmt->bindValue($key, $value, SQLITE3_TEXT);
+    }
+    $filters_result = $filters_stmt->execute();
+    if (!$filters_result) {
+        throw new Exception($db->lastErrorMsg());
+    }
+
+    $annees_disponibles = [];
+    $parcelles_disponibles = [];
+    $cultures_disponibles = [];
+
+    while ($f_row = $filters_result->fetchArray(SQLITE3_ASSOC)) {
+        if (!empty($f_row['annee_culturale']) && !in_array($f_row['annee_culturale'], $annees_disponibles, true)) {
+            $annees_disponibles[] = $f_row['annee_culturale'];
+        }
+        if (!empty($f_row['parcelle_nom']) && !in_array($f_row['parcelle_nom'], $parcelles_disponibles, true)) {
+            $parcelles_disponibles[] = $f_row['parcelle_nom'];
+        }
+        if (!empty($f_row['type_culture']) && !in_array($f_row['type_culture'], $cultures_disponibles, true)) {
+            $cultures_disponibles[] = $f_row['type_culture'];
+        }
+    }
+
+    natcasesort($parcelles_disponibles);
+    natcasesort($cultures_disponibles);
+
+} catch (Exception $e) {
+    die('Erreur : ' . $e->getMessage());
 }
 ?>
 <!DOCTYPE html>
@@ -94,44 +154,37 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
     </head>
     <body>
         <h1>Registre des interventions engrais</h1>
-        <h2><?= htmlspecialchars($interventions[0]['entity']); ?> - Telepac: <?= htmlspecialchars($interventions[0]['telepac']); ?> - SIRET: <?= htmlspecialchars($interventions[0]['siret']); ?></h2>
+        <h2><?= htmlspecialchars($entity); ?> - Telepac: <?= htmlspecialchars($telepac); ?> - SIRET: <?= htmlspecialchars($siret); ?></h2>
+
         <!-- Formulaire de tri -->
         <form method="get">
             <select name="annee">
                 <option value="">Toutes les années</option>
-                <?php
-                $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
-                while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
-                    $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
-                    echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
-                }
-                ?>
+                <?php foreach ($annees_disponibles as $annee): ?>
+                    <?php $selected = ((string)$annee === (string)$annee_filter) ? 'selected' : ''; ?>
+                    <option value="<?= htmlspecialchars($annee) ?>" <?= $selected ?>><?= htmlspecialchars($annee) ?></option>
+                <?php endforeach; ?>
             </select>
             <select name="parcelle">
                 <option value="">Toutes les parcelles</option>
-                <?php
-                $parcelles = $db->query("SELECT DISTINCT nom FROM parcelles ORDER BY nom");
-                while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
-                    $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
-                    echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars($parcelle['nom']) . "</option>";
-                }
-                ?>
+                <?php foreach ($parcelles_disponibles as $parcelle_nom): ?>
+                    <?php $selected = ($parcelle_nom === $parcelle_filter) ? 'selected' : ''; ?>
+                    <option value="<?= htmlspecialchars($parcelle_nom) ?>" <?= $selected ?>><?= htmlspecialchars($parcelle_nom) ?></option>
+                <?php endforeach; ?>
             </select>
             <select name="culture">
                 <option value="">Toutes les cultures</option>
-                <?php $cultures = $db->query("SELECT DISTINCT culture FROM parcelles ORDER BY culture");
-                while ($culture = $cultures->fetchArray(SQLITE3_ASSOC)) {
-                    $selected = ($culture['culture'] == $culture_filter) ? 'selected' : '';
-                    echo "<option value='" . htmlspecialchars($culture['culture']) . "' $selected>" . htmlspecialchars($culture['culture']) . "</option>";
-                }
-                ?>
+                <?php foreach ($cultures_disponibles as $culture_nom): ?>
+                    <?php $selected = ($culture_nom === $culture_filter) ? 'selected' : ''; ?>
+                    <option value="<?= htmlspecialchars($culture_nom) ?>" <?= $selected ?>><?= htmlspecialchars($culture_nom) ?></option>
+                <?php endforeach; ?>
             </select>
             <input type="submit" value="Filtrer">
         </form>
 
-        <?php if (empty($interventions)) { ?>
+        <?php if (empty($interventions)): ?>
         <p>Aucune intervention trouvée pour les critères sélectionnés.</p>
-        <?php } else {
+        <?php else:
             $current_parcelle = '';
             $current_annee = '';
             $current_culture = '';
@@ -148,8 +201,8 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                     <td><?php echo round($totals['MgO'], 2); ?></td>
                     <td><?php echo round($totals['CaO'], 2); ?></td>
                 </tr>
-                </table>
-            <?php
+            </table>
+        <?php
             }
 
             foreach ($interventions as $index => $intervention) {
@@ -170,13 +223,14 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                     $current_parcelle = $parcelle;
                     $current_annee    = $annee;
                     $current_culture  = $culture;
-                    $totals           = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];?>
+                    $totals           = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];
+        ?>
                     <table>
                         <tr>
                             <th>
                             Année culturale : <?= htmlspecialchars($intervention['annee_culturale']); ?> |
                             Nom Parcelle : <?= htmlspecialchars($intervention['parcelle_nom']); ?> <br/>
-                            Ilot PAC ou longitude GPS (Décimal): <?= htmlspecialchars($intervention['parcelle_ilot']); ?> <br/>
+                            Ilot PAC ou longitude GPS (Décimal): <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?> <br/>
                             Parcelle PAC ou latitude GPS (Décimal): <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?> <br/>
                             Surface : <?= htmlspecialchars($intervention['parcelle_surface']); ?> |
                             Culture : <?= htmlspecialchars($intervention['type_culture']); ?>
@@ -196,10 +250,9 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                             <th>MgO (U/ha)</th>
                             <th>CaO (U/ha)</th>
                         </tr>
-                    <?php
-                    $current_annee = $intervention['annee_culturale'];
-                } ;
-                ?>
+        <?php
+                }
+        ?>
                 <tr>
                     <td><?= htmlspecialchars($intervention['date']); ?></td>
                     <td><?= htmlspecialchars($intervention['engrais_nom']); ?></td>
@@ -213,19 +266,19 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
                     <td><?php echo round($intervention['total_MgO'], 2); ?></td>
                     <td><?php echo round($intervention['total_CaO'], 2); ?></td>
                 </tr>
-                <?php
-                $totals['NO3'] += $intervention['total_NO3'];
+        <?php
+                $totals['NO3']  += $intervention['total_NO3'];
                 $totals['P2O5'] += $intervention['total_P2O5'];
-                $totals['K2O'] += $intervention['total_K2O'];
-                $totals['SO3'] += $intervention['total_SO3'];
-                $totals['MgO'] += $intervention['total_MgO'];
-                $totals['CaO'] += $intervention['total_CaO'];
+                $totals['K2O']  += $intervention['total_K2O'];
+                $totals['SO3']  += $intervention['total_SO3'];
+                $totals['MgO']  += $intervention['total_MgO'];
+                $totals['CaO']  += $intervention['total_CaO'];
 
                 // Si c'est la dernière intervention, afficher le total
                 if ($index === count($interventions) - 1) {
                     afficherTotal($current_annee, $totals);
-                };
-            };
-        }; ?>
+                }
+            }
+        endif; ?>
     </body>
 </html>
