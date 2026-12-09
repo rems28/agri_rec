@@ -154,7 +154,7 @@ endwhile; ?>
             <ul>
                 <li><a href="index.php">Tableau de bord</a></li>
                 <li><a href="phytosanitaires.php">Catalogue Phyto</a></li>
-                <li><a href="rapport-phyto.php">Rapports</a></li>
+                <li><a href="rapport-traitement_semences.php">Rapport des traitements sur semences fermières</a></li>
             </ul>
         </nav>
         <form id="logout" action="logout.php" method="get">
