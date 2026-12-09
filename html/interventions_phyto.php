@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header("Location: interventions_phyto.php");
 }
 
-$parcelles = $db->query('SELECT * FROM parcelles WHERE surface >= 0.02 ORDER BY nom');
+$parcelles = $db->query('SELECT * FROM parcelles WHERE surface >= 0.02 ORDER BY annee_culturale DESC, nom');
 $produits = $db->query('SELECT * FROM produits_phytosanitaires ORDER BY nom');
 $intervenants = $db->query('SELECT * FROM intervenants ORDER BY nom');
 $interventions = $db->query('SELECT ip.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.surface, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, i.nom AS intervenant_nom
@@ -171,8 +171,8 @@ endwhile; ?>
         <nav>
             <ul>
                 <li><a href="index.php">Tableau de bord</a></li>
-                <li><a href="phytosanitaires.php">Catalogue Phyto</a></li>
-                <li><a href="rapport-phyto.php">Rapports</a></li>
+                <li><a href="phytosanitaires.php">Catalogue des produits phytosanitaires</a></li>
+                <li><a href="rapport-phyto.php">Registre phytosanitaire</a></li>
             </ul>
         </nav>
         <form id="logout" action="logout.php" method="get">
