@@ -9,11 +9,24 @@ if (!isset($_SESSION['user_id'])) {
 
 $db = getDB();
 
+// Récupération des informations de l'utilisateur connecté
+$user_stmt = $db->prepare("SELECT entity, telepac, siret FROM users WHERE id = :user_id");
+if (!$user_stmt) {
+    die('Erreur : ' . $db->lastErrorMsg());
+}
+$user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
+$user_result = $user_stmt->execute();
+$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+
+$entity  = $user_info['entity'] ?? '';
+$telepac = $user_info['telepac'] ?? '';
+$siret   = $user_info['siret'] ?? '';
+
 // Validation stricte des entrées utilisateur
 $annee_filter = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['annee'] : null;
 
-// Requête SQL avec filtres et pagination
-$query = "
+// CTE commune aux requêtes (sans users)
+$cte_sql = "
 WITH toutes_interventions_details AS (
     -- 1. Branche Interventions Phytosanitaires
     SELECT
@@ -31,10 +44,21 @@ WITH toutes_interventions_details AS (
         its.parcelle_id,
         dits.produit_id,
         dits.volume_total
-    FROM interventions_traitement_semences its -- Nom exact de la table d'interventions à vérifier
+    FROM interventions_traitement_semences its
     JOIN details_interventions_traitement_semences dits
         ON its.id = dits.intervention_id
 )
+";
+
+$where_sql = "";
+$params = [];
+if ($annee_filter) {
+    $where_sql = " WHERE p.annee_culturale = :parcelle_annee_culturale";
+    $params[':parcelle_annee_culturale'] = $annee_filter;
+}
+
+// Requête principale avec filtre
+$query = $cte_sql . "
 SELECT
     p.id AS parcelle_id,
     p.annee_culturale AS parcelle_annee_culturale,
@@ -42,25 +66,16 @@ SELECT
     pp.unite_emballage AS produit_unite,
     pp.type_produit AS produit_type,
     pp.amm AS produit_amm,
-    COALESCE(SUM(tid.volume_total), 0) AS volume_total,
-    u.entity,
-    u.siret,
-    u.telepac
-FROM toutes_interventions_details tid, users u
+    COALESCE(SUM(tid.volume_total), 0) AS volume_total
+FROM toutes_interventions_details tid
 JOIN produits_phytosanitaires pp
     ON tid.produit_id = pp.id
 JOIN parcelles p
     ON tid.parcelle_id = p.id
+" . $where_sql . "
+GROUP BY p.annee_culturale, pp.nom
+ORDER BY p.annee_culturale DESC, pp.nom
 ";
-
-$params = [];
-if ($annee_filter) {
-    $query .= " WHERE p.annee_culturale = :parcelle_annee_culturale";
-    $params[':parcelle_annee_culturale'] = $annee_filter;
-}
-
-$query .= " GROUP BY p.annee_culturale, pp.nom
-            ORDER BY p.annee_culturale DESC, pp.nom";
 
 try {
     $stmt = $db->prepare($query);
@@ -77,19 +92,11 @@ try {
         throw new Exception($db->lastErrorMsg());
     }
 
-    // Stocker les interventions groupées
+    // Stocker les interventions groupées par année culturale
     $interventions = [];
-
-    $entity  = '';
-    $telepac = '';
-    $siret   = '';
 
     while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
         $key = $row['parcelle_annee_culturale'];
-
-        $entity = $row['entity'];
-        $siret = $row['siret'];
-        $telepac = $row['telepac'];
 
         if (!isset($interventions[$key])) {
             $interventions[$key] = [
@@ -100,18 +107,49 @@ try {
         }
 
         $interventions[$key]['interventions'][] = [
-            'produit_nom' => $row['produit_nom'],
+            'produit_nom'   => $row['produit_nom'],
             'produit_unite' => $row['produit_unite'],
-            'produit_type' => $row['produit_type'],
-            'produit_amm' => $row['produit_amm'],
-            'volume_total' => $row['volume_total'],
+            'produit_type'  => $row['produit_type'],
+            'produit_amm'   => $row['produit_amm'],
+            'volume_total'  => $row['volume_total'],
         ];
+    }
+
+    // Récupération des années culturelles présentes dans la requête filtrée
+    $annees_query = $cte_sql . "
+    SELECT DISTINCT
+        p.annee_culturale
+    FROM toutes_interventions_details tid
+    JOIN produits_phytosanitaires pp
+        ON tid.produit_id = pp.id
+    JOIN parcelles p
+        ON tid.parcelle_id = p.id
+    " . $where_sql . "
+    ORDER BY p.annee_culturale DESC
+    ";
+
+    $annees_stmt = $db->prepare($annees_query);
+    if (!$annees_stmt) {
+        throw new Exception($db->lastErrorMsg());
+    }
+    foreach ($params as $key => $value) {
+        $annees_stmt->bindValue($key, $value, is_int($value) ? SQLITE3_INTEGER : SQLITE3_TEXT);
+    }
+    $annees_result = $annees_stmt->execute();
+    if (!$annees_result) {
+        throw new Exception($db->lastErrorMsg());
+    }
+
+    $annees_disponibles = [];
+    while ($a_row = $annees_result->fetchArray(SQLITE3_ASSOC)) {
+        if (!empty($a_row['annee_culturale']) && !in_array($a_row['annee_culturale'], $annees_disponibles, true)) {
+            $annees_disponibles[] = $a_row['annee_culturale'];
+        }
     }
 
 } catch (Exception $e) {
     die('Erreur : ' . $e->getMessage());
 }
-
 ?>
 
 <!DOCTYPE html>
@@ -124,19 +162,16 @@ try {
 </head>
 <body>
     <h1>Produits phytosanitaires utilisés</h1>
-    <h2>Société: <?= htmlspecialchars($entity); ?> - Telepac: <?= htmlspecialchars($telepac); ?> - SIRET: <?=htmlspecialchars($siret); ?></h2>
+    <h2>Société: <?= htmlspecialchars($entity); ?> - Telepac: <?= htmlspecialchars($telepac); ?> - SIRET: <?= htmlspecialchars($siret); ?></h2>
     <br>
     <!-- Formulaire de tri -->
     <form method="get">
         <select name="annee">
             <option value="">Toutes les années</option>
-            <?php
-            $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
-            while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
-                $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
-                echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
-            }
-            ?>
+            <?php foreach ($annees_disponibles as $annee): ?>
+                <?php $selected = ((string)$annee === (string)$annee_filter) ? 'selected' : ''; ?>
+                <option value="<?= htmlspecialchars($annee) ?>" <?= $selected ?>><?= htmlspecialchars($annee) ?></option>
+            <?php endforeach; ?>
         </select>
         <input type="submit" value="Filtrer">
     </form>
@@ -149,7 +184,7 @@ try {
             <table>
                 <thead>
                     <tr>
-                        <th colspan="7">
+                        <th colspan="4">
                             Année culturale: <?= htmlspecialchars($intervention['parcelle_annee_culturale']) ?>
                         </th>
                     </tr>
@@ -164,7 +199,7 @@ try {
                     <?php foreach ($intervention['interventions'] as $detail) : ?>
                         <tr>
                             <td><?= htmlspecialchars($detail['produit_nom']) ?></td>
-                            <td><?= htmlspecialchars($detail['produit_type'])?></td>
+                            <td><?= htmlspecialchars($detail['produit_type']) ?></td>
                             <td><?= htmlspecialchars($detail['produit_amm']) ?></td>
                             <td><?= htmlspecialchars($detail['volume_total']) ?> <?= htmlspecialchars($detail['produit_unite']) ?></td>
                         </tr>
