@@ -108,7 +108,7 @@ if (!isset($_SESSION["user_id"])) {
                 <p>Total par produits et par année</p>
                 <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
             </a>
-            <a href="rapport-semences_traites.php" class="nav-card">
+            <a href="rapport-semences_traitees.php" class="nav-card">
                 <h3>Bilan des semis de semences traitées</h3>
                 <p>Par culture, par parcelle et par année</p>
                 <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
