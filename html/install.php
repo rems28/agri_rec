@@ -125,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         intervention_id INTEGER,
         produit_id INTEGER,
-        FOREIGN KEY (intervention_id) REFERENCES interventions_phytosanitaires(id),
+        FOREIGN KEY (intervention_id) REFERENCES interventions_semences_traitees(id),
         FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id)
     )");
 
@@ -148,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         produit_id INTEGER,
         volume_total REAL NOT NULL,
         cible TEXT NOT NULL,
-        FOREIGN KEY (intervention_id) REFERENCES interventions_phytosanitaires(id),
+        FOREIGN KEY (intervention_id) REFERENCES interventions_traitement_semences(id),
         FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id)
     )");
 
