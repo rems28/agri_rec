@@ -161,8 +161,8 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
         <nav>
             <ul>
                 <li><a href="index.php">Tableau de bord</a></li>
-                <li><a href="phytosanitaires.php">Catalogue Phyto</a></li>
-                <li><a href="rapport-phyto.php">Rapports</a></li>
+                <li><a href="phytosanitaires.php">Catalogue des produits phytosanitaires</a></li>
+                <li><a href="rapport-semences_traitees.php">Rappo</a></li>
             </ul>
         </nav>
         <form id="logout" action="logout.php" method="get">
