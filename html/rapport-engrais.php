@@ -9,14 +9,52 @@ if (!isset($_SESSION['user_id'])) {
 
 $db = getDB();
 
-// Paramètres de filtre
-$annee_filter = isset($_GET['annee']) ? $_GET['annee'] : null;
-$parcelle_filter = isset($_GET['parcelle']) ? $_GET['parcelle'] : null;
-$culture_filter = isset($_GET['culture']) ? $_GET['culture'] : null;
+// Récupération des informations de l'utilisateur connecté
+$user_stmt = $db->prepare("SELECT entity, telepac, siret FROM users WHERE id = :user_id");
+if (!$user_stmt) {
+    die('Erreur : ' . $db->lastErrorMsg());
+}
+$user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
+$user_result = $user_stmt->execute();
+$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+
+$entity  = $user_info['entity'] ?? '';
+$telepac = $user_info['telepac'] ?? '';
+$siret   = $user_info['siret'] ?? '';
+
+// Validation des paramètres de filtre
+$annee_filter    = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['annee'] : null;
+$parcelle_filter = isset($_GET['parcelle']) && $_GET['parcelle'] !== '' ? $_GET['parcelle'] : null;
+$culture_filter  = isset($_GET['culture']) && $_GET['culture'] !== '' ? $_GET['culture'] : null;
+
+// Tronc commun SQL (sans users)
+$base_sql = "
+    FROM
+        interventions_engrais ie
+    JOIN
+        parcelles p ON ie.parcelle_id = p.id
+    JOIN
+        engrais e ON ie.engrais_id = e.id
+    WHERE 1=1
+";
+
+$base_params = [];
+if ($annee_filter) {
+    $base_sql .= " AND p.annee_culturale = :annee_culturale";
+    $base_params[':annee_culturale'] = $annee_filter;
+}
+if ($parcelle_filter) {
+    $base_sql .= " AND p.nom = :parcelle_nom";
+    $base_params[':parcelle_nom'] = $parcelle_filter;
+}
+if ($culture_filter) {
+    $base_sql .= " AND p.culture = :parcelle_culture";
+    $base_params[':parcelle_culture'] = $culture_filter;
+}
 
 // Requête SQL avec filtres
 $query = "
-    SELECT 
+    SELECT
         ie.id AS intervention_id,
         STRFTIME('%d/%m/%Y', ie.date) AS date,
         p.annee_culturale,
@@ -29,58 +67,81 @@ $query = "
         e.nom AS engrais_nom,
         e.unite AS engrais_unite,
         ie.quantite,
-        round((ie.quantite / p.surface), 2) AS quantite_par_ha,
-        round((ie.quantite * (e.NO3 / 100) / p.surface), 2)  AS total_NO3,
-        round((ie.quantite * (e.P2O5 / 100) / p.surface), 2) AS total_P2O5,
-        round((ie.quantite * (e.K2O / 100) / p.surface), 2) AS total_K2O,
-        round((ie.quantite * (e.SO3 / 100) / p.surface), 2) AS total_SO3,
-        round((ie.quantite * (e.MgO / 100) / p.surface), 2) AS total_MgO,
-        round((ie.quantite * (e.CaO / 100) / p.surface), 2) AS total_CaO,
-        u.entity,
-        u.telepac
-    FROM 
-        interventions_engrais ie, users u
-    JOIN 
-        parcelles p ON ie.parcelle_id = p.id
-    JOIN 
-        engrais e ON ie.engrais_id = e.id
-    " . ($annee_filter ? "AND p.annee_culturale = :annee_culturale " : "") . "
-    " . ($parcelle_filter ? "AND p.nom = :parcelle_nom " : "") . "
-    " . ($culture_filter ? "AND p.culture = :parcelle_culture " : "") . "
-    ORDER BY 
+        CASE WHEN p.surface > 0 THEN round((ie.quantite / p.surface), 2) ELSE 0 END AS quantite_par_ha,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.NO3 / 100) / p.surface), 2) ELSE 0 END AS total_NO3,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.P2O5 / 100) / p.surface), 2) ELSE 0 END AS total_P2O5,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.K2O / 100) / p.surface), 2) ELSE 0 END AS total_K2O,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.SO3 / 100) / p.surface), 2) ELSE 0 END AS total_SO3,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.MgO / 100) / p.surface), 2) ELSE 0 END AS total_MgO,
+        CASE WHEN p.surface > 0 THEN round((ie.quantite * (e.CaO / 100) / p.surface), 2) ELSE 0 END AS total_CaO
+    " . $base_sql . "
+    ORDER BY
         p.nom, p.annee_culturale DESC, p.culture, ie.date
 ";
 
-$stmt = $db->prepare($query);
-if ($annee_filter) {
-    $stmt->bindValue(':annee_culturale', $annee_filter, SQLITE3_INTEGER);
-}
-if ($parcelle_filter) {
-    $stmt->bindValue(':parcelle_nom', $parcelle_filter, SQLITE3_TEXT);
-}
-if ($culture_filter) {
-    $stmt->bindValue(':parcelle_culture', $culture_filter, SQLITE3_TEXT);
-}
-$result = $stmt->execute();
-
-// Stocker les interventions
-$totals = [];
-
-while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
-    $interventions[] = $row;
-
-    $key = $row['parcelle_nom'];
-    if (!isset($totals[$key])) {
-        $totals[$key] = [
-            'parcelle_nom' => $row['parcelle_nom'],
-            'parcelle_surface' => $row['parcelle_surface'],
-            'NO3' => 0, 'P2O5' => 0, 'K2O' => 0,
-            'SO3' => 0, 'MgO' => 0, 'CaO' => 0
-        ];
+try {
+    $stmt = $db->prepare($query);
+    if (!$stmt) {
+        throw new Exception($db->lastErrorMsg());
     }
-    foreach (['NO3', 'P2O5', 'K2O', 'SO3', 'MgO', 'CaO'] as $element) {
-        $totals[$key][$element] += $row['total_' . $element];
+
+    foreach ($base_params as $key => $value) {
+        $stmt->bindValue($key, $value, is_int($value) ? SQLITE3_INTEGER : SQLITE3_TEXT);
     }
+
+    $result = $stmt->execute();
+    if (!$result) {
+        throw new Exception($db->lastErrorMsg());
+    }
+
+    // Stocker les interventions
+    $interventions = [];
+    while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+        $interventions[] = $row;
+    }
+
+    // Récupération des années, parcelles et cultures présentes dans la requête filtrée
+    $filters_sql = "
+        SELECT DISTINCT
+            p.annee_culturale,
+            p.nom AS parcelle_nom,
+            p.culture AS type_culture
+        " . $base_sql . "
+        ORDER BY p.annee_culturale DESC, p.nom, p.culture
+    ";
+    $filters_stmt = $db->prepare($filters_sql);
+    if (!$filters_stmt) {
+        throw new Exception($db->lastErrorMsg());
+    }
+    foreach ($base_params as $key => $value) {
+        $filters_stmt->bindValue($key, $value, SQLITE3_TEXT);
+    }
+    $filters_result = $filters_stmt->execute();
+    if (!$filters_result) {
+        throw new Exception($db->lastErrorMsg());
+    }
+
+    $annees_disponibles = [];
+    $parcelles_disponibles = [];
+    $cultures_disponibles = [];
+
+    while ($f_row = $filters_result->fetchArray(SQLITE3_ASSOC)) {
+        if (!empty($f_row['annee_culturale']) && !in_array($f_row['annee_culturale'], $annees_disponibles, true)) {
+            $annees_disponibles[] = $f_row['annee_culturale'];
+        }
+        if (!empty($f_row['parcelle_nom']) && !in_array($f_row['parcelle_nom'], $parcelles_disponibles, true)) {
+            $parcelles_disponibles[] = $f_row['parcelle_nom'];
+        }
+        if (!empty($f_row['type_culture']) && !in_array($f_row['type_culture'], $cultures_disponibles, true)) {
+            $cultures_disponibles[] = $f_row['type_culture'];
+        }
+    }
+
+    natcasesort($parcelles_disponibles);
+    natcasesort($cultures_disponibles);
+
+} catch (Exception $e) {
+    die('Erreur : ' . $e->getMessage());
 }
 ?>
 <!DOCTYPE html>
@@ -152,97 +213,75 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
         </div>
 
         <section class="card" style="margin-bottom: 3rem;">
-            <h3 style="display: inline">Filtrer le rapport</h3><a class="button" autofocus style="margin-left: 20px" href="rapport-engrais-brut.php?annee=<?= htmlspecialchars($annee_filter); ?>&parcelle=<?= htmlspecialchars($parcelle_filter); ?>&culture=<?= htmlspecialchars($culture_filter); ?>" target="_blank">Imprimer le rapport</a>
+            <h3 style="display: inline">Filtrer le rapport</h3>
+            <a class="button" autofocus style="margin-left: 20px" href="rapport-engrais-brut.php?annee=<?= htmlspecialchars($annee_filter ?? ''); ?>&parcelle=<?= htmlspecialchars($parcelle_filter ?? ''); ?>&culture=<?= htmlspecialchars($culture_filter ?? ''); ?>" target="_blank">Imprimer le rapport</a>
             <div style="margin-top: 2rem;">
-            <form method="get" style="display: flex; gap: 1rem; align-items: flex-end;">
-                <div style="flex:1;">
-                    <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Année
-                        Culturale</label>
-                    <select name="annee" style="width:100%;">
-                        <option value="">Toutes les années</option>
-                        <?php $annees = $db->query("SELECT DISTINCT annee_culturale FROM parcelles ORDER BY annee_culturale DESC");
-while ($annee = $annees->fetchArray(SQLITE3_ASSOC)) {
-    $selected = ($annee['annee_culturale'] == $annee_filter) ? 'selected' : '';
-    echo "<option value='" . htmlspecialchars($annee['annee_culturale']) . "' $selected>" . htmlspecialchars($annee['annee_culturale']) . "</option>";
-}
-?>
-                    </select>
-                </div>
-                <div style="flex:1;">
-                    <label
-                        style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Parcelle</label>
-                    <select name="parcelle" style="width:100%;">
-                        <option value="">Toutes les parcelles</option>
-                        <?php
-$parcelles = $db->query("SELECT DISTINCT nom FROM parcelles ORDER BY nom");
-while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)) {
-    $selected = ($parcelle['nom'] == $parcelle_filter) ? 'selected' : '';
-    echo "<option value='" . htmlspecialchars($parcelle['nom']) . "' $selected>" . htmlspecialchars($parcelle['nom']) . "</option>";
-}
-?>
-                    </select>
-                </div>
-                <div style="flex:1;">
-                    <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Culture</label>
-                    <select name="culture" style="width:100%;">
-                        <option value="">Toutes les cultures</option>
-                        <?php $cultures = $db->query("SELECT DISTINCT culture FROM parcelles ORDER BY culture");
-while ($culture = $cultures->fetchArray(SQLITE3_ASSOC)) {
-    $selected = ($culture['culture'] == $culture_filter) ? 'selected' : '';
-    echo "<option value='" . htmlspecialchars($culture['culture']) . "' $selected>" . htmlspecialchars($culture['culture']) . "</option>";
-}
-?>
-                    </select>
-                </div>
-                <button type="submit">Appliquer les filtres</button>
-            </form>
+                <form method="get" style="display: flex; gap: 1rem; align-items: flex-end;">
+                    <div style="flex:1;">
+                        <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Année Culturale</label>
+                        <select name="annee" style="width:100%;">
+                            <option value="">Toutes les années</option>
+                            <?php foreach ($annees_disponibles as $annee): ?>
+                                <?php $selected = ((string)$annee === (string)$annee_filter) ? 'selected' : ''; ?>
+                                <option value="<?= htmlspecialchars($annee) ?>" <?= $selected ?>><?= htmlspecialchars($annee) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div style="flex:1;">
+                        <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Parcelle</label>
+                        <select name="parcelle" style="width:100%;">
+                            <option value="">Toutes les parcelles</option>
+                            <?php foreach ($parcelles_disponibles as $parcelle_nom): ?>
+                                <?php $selected = ($parcelle_nom === $parcelle_filter) ? 'selected' : ''; ?>
+                                <option value="<?= htmlspecialchars($parcelle_nom) ?>" <?= $selected ?>><?= htmlspecialchars($parcelle_nom) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div style="flex:1;">
+                        <label style="display:block; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">Culture</label>
+                        <select name="culture" style="width:100%;">
+                            <option value="">Toutes les cultures</option>
+                            <?php foreach ($cultures_disponibles as $culture_nom): ?>
+                                <?php $selected = ($culture_nom === $culture_filter) ? 'selected' : ''; ?>
+                                <option value="<?= htmlspecialchars($culture_nom) ?>" <?= $selected ?>><?= htmlspecialchars($culture_nom) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <button type="submit">Appliquer les filtres</button>
+                </form>
             </div>
         </section>
 
-        <?php if (empty($interventions)) { ?>
+        <?php if (empty($interventions)): ?>
         <div class="card" style="text-align: center; color: var(--text-muted);">
             <p>Aucune intervention trouvée pour les critères sélectionnés.</p>
         </div>
+        <?php else:
+            $current_parcelle = '';
+            $current_annee = '';
+            $current_culture = '';
+            $totals = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];
+
+            function afficherTotal($totals)
+            {
+        ?>
+                <tr class="total-row">
+                    <td colspan="5" style="text-align: right; padding-right: 2rem;">TOTAL CUMULÉ (U/ha)</td>
+                    <td><?php echo round($totals['NO3'], 2); ?></td>
+                    <td><?php echo round($totals['P2O5'], 2); ?></td>
+                    <td><?php echo round($totals['K2O'], 2); ?></td>
+                    <td><?php echo round($totals['SO3'], 2); ?></td>
+                    <td><?php echo round($totals['MgO'], 2); ?></td>
+                    <td><?php echo round($totals['CaO'], 2); ?></td>
+                </tr>
+                </tbody>
+                </table>
+            </div>
+        </div>
         <?php
-}
-else {
-    $current_parcelle = '';
-    $current_annee = '';
-    $current_culture = '';
-    $totals = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];
+            }
 
-    function afficherTotal($annee, $totals)
-    {
-?>
-        <tr class="total-row">
-            <td colspan="5" style="text-align: right; padding-right: 2rem;">TOTAL CUMULÉ (U/ha)</td>
-            <td>
-                <?php echo round($totals['NO3'], 2); ?>
-            </td>
-            <td>
-                <?php echo round($totals['P2O5'], 2); ?>
-            </td>
-            <td>
-                <?php echo round($totals['K2O'], 2); ?>
-            </td>
-            <td>
-                <?php echo round($totals['SO3'], 2); ?>
-            </td>
-            <td>
-                <?php echo round($totals['MgO'], 2); ?>
-            </td>
-            <td>
-                <?php echo round($totals['CaO'], 2); ?>
-            </td>
-        </tr>
-        </tbody>
-        </table>
-    </div>
-    </div>
-    <?php
-    }
-
-    foreach ($interventions as $index => $intervention) {
+            foreach ($interventions as $index => $intervention) {
                 $parcelle = trim((string)($intervention['parcelle_nom'] ?? ''));
                 $annee    = trim((string)($intervention['annee_culturale'] ?? ''));
                 $culture  = trim((string)($intervention['type_culture'] ?? ''));
@@ -255,113 +294,78 @@ else {
                 );
                 if ($groupeChange) {
                     if ($index > 0) {
-                        afficherTotal($current_annee, $totals);
+                        afficherTotal($totals);
                     }
                     $current_parcelle = $parcelle;
                     $current_annee    = $annee;
                     $current_culture  = $culture;
-                    $totals           = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];?>
-
-    <div style="margin-bottom: 3rem; box-shadow: var(--shadow-md); border-radius: var(--radius); overflow: hidden;">
-        <div class="report-header">
-            <div>
-                <h3 style="margin:0; color: white;">Nom de Parcelle :
-                    <?= htmlspecialchars($intervention['parcelle_nom']); ?>
-                </h3>
-                <div class="report-meta">
-                    <span>Ilot PAC ou longitude GPS (Décimal): <b>
-                            <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?>
-                    </b></span>
-                    <span>Parcelle PAC ou latitude GPS (Décimal): <b>
-                            <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?>
-                    </b></span>
-                    <span>Surface: <b>
-                            <?= htmlspecialchars($intervention['parcelle_surface']); ?> ha
-                        </b></span>
-                    <span>Culture: <b>
-                            <?= htmlspecialchars($intervention['type_culture']); ?>
-                        </b></span>
+                    $totals           = ['NO3' => 0, 'P2O5' => 0, 'K2O' => 0, 'SO3' => 0, 'MgO' => 0, 'CaO' => 0];
+        ?>
+        <div style="margin-bottom: 3rem; box-shadow: var(--shadow-md); border-radius: var(--radius); overflow: hidden;">
+            <div class="report-header">
+                <div>
+                    <h3 style="margin:0; color: white;">Nom de Parcelle :
+                        <?= htmlspecialchars($intervention['parcelle_nom']); ?>
+                    </h3>
+                    <div class="report-meta">
+                        <span>Ilot PAC ou longitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?></b></span>
+                        <span>Parcelle PAC ou latitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?></b></span>
+                        <span>Surface: <b><?= htmlspecialchars($intervention['parcelle_surface']); ?> ha</b></span>
+                        <span>Culture: <b><?= htmlspecialchars($intervention['type_culture']); ?></b></span>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <span class="badge">CAMPAGNE <?= htmlspecialchars($intervention['annee_culturale']); ?></span>
                 </div>
             </div>
-            <div style="text-align: right;">
-                <span class="badge">CAMPAGNE
-                    <?= htmlspecialchars($intervention['annee_culturale']); ?>
-                </span>
-            </div>
-        </div>
-        <div class="table-container" style="border-radius: 0; box-shadow: none; margin-bottom: 0;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Engrais</th>
-                        <th>Qté Totale</th>
-                        <th>Qté/ha</th>
-                        <th>Unité</th>
-                        <th>NO3</th>
-                        <th>P2O5</th>
-                        <th>K2O</th>
-                        <th>SO3</th>
-                        <th>MgO</th>
-                        <th>CaO</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php
-            $current_annee = $intervention['annee_culturale'];
-        };?>
-                    <tr>
-                        <td>
-                            <?= htmlspecialchars($intervention['date']); ?>
-                        </td>
-                        <td style="font-weight: 500;">
-                            <?= htmlspecialchars($intervention['engrais_nom']); ?>
-                        </td>
-                        <td>
-                            <?= htmlspecialchars($intervention['quantite']); ?>
-                        </td>
-                        <td>
-                            <?= htmlspecialchars($intervention['quantite_par_ha']); ?>
-                        </td>
-                        <td style="color: var(--text-muted); font-size: 0.8rem;">
-                            <?= htmlspecialchars($intervention['engrais_unite']); ?>
-                        </td>
-                        <td>
-                            <?php echo round($intervention['total_NO3'], 2); ?>
-                        </td>
-                        <td>
-                            <?php echo round($intervention['total_P2O5'], 2); ?>
-                        </td>
-                        <td>
-                            <?php echo round($intervention['total_K2O'], 2); ?>
-                        </td>
-                        <td>
-                            <?php echo round($intervention['total_SO3'], 2); ?>
-                        </td>
-                        <td>
-                            <?php echo round($intervention['total_MgO'], 2); ?>
-                        </td>
-                        <td>
-                            <?php echo round($intervention['total_CaO'], 2); ?>
-                        </td>
-                    </tr>
-                    <?php
-        $totals['NO3'] += $intervention['total_NO3'];
-        $totals['P2O5'] += $intervention['total_P2O5'];
-        $totals['K2O'] += $intervention['total_K2O'];
-        $totals['SO3'] += $intervention['total_SO3'];
-        $totals['MgO'] += $intervention['total_MgO'];
-        $totals['CaO'] += $intervention['total_CaO'];
+            <div class="table-container" style="border-radius: 0; box-shadow: none; margin-bottom: 0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Engrais</th>
+                            <th>Qté Totale</th>
+                            <th>Qté/ha</th>
+                            <th>Unité</th>
+                            <th>NO3</th>
+                            <th>P2O5</th>
+                            <th>K2O</th>
+                            <th>SO3</th>
+                            <th>MgO</th>
+                            <th>CaO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        <?php
+                }
+        ?>
+                        <tr>
+                            <td><?= htmlspecialchars($intervention['date']); ?></td>
+                            <td style="font-weight: 500;"><?= htmlspecialchars($intervention['engrais_nom']); ?></td>
+                            <td><?= htmlspecialchars($intervention['quantite']); ?></td>
+                            <td><?= htmlspecialchars($intervention['quantite_par_ha']); ?></td>
+                            <td style="color: var(--text-muted); font-size: 0.8rem;"><?= htmlspecialchars($intervention['engrais_unite']); ?></td>
+                            <td><?php echo round($intervention['total_NO3'], 2); ?></td>
+                            <td><?php echo round($intervention['total_P2O5'], 2); ?></td>
+                            <td><?php echo round($intervention['total_K2O'], 2); ?></td>
+                            <td><?php echo round($intervention['total_SO3'], 2); ?></td>
+                            <td><?php echo round($intervention['total_MgO'], 2); ?></td>
+                            <td><?php echo round($intervention['total_CaO'], 2); ?></td>
+                        </tr>
+        <?php
+                $totals['NO3']  += $intervention['total_NO3'];
+                $totals['P2O5'] += $intervention['total_P2O5'];
+                $totals['K2O']  += $intervention['total_K2O'];
+                $totals['SO3']  += $intervention['total_SO3'];
+                $totals['MgO']  += $intervention['total_MgO'];
+                $totals['CaO']  += $intervention['total_CaO'];
 
-        if ($index === count($interventions) - 1) {
-            afficherTotal($current_annee, $totals);
-        }
-        ;
-    }
-    ;
-}
-; ?>
-        </div>
+                if ($index === count($interventions) - 1) {
+                    afficherTotal($totals);
+                }
+            }
+        endif; ?>
+    </div>
 </body>
 
 </html>
