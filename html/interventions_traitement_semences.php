@@ -96,7 +96,7 @@ $interventions = $db->query('SELECT its.*, p.nom AS parcelle_nom, p.annee_cultur
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interventions Phyto - AgriRec</title>
+    <title>Interventions traitement semences - AgriRec</title>
     <link rel="stylesheet" href="includes/style.css">
     <script>
         function addProduit() {
@@ -111,7 +111,7 @@ $interventions = $db->query('SELECT its.*, p.nom AS parcelle_nom, p.annee_cultur
                     <div>
                         <label style="font-size: 0.8rem; font-weight: 600;">Produit</label>
                         <select name="produit_id[]" required style="width:100%;">
-                            <option value="" disabled selected>Choisir un phyto</option>
+                            <option value="" disabled selected>Choisir un produit de traitement de semences</option>
                             <?php
 $produits->reset();
 while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
