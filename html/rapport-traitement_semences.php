@@ -252,7 +252,7 @@ try {
                 <li><a href="interventions_traitement_semences.php">Saisir une intervention de traitement de semences fermières</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
             <button class="danger">Déconnexion</button>
         </form>
     </header>

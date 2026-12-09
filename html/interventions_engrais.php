@@ -99,7 +99,7 @@ $interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_cultura
                 <li><a href="rapport-engrais.php">Rapports</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post"">
             <button class="danger">Déconnexion</button>
         </form>
     </header>

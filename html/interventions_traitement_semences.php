@@ -157,7 +157,7 @@ endwhile; ?>
                 <li><a href="rapport-traitement_semences.php">Rapport des traitements sur semences fermières</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
             <button class="danger">Déconnexion</button>
         </form>
     </header>

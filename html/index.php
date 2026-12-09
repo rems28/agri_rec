@@ -35,7 +35,7 @@ if (!isset($_SESSION["user_id"])) {
                 <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
             </a>
         </div>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
             <button class="danger">Déconnexion</button>
         </form>
     </header>

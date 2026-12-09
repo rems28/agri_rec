@@ -106,7 +106,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                 <li><a href="intervenants.php">Intervenants externes</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
             <button class="danger">Déconnexion</button>
         </form>
     </header>

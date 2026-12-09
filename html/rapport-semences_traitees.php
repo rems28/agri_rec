@@ -261,7 +261,7 @@ try {
                 <li><a href="interventions_semences_traitees.php">Saisir un semis de semences traitées</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
             <button class="danger">Déconnexion</button>
         </form>
     </header>

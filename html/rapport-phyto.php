@@ -254,7 +254,7 @@ try {
                 <li><a href="interventions_phyto.php">Saisir une intervention phytosanitaire</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
             <button class="danger">Déconnexion</button>
         </form>
     </header>

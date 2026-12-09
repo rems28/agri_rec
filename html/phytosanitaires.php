@@ -98,7 +98,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                 <li><a href="interventions_phyto.php">Nouvelle Intervention</a></li>
             </ul>
         </nav>
-        <form id="logout" action="logout.php" method="get">
+        <form id="logout" action="logout.php" method="post">
             <button class="danger">Déconnexion</button>
         </form>
     </header>
