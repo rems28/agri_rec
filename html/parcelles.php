@@ -29,9 +29,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $parcelle_ou_y = floatval($_POST["parcelle_ou_y"]);
                 $surface = floatval($_POST["surface"]);
                 $culture = clean_input($_POST["culture"]);
+                $parcelle_type = clean_input($_POST["parcelle_type"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO parcelles (nom, annee_culturale, ilot_ou_x, parcelle_ou_y, surface, culture) VALUES (:nom, :annee_culturale, :ilot_ou_x, :parcelle_ou_y, :surface, :culture)",
+                    "INSERT INTO parcelles (nom, annee_culturale, ilot_ou_x, parcelle_ou_y, surface, culture, parcelle_type) VALUES (:nom, :annee_culturale, :ilot_ou_x, :parcelle_ou_y, :surface, :culture, :parcelle_type)",
                 );
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
@@ -39,6 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":parcelle_ou_y", $parcelle_ou_y, SQLITE3_FLOAT);
                 $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
                 $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
+                $stmt->bindValue(":parcelle_type", $parcelle_type, SQLITE3_TEXT);
                 $stmt->execute();
                 break;
 
@@ -50,9 +52,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $parcelle_ou_y = floatval($_POST["parcelle_ou_y"]);
                 $surface = floatval($_POST["surface"]);
                 $culture = clean_input($_POST["culture"]);
+                $parcelle_type = clean_input($_POST["parcelle_type"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE parcelles SET nom = :nom, annee_culturale = :annee_culturale, ilot_ou_x = :ilot_ou_x, parcelle_ou_y = :parcelle_ou_y, surface = :surface, culture = :culture WHERE id = :id",
+                    "UPDATE parcelles SET nom = :nom, annee_culturale = :annee_culturale, ilot_ou_x = :ilot_ou_x, parcelle_ou_y = :parcelle_ou_y, surface = :surface, culture = :culture, parcelle_type = :parcelle_type WHERE id = :id",
                 );
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
@@ -61,6 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":parcelle_ou_y", $parcelle_ou_y, SQLITE3_FLOAT);
                 $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
                 $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
+                $stmt->bindValue(":parcelle_type", $parcelle_type, SQLITE3_TEXT);
                 $stmt->execute();
                 break;
 
@@ -130,7 +134,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Année culturale</label>
-                        <input type="text" name="annee_culturale" value="<?php echo date("Y") + 1; ?>" required style="width:100%;">
+                        <input type="text" name="annee_culturale" value="<?php echo date("Y") + 1; ?>" style="width:100%;">
                     </div>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
@@ -146,11 +150,11 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%; margin-top: 1rem;">
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Surface (ha)</label>
-                        <input type="number" name="surface" step="0.01" placeholder="ex: 5.42" required style="width:100%;">
+                        <input type="number" name="surface" step="0.01" placeholder="ex: 5.42" style="width:100%;">
                     </div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Culture</label>
-                        <input type="text" id="culture" name="culture" placeholder="ex: Blé" required style="width:100%;"
+                        <input type="text" id="culture" name="culture" placeholder="ex: Blé" style="width:100%;"
                             onkeyup="if(this.value.length>=2)this.setAttribute('list','listecultures');"
                             onkeydown="if(this.value.length<2||event.keyCode==8)this.removeAttribute('list');"
                             onblur="fillFromCulture('culture')" />
@@ -161,6 +165,13 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                             }
                             ?>
                         </datalist>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Parcelle ou lieu</label>
+                        <select name="parcelle_type" style="width:100%;">
+                            <option value="parcelle">parcelle</option>
+                            <option value="lieu">lieu</option>
+                        </select>
                     </div>
                 </div>
                 <div style="margin-top: 1.5rem; text-align: right; width: 100%;">
@@ -181,6 +192,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                             <th>N°Parcelle ou latitude GPS (Décimal)</th>
                             <th>Surface (ha)</th>
                             <th>Culture</th>
+                            <th>Type</th>
                             <th style="text-align: center;">Actions</th>
                         </tr>
                     </thead>
@@ -193,6 +205,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                             <td><?= htmlspecialchars($parcelle["parcelle_ou_y"]); ?></td>
                             <td><?= htmlspecialchars($parcelle["surface"]); ?> ha</td>
                             <td><?= htmlspecialchars($parcelle["culture"]); ?></td>
+                            <td><?= htmlspecialchars($parcelle["parcelle_type"]); ?></td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
@@ -229,7 +242,7 @@ endwhile; ?>
 
                     <div style="width: 100%; margin-bottom: 1rem;">
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Année culturale</label>
-                        <input type="text" name="annee_culturale" id="update_annee_culturale" required style="width:auto;">
+                        <input type="text" name="annee_culturale" id="update_annee_culturale" style="width:auto;">
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1rem;">
@@ -246,14 +259,21 @@ endwhile; ?>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1rem;">
                         <div>
                             <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Surface</label>
-                            <input type="number" name="surface" id="update_surface" step="0.01" required style="width:auto;">
+                            <input type="number" name="surface" id="update_surface" step="0.01" style="width:auto;">
                         </div>
                         <div>
                             <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Culture</label>
-                            <input type="text" name="culture" id="update_culture" required style="width:auto;"
+                            <input type="text" name="culture" id="update_culture" style="width:auto;"
                             onkeyup="if(this.value.length>=2)this.setAttribute('list','listecultures');"
                             onkeydown="if(this.value.length<2||event.keyCode==8)this.removeAttribute('list');"
                             onblur="fillFromCulture('update_culture')">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Parcelle ou lieu</label>
+                            <select name="parcelle_type" style="width:100%;">
+                                <option value="parcelle">parcelle</option>
+                                <option value="lieu">lieu</option>
+                            </select>
                         </div>
                     </div>
 
@@ -277,6 +297,7 @@ endwhile; ?>
             document.getElementById('update_parcelle_ou_y').value = parcelle.parcelle_ou_y;
             document.getElementById('update_surface').value = parcelle.surface;
             document.getElementById('update_culture').value = htmlSpecialCharsDecode(parcelle.culture);
+            document.getElementById('update_type').value = htmlSpecialCharsDecode(parcelle.parcelle_type);
         }
 
         function hideUpdateForm() {

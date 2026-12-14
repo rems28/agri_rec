@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         parcelle_ou_y REAL NOT NULL,
         surface REAL,
         culture TEXT,
-        type TEXT NOT NULL
+        parcelle_type TEXT NOT NULL
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS engrais (
