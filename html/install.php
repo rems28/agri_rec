@@ -47,11 +47,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db->exec("CREATE TABLE IF NOT EXISTS parcelles (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         nom TEXT NOT NULL,
-        annee_culturale INTEGER NOT NULL,
+        annee_culturale INTEGER,
         ilot_ou_x REAL NOT NULL,
         parcelle_ou_y REAL NOT NULL,
-        surface REAL NOT NULL,
-        culture TEXT NOT NULL
+        surface REAL,
+        culture TEXT,
+        type TEXT NOT NULL
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS engrais (
