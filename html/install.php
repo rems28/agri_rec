@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db->exec("CREATE TABLE IF NOT EXISTS parcelles (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         nom TEXT NOT NULL,
-        annee_culturale INTEGER,
+        annee_culturale INTEGER NOT NULL,
         ilot_ou_x REAL NOT NULL,
         parcelle_ou_y REAL NOT NULL,
         surface REAL,
@@ -82,8 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         engrais_id INTEGER,
         date DATE NOT NULL,
         quantite REAL NOT NULL,
-        FOREIGN KEY (parcelle_id) REFERENCES parcelles(id),
-        FOREIGN KEY (engrais_id) REFERENCES engrais(id)
+        FOREIGN KEY (parcelle_id) REFERENCES parcelles(id) ON DELETE RESTRICT,
+        FOREIGN KEY (engrais_id) REFERENCES engrais(id) ON DELETE RESTRICT
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS interventions_phytosanitaires (
@@ -94,8 +94,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         surface_traitee REAL NOT NULL,
         stade TEXT NOT NULL,
         intervenant_id INTEGER,
-        FOREIGN KEY (intervenant_id) REFERENCES intervenants(id),
-        FOREIGN KEY (parcelle_id) REFERENCES parcelles(id)
+        FOREIGN KEY (intervenant_id) REFERENCES intervenants(id) ON DELETE RESTRICT,
+        FOREIGN KEY (parcelle_id) REFERENCES parcelles(id) ON DELETE RESTRICT
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS details_interventions_phytosanitaires (
@@ -105,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         volume_total REAL NOT NULL,
         cible TEXT NOT NULL,
         FOREIGN KEY (intervention_id) REFERENCES interventions_phytosanitaires(id),
-        FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id)
+        FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id) ON DELETE RESTRICT
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS interventions_semences_traitees (
@@ -118,8 +118,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         quantite REAL NOT NULL,
         n_lot TEXT NOT NULL,
         intervenant_id INTEGER,
-        FOREIGN KEY (intervenant_id) REFERENCES intervenants(id),
-        FOREIGN KEY (parcelle_id) REFERENCES parcelles(id)
+        FOREIGN KEY (intervenant_id) REFERENCES intervenants(id) ON DELETE RESTRICT,
+        FOREIGN KEY (parcelle_id) REFERENCES parcelles(id) ON DELETE RESTRICT
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS details_interventions_semences_traitees (
@@ -127,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         intervention_id INTEGER,
         produit_id INTEGER,
         FOREIGN KEY (intervention_id) REFERENCES interventions_semences_traitees(id),
-        FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id)
+        FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id) ON DELETE RESTRICT
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS interventions_traitement_semences (
@@ -139,8 +139,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         quantite REAL NOT NULL,
         n_lot TEXT NOT NULL,
         intervenant_id INTEGER,
-        FOREIGN KEY (intervenant_id) REFERENCES intervenants(id),
-        FOREIGN KEY (parcelle_id) REFERENCES parcelles(id)
+        FOREIGN KEY (intervenant_id) REFERENCES intervenants(id) ON DELETE RESTRICT,
+        FOREIGN KEY (parcelle_id) REFERENCES parcelles(id) ON DELETE RESTRICT
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS details_interventions_traitement_semences (
@@ -150,7 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         volume_total REAL NOT NULL,
         cible TEXT NOT NULL,
         FOREIGN KEY (intervention_id) REFERENCES interventions_traitement_semences(id),
-        FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id)
+        FOREIGN KEY (produit_id) REFERENCES produits_phytosanitaires(id) ON DELETE RESTRICT
     )");
 
     $username = htmlspecialchars(stripslashes(trim($_POST['username'])));
