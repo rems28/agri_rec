@@ -134,7 +134,7 @@ $parcelles = $db->query("SELECT * FROM parcelles");
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Année culturale</label>
-                        <input type="text" name="annee_culturale" value="<?php echo date("Y") + 1; ?>" style="width:100%;">
+                        <input type="text" name="annee_culturale" value="<?php echo date("Y") + 1; ?>" required style="width:100%;">
                     </div>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
@@ -242,7 +242,7 @@ endwhile; ?>
 
                     <div style="width: 100%; margin-bottom: 1rem;">
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Année culturale</label>
-                        <input type="text" name="annee_culturale" id="update_annee_culturale" style="width:auto;">
+                        <input type="text" name="annee_culturale" id="update_annee_culturale" required style="width:auto;">
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1rem;">
@@ -270,7 +270,7 @@ endwhile; ?>
                         </div>
                         <div>
                             <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Parcelle ou lieu</label>
-                            <select name="parcelle_type" style="width:100%;">
+                            <select name="parcelle_type" id="update_parcelle_type" style="width:100%;">
                                 <option value="parcelle">parcelle</option>
                                 <option value="lieu">lieu</option>
                             </select>
@@ -297,7 +297,7 @@ endwhile; ?>
             document.getElementById('update_parcelle_ou_y').value = parcelle.parcelle_ou_y;
             document.getElementById('update_surface').value = parcelle.surface;
             document.getElementById('update_culture').value = htmlSpecialCharsDecode(parcelle.culture);
-            document.getElementById('update_type').value = htmlSpecialCharsDecode(parcelle.parcelle_type);
+            document.getElementById('update_parcelle_type').value = htmlSpecialCharsDecode(parcelle.parcelle_type);
         }
 
         function hideUpdateForm() {
@@ -315,6 +315,48 @@ endwhile; ?>
                 return;
             }
         }
+
+        // valider la saisie du type culture à la création ou à la mise à jour
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const input1 = document.getElementById('culture');
+            const input2 = document.getElementById('update_culture');
+
+            // Valeurs autorisées, en minuscules pour une comparaison insensible à la casse
+            const valeurs = new Map(
+                Array.from(document.querySelectorAll('#listecultures option'),
+                        o => [o.value.toLowerCase(), o.value])
+            );
+
+            function verifier(the_input) {
+                const v = the_input.value.trim();
+                if (v === '') {
+                    the_input.setCustomValidity('');
+                    return;
+                }
+                const canonique = valeurs.get(v.toLowerCase());
+                if (canonique) {
+                    the_input.value = canonique;          // "blé" devient "Blé"
+                    the_input.setCustomValidity('');
+                } else {
+                    the_input.setCustomValidity('Choisissez une culture dans la liste');
+                }
+            }
+           
+            input1.addEventListener('input', () => input1.setCustomValidity('')); // pas d'erreur pendant la frappe
+            input1.addEventListener('change', verifier(input1));
+            input1.form?.addEventListener('submit', e => {
+                verifier(input1);
+                if (!input1.checkValidity()) { e.preventDefault(); input1.reportValidity(); }
+            });
+
+            input2.addEventListener('input', () => input2.setCustomValidity('')); // pas d'erreur pendant la frappe
+            input2.addEventListener('change', verifier(input2));
+            input2.form?.addEventListener('submit', e => {
+                verifier(input2);
+                if (!input2.checkValidity()) { e.preventDefault(); input2.reportValidity(); }
+            });
+        });
     </script>
 </body>
 

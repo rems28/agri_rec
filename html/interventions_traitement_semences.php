@@ -315,7 +315,7 @@ endwhile; ?>
                     <tbody>
                         <?php while ($intervention = $interventions->fetchArray(SQLITE3_ASSOC)): ?>
                         <tr>
-                            <td><span class="badge" style="background: var(--primary-color); color: white;">
+                            <td><span class="badge">
                                     <?= htmlspecialchars($intervention['parcelle_annee_culturale']); ?>
                                 </span>
                             </td>
@@ -415,6 +415,47 @@ endwhile; ?>
                 return;
             }
         }
+    // valider la saisie du type culture à la création ou à la mise à jour
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const input1 = document.getElementById('culture');
+            const input2 = document.getElementById('update_culture');
+
+            // Valeurs autorisées, en minuscules pour une comparaison insensible à la casse
+            const valeurs = new Map(
+                Array.from(document.querySelectorAll('#listecultures option'),
+                        o => [o.value.toLowerCase(), o.value])
+            );
+
+            function verifier(the_input) {
+                const v = the_input.value.trim();
+                if (v === '') {                       // champ vide : à toi de voir (ou ajoute required)
+                    the_input.setCustomValidity('');
+                    return;
+                }
+                const canonique = valeurs.get(v.toLowerCase());
+                if (canonique) {
+                    the_input.value = canonique;          // "blé" devient "Blé"
+                    the_input.setCustomValidity('');
+                } else {
+                    the_input.setCustomValidity('Choisissez une culture dans la liste');
+                }
+            }
+           
+            input1.addEventListener('input', () => input1.setCustomValidity('')); // pas d'erreur pendant la frappe
+            input1.addEventListener('change', verifier(input1));
+            input1.form?.addEventListener('submit', e => {
+                verifier(input1);
+                if (!input1.checkValidity()) { e.preventDefault(); input1.reportValidity(); }
+            });
+
+            input2.addEventListener('input', () => input2.setCustomValidity('')); // pas d'erreur pendant la frappe
+            input2.addEventListener('change', verifier(input2));
+            input2.form?.addEventListener('submit', e => {
+                verifier(input2);
+                if (!input2.checkValidity()) { e.preventDefault(); input2.reportValidity(); }
+            });
+        });
     </script>
 </body>
 
