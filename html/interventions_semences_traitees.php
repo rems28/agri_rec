@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $parcelle_id = intval($_POST['parcelle_id']);
                 $surface_semee = floatval($_POST['surface_semee']);
                 $variete = clean_input($_POST['variete']);
-                $quantite = clean_input($_POST['quantite']);
+                $quantite = floatval($_POST['quantite']);
                 $n_lot = clean_input($_POST['n_lot']);
                 $intervenant_id = intval($_POST['intervenant_id']);
                 $date_debut = clean_input($_POST['date_debut']);
