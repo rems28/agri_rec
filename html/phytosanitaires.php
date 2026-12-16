@@ -154,8 +154,8 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                         <input type="text" name="unite_emballage" placeholder="Ex: Litre" required style="width:100%;">
                     </div>
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° AMM</label>
-                        <input type="text" id="amm" name="amm" placeholder="Ex: 2040523" required style="width:100%;">
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° AMM (7 chiffres)</label>
+                        <input type="text" id="amm" name="amm" placeholder="Ex: 2040523" pattern="[0-9]{7}" required style="width:100%;">
                     </div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Substances actives</label>
