@@ -23,7 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $variete = clean_input($_POST['variete']);
                 $quantite = floatval($_POST['quantite']);
                 $n_lot = clean_input($_POST['n_lot']);
-                $intervenant_id = intval($_POST['intervenant_id']);
+                //gérer le cas de l'intervenant vide
+                $intervenantId = ($_POST['intervenant_id'] ?? '') !== '' ? (int)$_POST['intervenant_id'] : null;
+
                 $date_debut = clean_input($_POST['date_debut']);
                 $heure_debut = clean_input($_POST['heure_debut']);
                 $date_fin = clean_input($_POST['date_fin']);
@@ -41,6 +43,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->bindValue(':variete', $variete, SQLITE3_TEXT);
                 $stmt->bindValue(':quantite', $quantite, SQLITE3_FLOAT);
                 $stmt->bindValue(':n_lot', $n_lot, SQLITE3_TEXT);
+                if ($intervenantId === null) {
+                   $stmt->bindValue(':intervenant_id', null, SQLITE3_NULL);
+                } else {
+                    $stmt->bindValue(':intervenant_id', $intervenantId, SQLITE3_INTEGER);
+                }
                 $stmt->bindValue(':intervenant_id', $intervenant_id, SQLITE3_INTEGER);
                 $stmt->bindValue(':date_debut', $datetime_debut, SQLITE3_TEXT);
                 $stmt->bindValue(':date_fin', $datetime_fin, SQLITE3_TEXT);
