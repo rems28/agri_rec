@@ -227,11 +227,18 @@ try {
         ?>
                     <table>
                         <tr>
-                            <th>
+                            <th colspan="4">
+                            <?php $ilot_retval = detecterTypeNombre($intervention['parcelle_ilot_ou_x']);?>
                             Année culturale : <?= htmlspecialchars($intervention['annee_culturale']); ?> |
                             Nom Parcelle : <?= htmlspecialchars($intervention['parcelle_nom']); ?> <br/>
-                            Ilot PAC ou longitude GPS (Décimal): <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']); ?> <br/>
-                            Parcelle PAC ou latitude GPS (Décimal): <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']); ?> <br/>
+                            <?php switch ($ilot_retval) {
+                                case 1:?>
+                                    N°Ilot PAC: <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']) ?> |
+                                    N°Parcelle PAC: <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']) ?> <br/>
+                                <?php break; case 2:?>
+                                    Longitude GPS (décimal): <?= htmlspecialchars($intervention['parcelle_ilot_ou_x']) ?> |
+                                    Latitude GPS (décimal): <?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']) ?> <br/>
+                            <?php break; } ?>
                             Surface : <?= htmlspecialchars($intervention['parcelle_surface']); ?> |
                             Culture : <?= htmlspecialchars($intervention['type_culture']); ?>
                             </th>

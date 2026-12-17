@@ -325,8 +325,15 @@ try {
                         <?= htmlspecialchars($intervention['parcelle_nom']) ?>
                     </h3>
                     <div class="report-meta">
-                        <span>Ilot PAC ou longitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x']) ?></b></span>
-                        <span>Parcelle PAC ou latitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']) ?></b></span>
+                        <?php $ilot_retval = detecterTypeNombre($intervention['parcelle_ilot_ou_x']);?>
+                        <?php switch ($ilot_retval) {
+                            case 1:?>
+                                <span>Ilot PAC: <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x']) ?></b></span>
+                                <span>Parcelle PAC: <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']) ?></b></span>
+                            <?php break; case 2:?>
+                                <span>Longitude GPS (décimal): <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x']) ?></b></span>
+                                <span>Latitude GPS (décimal): <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']) ?></b></span>
+                        <?php break; } ?>
                         <span>Surface: <b><?= htmlspecialchars($intervention['parcelle_surface']) ?> ha</b></span>
                         <span>Culture: <b><?= htmlspecialchars($intervention['type_culture']) ?></b></span>
                     </div>
