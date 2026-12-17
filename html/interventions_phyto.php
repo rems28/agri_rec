@@ -14,24 +14,6 @@ function clean_input($data)
     return htmlspecialchars(stripslashes(trim($data)));
 }
 
-function detecterTypeNombre(mixed $valeur): int
-{
-    if (is_bool($valeur) || !is_numeric($valeur)) {
-        return 127;
-    }
-
-    // Normalise la virgule décimale éventuelle (ex. "12,5" -> "12.5") puis convertit en float
-    $chaineNormalisee = str_replace(',', '.', trim((string)$valeur));
-    $nombre = (float)$chaineNormalisee;
-
-    // Si la valeur numérique n'a pas de partie décimale (ex. 10.0, "10.0", 42), c'est un entier
-    if (floor($nombre) === $nombre) {
-        return 1;
-    }
-
-    return 2;
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['action'])) {
         switch ($_POST['action']) {
@@ -110,7 +92,7 @@ $interventions = $db->query('SELECT ip.*, p.nom AS parcelle_nom, p.annee_cultura
                              FROM interventions_phytosanitaires ip
                              JOIN parcelles p ON ip.parcelle_id = p.id
                              LEFT JOIN intervenants i ON ip.intervenant_id = i.id
-                             ORDER BY ip.date_debut DESC');
+                             ORDER BY annee_culturale DESC, ip.date_debut DESC');
 
 ?>
 
