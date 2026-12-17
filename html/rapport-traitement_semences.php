@@ -57,8 +57,8 @@ if ($parcelle_filter) {
     $base_params[':parcelle_nom'] = $parcelle_filter;
 }
 if ($culture_filter) {
-    $base_sql .= " AND p.culture = :parcelle_culture";
-    $base_params[':parcelle_culture'] = $culture_filter;
+    $base_sql .= " AND its.culture = :type_culture";
+    $base_params[':type_culture'] = $culture_filter;
 }
 
 // Requête SQL avec filtres et pagination
@@ -145,9 +145,9 @@ try {
         SELECT DISTINCT
             p.annee_culturale,
             p.nom AS parcelle_nom,
-            p.culture AS type_culture
+            its.culture AS type_culture
         " . $base_sql . "
-        ORDER BY p.annee_culturale DESC, p.nom, p.culture
+        ORDER BY p.annee_culturale DESC, p.nom, its.culture
     ";
     $filters_stmt = $db->prepare($filters_sql);
     if (!$filters_stmt) {
@@ -316,8 +316,8 @@ try {
                         <?= htmlspecialchars($intervention['parcelle_nom']) ?>
                     </h3>
                     <div class="report-meta">
-                        <span>Ilot PAC ou longitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x']) ?></b></span>
-                        <span>Parcelle PAC ou latitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']) ?></b></span>
+                        <span>Longitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_ilot_ou_x']) ?></b></span>
+                        <span>Latitude GPS (Décimal): <b><?= htmlspecialchars($intervention['parcelle_parcelle_ou_y']) ?></b></span>
                         </div>
                 </div>
                 <div style="text-align: right;">
