@@ -19,7 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         switch ($_POST['action']) {
             case 'create':
                 $parcelle_id = intval($_POST['parcelle_id']);
-                $intervenant_id = intval($_POST['intervenant_id']);
+                //gérer le cas de l'intervenant vide
+                $intervenantId = ($_POST['intervenant_id'] ?? '') !== '' ? (int)$_POST['intervenant_id'] : null;
                 $date_debut = clean_input($_POST['date_debut']);
                 $heure_debut = clean_input($_POST['heure_debut']);
                 $date_fin = clean_input($_POST['date_fin']);
@@ -37,7 +38,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->bindValue(':quantite', $quantite, SQLITE3_FLOAT);
                 $stmt->bindValue(':culture', $culture, SQLITE3_TEXT);
                 $stmt->bindValue(':n_lot', $n_lot, SQLITE3_TEXT);
-                $stmt->bindValue(':intervenant_id', $intervenant_id, SQLITE3_INTEGER);
+                if ($intervenantId === null) {
+                   $stmt->bindValue(':intervenant_id', null, SQLITE3_NULL);
+                } else {
+                    $stmt->bindValue(':intervenant_id', $intervenantId, SQLITE3_INTEGER);
+                }
                 $stmt->bindValue(':date_debut', $datetime_debut, SQLITE3_TEXT);
                 $stmt->bindValue(':date_fin', $datetime_fin, SQLITE3_TEXT);
                 $stmt->execute();
