@@ -81,7 +81,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 // Récupération des parcelles
-$parcelles = $db->query("SELECT * FROM parcelles");
+$parcelles = $db->query("SELECT * FROM parcelles ORDER BY annee_culturale DESC");
 ?>
 
 <!DOCTYPE html>
