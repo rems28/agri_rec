@@ -37,6 +37,11 @@ if ($_SESSION["user_type"] == 'admin' || $_SESSION["user_type"] == 'utilisateur'
                 <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
             </a>
         </div>
+        <nav>
+            <ul>
+                <?php if ($_SESSION["user_type"] == 'admin' ){ ?><li><a href="users.php">Gestion des utilisateurs</a></li> <?php }; ?>
+            </ul>
+        </nav>
         <form id="logout" action="logout.php" method="post">
             <button class="danger">Déconnexion</button>
         </form>
