@@ -27,7 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         entity TEXT NOT NULL,
         telepac TEXT NOT NULL,
         siret TEXT NOT NULL,
-        password TEXT NOT NULL
+        password TEXT NOT NULL,
+        user_type TEXT NOT NULL
     )");
 
     // Création table 'synchro'
@@ -158,13 +159,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $telepac = htmlspecialchars(stripslashes(trim($_POST['telepac'])));
     $siret = htmlspecialchars(stripslashes(trim($_POST['siret'])));
     $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+    $user_type = 'admin';
 
-    $stmt = $db->prepare('INSERT OR IGNORE INTO users (username, entity, telepac, siret, password) VALUES (:username, :entity, :telepac, :siret, :password)');
+    $stmt = $db->prepare('INSERT OR IGNORE INTO users (username, entity, telepac, siret, password, user_type) VALUES (:username, :entity, :telepac, :siret, :password, :user_type)');
     $stmt->bindValue(':username', $username, SQLITE3_TEXT);
     $stmt->bindValue(':entity', $entity, SQLITE3_TEXT);
     $stmt->bindValue(':telepac', $telepac, SQLITE3_TEXT);
     $stmt->bindValue(':siret', $siret, SQLITE3_TEXT);
     $stmt->bindValue(':password', $password, SQLITE3_TEXT);
+    $stmt->bindValue(':user_type', $user_type, SQLITE3_TEXT);
     $stmt->execute();
 
     // Création de la base des produits publics

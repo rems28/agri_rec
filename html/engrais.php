@@ -7,6 +7,18 @@ if (!isset($_SESSION["user_id"])) {
     exit();
 }
 
+$is_privileged = 0;
+
+switch($_SESSION['user_type']){
+    case 'admin':
+        $is_privileged = 1;
+        break;
+    case 'utilisateur':
+        $is_privileged = 1;
+        break;}
+
+if ($is_privileged == 0){header("Location: index.php"); exit();}
+
 $db = getDB();
 
 function clean_input($data)

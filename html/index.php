@@ -15,6 +15,8 @@ if (!isset($_SESSION["user_id"])) {
 }
 
 // Si l'utilisateur est authentifié et la base de données existe, afficher le contenu principal
+
+if ($_SESSION["user_type"] == 'admin' || $_SESSION["user_type"] == 'utilisateur'){
 ?>
 
 <!DOCTYPE html>
@@ -123,3 +125,62 @@ if (!isset($_SESSION["user_id"])) {
 </body>
 
 </html>
+<?php } else {?>
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord - AgriRec</title>
+    <link rel="stylesheet" href="includes/style.css">
+</head>
+
+<body class="cute-background">
+    <header>
+        <div class="logo-area">
+            <a href="index.php" style="display: flex; align-items: center; gap: 0.5rem; color: inherit;">
+                <img src="assets/logo.png" alt="AgriRec Logo">
+                <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
+            </a>
+        </div>
+        <form id="logout" action="logout.php" method="post">
+            <button class="danger">Déconnexion</button>
+        </form>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <a href="rapport-engrais.php" class="nav-card">
+                <h3>Registre engrais</h3>
+                <p>Historique et bilans des fertilisations</p>
+                <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
+            </a>
+
+            <a href="rapport-phyto.php" class="nav-card">
+                <h3>Registre phyto</h3>
+                <p>Historique et bilans phytosanitaires</p>
+                <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
+            </a>
+            <a href="stock-phyto.php" class="nav-card">
+                <h3>Produits phytosanitaires utilisés</h3>
+                <p>Total par produits et par année</p>
+                <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
+            </a>
+            <a href="rapport-traitement_semences.php" class="nav-card">
+                <h3>Bilan des traitements de semences fermières</h3>
+                <p>Par culture, par parcelle et par année</p>
+                <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
+            </a>
+            <a href="rapport-semences_traitees.php" class="nav-card">
+                <h3>Bilan des semis de semences traitées</h3>
+                <p>Par culture, par parcelle et par année</p>
+                <div style="margin-top: 1rem; font-weight: 600;">Accéder &rarr;</div>
+            </a>
+        </div>
+    </div>
+</body>
+
+</html>
+<?php };?>

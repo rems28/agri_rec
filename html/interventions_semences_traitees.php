@@ -6,6 +6,17 @@ if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
+$is_privileged = 0;
+
+switch($_SESSION['user_type']){
+    case 'admin':
+        $is_privileged = 1;
+        break;
+    case 'utilisateur':
+        $is_privileged = 1;
+        break;}
+
+if ($is_privileged == 0){header("Location: index.php"); exit();}
 
 $db = getDB();
 
@@ -151,7 +162,7 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
             <ul>
                 <li><a href="index.php">Tableau de bord</a></li>
                 <li><a href="phytosanitaires.php">Catalogue des produits phytosanitaires</a></li>
-                <li><a href="rapport-semences_traitees.php">Rappo</a></li>
+                <li><a href="rapport-semences_traitees.php">Rapport des semis de semences traitées</a></li>
             </ul>
         </nav>
         <form id="logout" action="logout.php" method="post">

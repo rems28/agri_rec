@@ -5,6 +5,18 @@
 // Appeler les variables
 require_once 'includes/db.php';
 
+$is_privileged = 0;
+
+switch($_SESSION['user_type']){
+    case 'admin':
+        $is_privileged = 1;
+        break;
+    case 'utilisateur':
+        $is_privileged = 1;
+        break;}
+
+if ($is_privileged == 0){header("Location: index.php"); exit();}
+
 // Augmenter les limites pour traiter un gros fichier CSV sans timeout
 set_time_limit(600);
 ini_set('memory_limit', '512M');

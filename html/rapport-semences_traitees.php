@@ -258,7 +258,7 @@ try {
         <nav>
             <ul>
                 <li><a href="index.php">Tableau de bord</a></li>
-                <li><a href="interventions_semences_traitees.php">Saisir un semis de semences traitées</a></li>
+                <?php if ($_SESSION["user_type"] == 'admin' || $_SESSION["user_type"] == 'utilisateur' ){ ?><li><a href="interventions_semences_traitees.php">Saisir un semis de semences traitées</a></li> <?php }; ?>
             </ul>
         </nav>
         <form id="logout" action="logout.php" method="post">
