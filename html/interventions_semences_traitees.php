@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $db->exec('BEGIN TRANSACTION');
 
-                $stmt = $db->prepare('INSERT INTO interventions_semences_traitees (parcelle_id, surface_semee, variete, quantite, n_lot, intervenant_id, date_debut, date_fin) VALUES (:parcelle_id, :surface_semee, :variete, :quantite, :n_lot, :intervenant_id, :date_debut, :date_fin)');
+                $stmt = $db->prepare('INSERT INTO interventions_semences_traitees (date_creation, parcelle_id, surface_semee, variete, quantite, n_lot, intervenant_id, date_debut, date_fin) VALUES (CURRENT_DATE, :parcelle_id, :surface_semee, :variete, :quantite, :n_lot, :intervenant_id, :date_debut, :date_fin)');
                 $stmt->bindValue(':parcelle_id', $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(':surface_semee', $surface_semee, SQLITE3_FLOAT);
                 $stmt->bindValue(':variete', $variete, SQLITE3_TEXT);

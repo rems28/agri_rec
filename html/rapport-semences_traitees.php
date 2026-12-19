@@ -10,7 +10,7 @@ if (!isset($_SESSION['user_id'])) {
 $db = getDB();
 
 // Récupération des informations de l'utilisateur connecté
-$user_stmt = $db->prepare("SELECT entity, telepac, siret FROM users WHERE id = :user_id");
+$user_stmt = $db->prepare("SELECT * FROM users WHERE id = :user_id");
 if (!$user_stmt) {
     die('Erreur : ' . $db->lastErrorMsg());
 }
@@ -21,6 +21,7 @@ $user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
 $entity  = $user_info['entity'] ?? '';
 $telepac = $user_info['telepac'] ?? '';
 $siret   = $user_info['siret'] ?? '';
+$user_type = $user_info['user_type'] ?? '';
 
 // Validation stricte des entrées utilisateur
 $annee_filter    = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['annee'] : null;
@@ -258,7 +259,7 @@ try {
         <nav>
             <ul>
                 <li><a href="index.php">Tableau de bord</a></li>
-                <?php if ($_SESSION["user_type"] == 'admin' || $_SESSION["user_type"] == 'utilisateur' ){ ?><li><a href="interventions_semences_traitees.php">Saisir un semis de semences traitées</a></li> <?php }; ?>
+                <?php if ($user_type == 'admin' || $user_type == 'utilisateur' ){ ?><li><a href="interventions_semences_traitees.php">Saisir un semis de semences traitées</a></li> <?php }; ?>
             </ul>
         </nav>
         <form id="logout" action="logout.php" method="post">

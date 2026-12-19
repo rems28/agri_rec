@@ -35,7 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $date = clean_input($_POST["date"]);
                 $quantite = floatval($_POST["quantite"]);
 
-                $stmt = $db->prepare("INSERT INTO interventions_engrais (parcelle_id, engrais_id, date, quantite) VALUES (:parcelle_id, :engrais_id, :date, :quantite)",);
+                $stmt = $db->prepare("INSERT INTO interventions_engrais (date_creation, parcelle_id, engrais_id, date, quantite) VALUES (CURRENT_DATE, :parcelle_id, :engrais_id, :date, :quantite)",);
                 $stmt->bindValue(":parcelle_id", $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":engrais_id", $engrais_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":date", $date, SQLITE3_TEXT);
@@ -51,7 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $quantite = floatval($_POST["quantite"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE interventions_engrais SET parcelle_id = :parcelle_id, engrais_id = :engrais_id, date = :date, quantite = :quantite WHERE id = :id",);
+                    "UPDATE interventions_engrais SET date_modification = CURRENT_DATE, parcelle_id = :parcelle_id, engrais_id = :engrais_id, date = :date, quantite = :quantite WHERE id = :id",);
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":parcelle_id", $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":engrais_id", $engrais_id, SQLITE3_INTEGER);

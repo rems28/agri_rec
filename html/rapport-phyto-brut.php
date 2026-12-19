@@ -10,7 +10,7 @@ if (!isset($_SESSION['user_id'])) {
 $db = getDB();
 
 // Récupération des informations de l'utilisateur connecté
-$user_stmt = $db->prepare("SELECT entity, telepac, siret FROM users WHERE id = :user_id");
+$user_stmt = $db->prepare("SELECT * FROM users WHERE id = :user_id");
 if (!$user_stmt) {
     die('Erreur : ' . $db->lastErrorMsg());
 }
@@ -21,6 +21,8 @@ $user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
 $entity  = $user_info['entity'] ?? '';
 $telepac = $user_info['telepac'] ?? '';
 $siret   = $user_info['siret'] ?? '';
+$user_type = $user_info['user_type'] ?? '';
+
 
 // Validation stricte des entrées utilisateur
 $annee_filter    = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['annee'] : null;
