@@ -45,15 +45,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $nom = clean_input($_POST["nom"]);
                 $unite_emballage = clean_input($_POST["unite_emballage"]);
                 $type_produit = clean_input($_POST["type_produit"]);
+                $destination_produit = clean_input($_POST["destination_produit"]);
                 $amm = clean_input($_POST["amm"]);
                 $substances_actives = clean_input($_POST["substances_actives"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO produits_phytosanitaires (date_creation, user_id_creation, nom, unite_emballage, type_produit, amm, substances_actives) VALUES (CURRENT_DATE, :user_id, :nom, :unite_emballage, :type_produit, :amm, :substances_actives)",
+                    "INSERT INTO produits_phytosanitaires (date_creation, user_id_creation, nom, unite_emballage, destination_produit, type_produit, amm, substances_actives) VALUES (CURRENT_DATE, :user_id, :nom, :unite_emballage, :destination_produit, :type_produit, :amm, :substances_actives)",
                 );
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":unite_emballage", $unite_emballage, SQLITE3_TEXT);
+                $stmt->bindValue(":destination_produit", $destination_produit, SQLITE3_TEXT);
                 $stmt->bindValue(":type_produit", $type_produit, SQLITE3_TEXT);
                 $stmt->bindValue(":amm", $amm, SQLITE3_TEXT);
                 $stmt->bindValue(":substances_actives", $substances_actives, SQLITE3_TEXT);
@@ -65,16 +67,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $nom = clean_input($_POST["nom"]);
                 $unite_emballage = clean_input($_POST["unite_emballage"]);
                 $type_produit = clean_input($_POST["type_produit"]);
+                $destination_produit = clean_input($_POST["destination_produit"]);
                 $amm = clean_input($_POST["amm"]);
                 $substances_actives = clean_input($_POST["substances_actives"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE produits_phytosanitaires SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, amm = :amm, substances_actives = :substances_actives WHERE id = :id",
+                    "UPDATE produits_phytosanitaires SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, destination_produit = :destination_produit, amm = :amm, substances_actives = :substances_actives WHERE id = :id",
                 );
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":unite_emballage", $unite_emballage, SQLITE3_TEXT);
+                $stmt->bindValue(":destination_produit", $destination_produit, SQLITE3_TEXT);
                 $stmt->bindValue(":type_produit", $type_produit, SQLITE3_TEXT);
                 $stmt->bindValue(":amm", $amm, SQLITE3_TEXT);
                 $stmt->bindValue(":substances_actives", $substances_actives, SQLITE3_TEXT);
@@ -179,6 +183,14 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                         <input type="text" name="unite_emballage" placeholder="Ex: Litre" required style="width:100%;">
                     </div>
                     <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Destination du produit</label>
+                        <select name="destination_produit" required style="width:100%;">
+                            <option value="plein">Plein champ</option>
+                            <option value="trtsem">Traitement de semences</option>
+                            <option value="semtrts">Semences traitées</option>
+                        </select>
+                    </div>
+                    <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° AMM (7 chiffres)</label>
                         <input type="text" id="amm" name="amm" placeholder="Ex: 2040523" pattern="[0-9]{7}" required style="width:100%;">
                     </div>
@@ -201,6 +213,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                         <tr>
                             <th>Nom</th>
                             <th>Unité</th>
+                            <th>Destination</th>
                             <th>Type produit</th>
                             <th>AMM</th>
                             <th>Substances actives</th>
@@ -208,24 +221,38 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                         </tr>
                     </thead>
                     <tbody>
-                        <?php while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): ?>
+                        <?php while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): 
+                            switch ($produit["destination_produit"]) {
+                                case 'plein':
+                                    $destination_produit = 'plein champ';
+                                    break;
+                                case 'trtsem':
+                                    $destination_produit = 'traitement de semences';
+                                    break;
+                                case 'semtrts':
+                                    $destination_produit = 'semences traitées';
+                                    break;
+                            } ?>
                         <tr>
                             <td style="font-weight: 600;">
-                                <?= htmlspecialchars($produit["nom"]); ?>
+                                <?= htmlspecialchars((string)$produit["nom"]); ?>
                             </td>
                             <td style="color: var(--text-muted);">
-                                <?= htmlspecialchars($produit["unite_emballage"]); ?>
+                                <?= htmlspecialchars((string)$produit["unite_emballage"]); ?>
                             </td>
                             <td style="color: var(--text-muted);">
-                                <?= htmlspecialchars($produit["type_produit"]); ?>
+                                <?= htmlspecialchars((string)$destination_produit); ?>
                             </td>
-                            <td><?= htmlspecialchars($produit["amm"]); ?></td>
+                            <td style="color: var(--text-muted);">
+                                <?= htmlspecialchars((string)$produit["type_produit"]); ?>
+                            </td>
+                            <td><?= htmlspecialchars((int)$produit["amm"]); ?></td>
                             <td><div style="display: flex; flex-direction: column; gap: 0.5rem;">
                                     <?php $substances_activeArray = explode('|', $produit["substances_actives"]);
                                         foreach ($substances_activeArray as $substance_active) { ?>
                                             <div style="background: #f1f3f5; padding: 0.25rem; border-radius: 8px; font-size: 0.85rem;">
                                                 <small style="color: var(--text-muted);">
-                                                <?= htmlspecialchars($substance_active); ?></small>
+                                                <?= htmlspecialchars((string)$substance_active); ?></small>
                                             </div><?php } ?>
                                 </div>
                             </td>
@@ -273,6 +300,14 @@ endwhile; ?>
                                 style="width:100%;">
                         </div>
                         <div>
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Destination du produit</label>
+                            <select name="destination_produit" style="width:100%;" id=update_destination_produit required>
+                                <option value="plein">Plein champ</option>
+                                <option value="trtsem">Traitement de semences</option>
+                                <option value="semtrts">Semences traitées</option>
+                            </select>
+                        </div>
+                        <div>
                             <label
                                 style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Type produit</label>
                             <input type="text" name="type_produit" id="update_type_produit" required
@@ -306,6 +341,7 @@ endwhile; ?>
         document.getElementById('update_id').value = produit.id;
         document.getElementById('update_nom').value = htmlSpecialCharsDecode(produit.nom);
         document.getElementById('update_unite_emballage').value = produit.unite_emballage;
+        document.getElementById('update_destination_produit').value = produit.destination_produit;
         document.getElementById('update_type_produit').value = produit.type_produit;
         document.getElementById('update_amm').value = produit.amm;
         document.getElementById('update_substances_actives').value = produit.substances_actives;

@@ -123,7 +123,7 @@ $parcelles_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_I
 
 $parcelles = $parcelles_stmt->execute();
 
-$produits = $db->query('SELECT * FROM produits_phytosanitaires ORDER BY nom');
+$produits = $db->query('SELECT * FROM produits_phytosanitaires WHERE destination_produit = "semtrts" ORDER BY nom');
 $intervenants = $db->query('SELECT * FROM intervenants ORDER BY nom');
 $interventions_stmt = $db->prepare('SELECT ist.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.surface, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, i.nom AS intervenant_nom
                              FROM interventions_semences_traitees ist
@@ -293,7 +293,7 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
                             <div>
                                 <label style="font-size: 0.8rem; font-weight: 600;">Produit</label>
-                                <select name="produit_id[]" required style="width:100%;">
+                                <select name="produit_id[]" required style="width:auto;">
                                     <option value="" disabled selected>Choisir un produit de traitement de semences</option>
                                     <?php $produits->reset();
                                     while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): ?>

@@ -89,6 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         nom TEXT NOT NULL,
         type_produit TEXT NOT NULL,
         unite_emballage TEXT NOT NULL,
+        destination_produit TEXT NOT NULL,
         amm TEXT NOT NULL,
         substances_actives TEXT NOT NULL
     )");
