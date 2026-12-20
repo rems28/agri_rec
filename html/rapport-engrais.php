@@ -21,7 +21,6 @@ $user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
 $entity  = $user_info['entity'] ?? '';
 $telepac = $user_info['telepac'] ?? '';
 $siret   = $user_info['siret'] ?? '';
-$user_type = $user_info['user_type'] ?? '';
 
 // Validation des paramètres de filtre
 $annee_filter    = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['annee'] : null;
@@ -36,7 +35,15 @@ $base_sql = "
         parcelles p ON ie.parcelle_id = p.id
     JOIN
         engrais e ON ie.engrais_id = e.id
-    WHERE 1=1
+    JOIN 
+        users u ON p.user_id_creation = u.id
+    WHERE p.parcelle_type = 'parcelle'
+      AND u.telepac = (
+          SELECT telepac
+          FROM users
+          WHERE id = :current_user_id
+      )
+      AND 1=1
 ";
 
 $base_params = [];
@@ -52,7 +59,7 @@ if ($culture_filter) {
     $base_sql .= " AND p.culture = :parcelle_culture";
     $base_params[':parcelle_culture'] = $culture_filter;
 }
-
+$base_params[':current_user_id'] = $user_info['id'];
 // Requête SQL avec filtres
 $query = "
     SELECT
@@ -193,13 +200,13 @@ try {
         <div class="logo-area">
             <a href="index.php" style="display: flex; align-items: center; gap: 0.5rem; color: inherit;">
                 <img src="assets/logo.png" alt="AgriRec Logo">
-                <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
+                <h2 style="margin:0; font-size: 1.25rem;">AgriRec Bienvenue <?= htmlspecialchars($user_info['username'])?></h2>
             </a>
         </div>
         <nav>
             <ul>
                 <li><a href="index.php">Tableau de bord</a></li>
-                <?php if ($user_type == 'admin' || $user_type == 'utilisateur' ){ ?> <li><a href="interventions_engrais.php">Saisir une intervention</a></li> <?php }; ?>
+                <?php if ($user_info['user_type'] == 'admin' || $user_info['user_type'] == 'utilisateur' ){ ?> <li><a href="interventions_engrais.php">Saisir une intervention</a></li> <?php }; ?>
             </ul>
         </nav>
         <form id="logout" action="logout.php" method="post">

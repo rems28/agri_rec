@@ -45,7 +45,14 @@ $base_sql = "
         details_interventions_semences_traitees dist ON ist.id = dist.intervention_id
     JOIN
         produits_phytosanitaires pp ON dist.produit_id = pp.id
-    WHERE 1=1
+    JOIN 
+        users u ON p.user_id_creation = u.id
+    WHERE p.parcelle_type = 'parcelle'
+      AND u.telepac = (
+          SELECT telepac
+          FROM users
+          WHERE id = :current_user_id
+      )
 ";
 
 $base_params = [];
@@ -61,7 +68,7 @@ if ($culture_filter) {
     $base_sql .= " AND p.culture = :parcelle_culture";
     $base_params[':parcelle_culture'] = $culture_filter;
 }
-
+$base_params[':current_user_id'] = $user_info['id'];
 // Requête principale avec filtres et pagination
 $query = "
     SELECT
@@ -253,7 +260,7 @@ try {
         <div class="logo-area">
             <a href="index.php" style="display: flex; align-items: center; gap: 0.5rem; color: inherit;">
                 <img src="assets/logo.png" alt="AgriRec Logo">
-                <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
+                <h2 style="margin:0; font-size: 1.25rem;">AgriRec Bienvenue <?= htmlspecialchars($user_info['username'])?></h2>
             </a>
         </div>
         <nav>

@@ -41,12 +41,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Création table 'intervenants externes'
     $db->exec("CREATE TABLE IF NOT EXISTS intervenants (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date_creation DATE NOT NULL,
+        user_id_creation INTEGER NOT NULL,
+        date_modification DATE,
+        user_id_modification INTEGER,
         nom TEXT NOT NULL,
         siret TEXT NOT NULL
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS parcelles (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date_creation DATE NOT NULL,
+        user_id_creation INTEGER NOT NULL,
+        date_modification DATE,
+        user_id_modification INTEGER,
         nom TEXT NOT NULL,
         annee_culturale INTEGER NOT NULL,
         ilot_ou_x REAL NOT NULL,
@@ -58,6 +66,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $db->exec("CREATE TABLE IF NOT EXISTS engrais (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date_creation DATE NOT NULL,
+        user_id_creation INTEGER NOT NULL,
+        date_modification DATE,
+        user_id_modification INTEGER,
         nom TEXT NOT NULL,
         unite TEXT NOT NULL,
         NO3 REAL,
@@ -70,6 +82,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $db->exec("CREATE TABLE IF NOT EXISTS produits_phytosanitaires (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date_creation DATE NOT NULL,
+        user_id_creation INTEGER NOT NULL,
+        date_modification DATE,
+        user_id_modification INTEGER,
         nom TEXT NOT NULL,
         type_produit TEXT NOT NULL,
         unite_emballage TEXT NOT NULL,
@@ -80,7 +96,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db->exec("CREATE TABLE IF NOT EXISTS interventions_engrais (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         date_creation DATE NOT NULL,
+        user_id_creation INTEGER NOT NULL,
         date_modification DATE,
+        user_id_modification INTEGER,
         parcelle_id INTEGER,
         engrais_id INTEGER,
         date DATE NOT NULL,
@@ -92,7 +110,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db->exec("CREATE TABLE IF NOT EXISTS interventions_phytosanitaires (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         date_creation DATE NOT NULL,
+        user_id_creation INTEGER NOT NULL,
         date_modification DATE,
+        user_id_modification INTEGER,
         parcelle_id INTEGER,
         date_debut DATE NOT NULL,
         date_fin DATE NOT NULL,
@@ -116,7 +136,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db->exec("CREATE TABLE IF NOT EXISTS interventions_semences_traitees (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         date_creation DATE NOT NULL,
+        user_id_creation INTEGER NOT NULL,
         date_modification DATE,
+        user_id_modification INTEGER,
         parcelle_id INTEGER,
         date_debut DATE NOT NULL,
         date_fin DATE NOT NULL,
@@ -140,7 +162,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db->exec("CREATE TABLE IF NOT EXISTS interventions_traitement_semences (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         date_creation DATE NOT NULL,
+        user_id_creation INTEGER NOT NULL,
         date_modification DATE,
+        user_id_modification INTEGER,
         parcelle_id INTEGER,
         date_debut DATE NOT NULL,
         date_fin DATE NOT NULL,

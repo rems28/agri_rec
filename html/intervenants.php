@@ -5,7 +5,8 @@ require_once "includes/db.php";
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit();
-}
+
+    }
 
 $is_privileged = 0;
 
@@ -19,7 +20,18 @@ switch($_SESSION['user_type']){
 
 if ($is_privileged == 0){header("Location: index.php"); exit();}
 
+
 $db = getDB();
+
+// Récupération des informations de l'utilisateur connecté
+$user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
+if (!$user_stmt) {
+    die('Erreur : ' . $db->lastErrorMsg());
+}
+
+$user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
+$user_result = $user_stmt->execute();
+$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
 
 // Fonction pour nettoyer les entrées
 function clean_input($data)
@@ -39,8 +51,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $siret = clean_input($_POST["siret"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO intervenants (nom, siret) VALUES (:nom, :siret)",
+                    "INSERT INTO intervenants (date_creation, user_id_creation, nom, siret) VALUES (CURRENT_DATE, :user_id, :nom, :siret)",
                 );
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
                 $stmt->execute();
@@ -52,9 +65,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $siret = clean_input($_POST["siret"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE intervenants SET nom = :nom, siret = :siret WHERE id = :id",
+                    "UPDATE intervenants SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, siret = :siret WHERE id = :id",
                 );
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
                 $stmt->execute();
@@ -91,7 +105,7 @@ $intervenants = $db->query("SELECT * FROM intervenants");
         <div class="logo-area">
             <a href="index.php" style="display: flex; align-items: center; gap: 0.5rem; color: inherit;">
                 <img src="assets/logo.png" alt="AgriRec Logo">
-                <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
+                <h2 style="margin:0; font-size: 1.25rem;">AgriRec Bienvenue <?= htmlspecialchars($user_info['username'])?></h2>
             </a>
         </div>
         <nav>

@@ -21,7 +21,7 @@ function clean_input($data)
 }
 
 // Récupération des informations de l'utilisateur connecté
-$user_stmt = $db->prepare("SELECT entity, telepac, siret FROM users WHERE id = :user_id");
+$user_stmt = $db->prepare("SELECT id, entity, telepac, siret FROM users WHERE id = :user_id");
 if (!$user_stmt) {
     die('Erreur : ' . $db->lastErrorMsg());
 }
@@ -103,7 +103,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 // Récupération des users
-$users = $db->query("SELECT * FROM users");
+
+$users_stmt = $db->prepare("
+    SELECT u.*
+    FROM users u
+    WHERE u.telepac = (
+          SELECT telepac
+          FROM users
+          WHERE id = :current_user_id
+      )
+    ORDER BY u.username
+");
+$users_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
+
+$users = $users_stmt->execute();
 ?>
 
 <!DOCTYPE html>

@@ -21,6 +21,17 @@ if ($is_privileged == 0){header("Location: index.php"); exit();}
 
 $db = getDB();
 
+// Récupération des informations de l'utilisateur connecté
+$user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
+if (!$user_stmt) {
+    die('Erreur : ' . $db->lastErrorMsg());
+}
+
+$user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
+$user_result = $user_stmt->execute();
+$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+
+
 function clean_input($data)
 {
     return htmlspecialchars(stripslashes(trim($data)));
@@ -40,8 +51,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $CaO = floatval($_POST["CaO"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO engrais (nom, unite, NO3, P2O5, K2O, SO3, MgO, CaO) VALUES (:nom, :unite, :NO3, :P2O5, :K2O, :SO3, :MgO, :CaO)",
+                    "INSERT INTO engrais (date_creation, user_id_creation, nom, unite, NO3, P2O5, K2O, SO3, MgO, CaO) VALUES (CURRENT_DATE, :user_id, :nom, :unite, :NO3, :P2O5, :K2O, :SO3, :MgO, :CaO)",
                 );
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":unite", $unite, SQLITE3_TEXT);
                 $stmt->bindValue(":NO3", $NO3, SQLITE3_FLOAT);
@@ -65,9 +77,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $CaO = floatval($_POST["CaO"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE engrais SET nom = :nom, unite = :unite, NO3 = :NO3, P2O5 = :P2O5, K2O = :K2O, SO3 = :SO3, MgO = :MgO, CaO = :CaO WHERE id = :id",
+                    "UPDATE engrais SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite = :unite, NO3 = :NO3, P2O5 = :P2O5, K2O = :K2O, SO3 = :SO3, MgO = :MgO, CaO = :CaO WHERE id = :id",
                 );
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":unite", $unite, SQLITE3_TEXT);
                 $stmt->bindValue(":NO3", $NO3, SQLITE3_FLOAT);
@@ -109,7 +122,7 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
         <div class="logo-area">
             <a href="index.php" style="display: flex; align-items: center; gap: 0.5rem; color: inherit;">
                 <img src="assets/logo.png" alt="AgriRec Logo">
-                <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
+                <h2 style="margin:0; font-size: 1.25rem;">AgriRec Bienvenue <?= htmlspecialchars($user_info['username'])?></h2>
             </a>
         </div>
         <nav>

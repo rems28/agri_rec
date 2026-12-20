@@ -21,6 +21,16 @@ if ($is_privileged == 0){header("Location: index.php"); exit();}
 
 $db = getDB();
 
+// Récupération des informations de l'utilisateur connecté
+$user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
+if (!$user_stmt) {
+    die('Erreur : ' . $db->lastErrorMsg());
+}
+
+$user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
+$user_result = $user_stmt->execute();
+$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+
 function clean_input($data)
 {
     return htmlspecialchars(stripslashes(trim($data)));
@@ -35,7 +45,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $date = clean_input($_POST["date"]);
                 $quantite = floatval($_POST["quantite"]);
 
-                $stmt = $db->prepare("INSERT INTO interventions_engrais (date_creation, parcelle_id, engrais_id, date, quantite) VALUES (CURRENT_DATE, :parcelle_id, :engrais_id, :date, :quantite)",);
+                $stmt = $db->prepare("INSERT INTO interventions_engrais (date_creation, user_id_creation, parcelle_id, engrais_id, date, quantite) VALUES (CURRENT_DATE, :user_id, :parcelle_id, :engrais_id, :date, :quantite)",);
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":parcelle_id", $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":engrais_id", $engrais_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":date", $date, SQLITE3_TEXT);
@@ -51,8 +62,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $quantite = floatval($_POST["quantite"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE interventions_engrais SET date_modification = CURRENT_DATE, parcelle_id = :parcelle_id, engrais_id = :engrais_id, date = :date, quantite = :quantite WHERE id = :id",);
+                    "UPDATE interventions_engrais SET date_modification = CURRENT_DATE, user_id_modification = :user_id, parcelle_id = :parcelle_id, engrais_id = :engrais_id, date = :date, quantite = :quantite WHERE id = :id",);
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":parcelle_id", $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":engrais_id", $engrais_id, SQLITE3_INTEGER);
                 $stmt->bindValue(":date", $date, SQLITE3_TEXT);
@@ -75,15 +87,38 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     header("Location: interventions_engrais.php");
 }
 
-$parcelles = $db->query('SELECT * FROM parcelles WHERE parcelle_type = "parcelle" ORDER BY annee_culturale DESC, nom');
+$parcelles_stmt = $db->prepare("
+    SELECT p.*
+    FROM parcelles p
+    JOIN users u ON p.user_id_creation = u.id
+    WHERE p.parcelle_type = 'parcelle'
+      AND u.telepac = (
+          SELECT telepac
+          FROM users
+          WHERE id = :current_user_id
+      )
+    ORDER BY p.annee_culturale DESC, p.nom
+");
+$parcelles_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
+
+$parcelles = $parcelles_stmt->execute();
 
 $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
 
-$interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, e.nom as engrais_nom, e.unite as engrais_unite
+$interventions_stmt = $db->prepare('SELECT ie.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, e.nom as engrais_nom, e.unite as engrais_unite, p.parcelle_type
                              FROM interventions_engrais ie
+                             JOIN users u ON p.user_id_creation =u.id
                              JOIN parcelles p ON ie.parcelle_id = p.id
                              JOIN engrais e ON ie.engrais_id = e.id
+                             WHERE p.parcelle_type = "parcelle"
+                                AND u.telepac = (
+                                    SELECT telepac
+                                    FROM users
+                                    WHERE id = :current_user_id
+                                )
                              ORDER BY ie.date DESC, p.nom');
+$interventions_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
+$interventions = $interventions_stmt->execute();
 ?>
 
 <!DOCTYPE html>
@@ -101,7 +136,7 @@ $interventions = $db->query('SELECT ie.*, p.nom AS parcelle_nom, p.annee_cultura
         <div class="logo-area">
             <a href="index.php" style="display: flex; align-items: center; gap: 0.5rem; color: inherit;">
                 <img src="assets/logo.png" alt="AgriRec Logo">
-                <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
+                <h2 style="margin:0; font-size: 1.25rem;">AgriRec Bienvenue <?= htmlspecialchars($user_info['username'])?></h2>
             </a>
         </div>
         <nav>
@@ -140,8 +175,7 @@ while ($parcelle = $parcelles->fetchArray(SQLITE3_ASSOC)): ?>
                             <option value="<?= htmlspecialchars($parcelle["id"]); ?>">
                                 <?= htmlspecialchars($parcelle["nom"]); ?> (<?= htmlspecialchars($parcelle["surface"]); ?> ha <?= htmlspecialchars($parcelle["culture"]); ?> <?= htmlspecialchars($parcelle["annee_culturale"]); ?>)
                             </option>
-                            <?php
-endwhile; ?>
+                            <?php endwhile; ?>
                         </select>
                     </div>
                     <div>
@@ -156,8 +190,7 @@ while ($eng = $engrais->fetchArray(SQLITE3_ASSOC)): ?>
                             <option value="<?= htmlspecialchars($eng["id"]); ?>">
                                 <?= htmlspecialchars($eng["nom"]); ?> (<?= htmlspecialchars($eng["unite"]); ?>)
                             </option>
-                            <?php
-endwhile; ?>
+                            <?php endwhile; ?>
                         </select>
                     </div>
                 </div>

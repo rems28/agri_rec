@@ -10,7 +10,7 @@ if (!isset($_SESSION['user_id'])) {
 $db = getDB();
 
 // Récupération des informations de l'utilisateur connecté
-$user_stmt = $db->prepare("SELECT entity, telepac, siret FROM users WHERE id = :user_id");
+$user_stmt = $db->prepare("SELECT id, entity, telepac, siret FROM users WHERE id = :user_id");
 if (!$user_stmt) {
     die('Erreur : ' . $db->lastErrorMsg());
 }
@@ -35,7 +35,15 @@ $base_sql = "
         parcelles p ON ie.parcelle_id = p.id
     JOIN
         engrais e ON ie.engrais_id = e.id
-    WHERE 1=1
+    JOIN 
+        users u ON p.user_id_creation = u.id
+    WHERE p.parcelle_type = 'parcelle'
+      AND u.telepac = (
+          SELECT telepac
+          FROM users
+          WHERE id = :current_user_id
+      )
+      AND 1=1
 ";
 
 $base_params = [];
@@ -51,6 +59,8 @@ if ($culture_filter) {
     $base_sql .= " AND p.culture = :parcelle_culture";
     $base_params[':parcelle_culture'] = $culture_filter;
 }
+
+$base_params[':current_user_id'] = $user_info['id'];
 
 // Requête SQL avec filtres
 $query = "

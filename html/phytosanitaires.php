@@ -22,6 +22,17 @@ if ($is_privileged == 0){header("Location: index.php"); exit();}
 
 $db = getDB();
 
+// Récupération des informations de l'utilisateur connecté
+$user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
+if (!$user_stmt) {
+    die('Erreur : ' . $db->lastErrorMsg());
+}
+
+$user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
+$user_result = $user_stmt->execute();
+$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+
+
 function clean_input($data)
 {
     return htmlspecialchars(stripslashes(trim($data)));
@@ -38,8 +49,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $substances_actives = clean_input($_POST["substances_actives"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO produits_phytosanitaires (nom, unite_emballage, type_produit, amm, substances_actives) VALUES (:nom, :unite_emballage, :type_produit, :amm, :substances_actives)",
+                    "INSERT INTO produits_phytosanitaires (date_creation, user_id_creation, nom, unite_emballage, type_produit, amm, substances_actives) VALUES (CURRENT_DATE, :user_id, :nom, :unite_emballage, :type_produit, :amm, :substances_actives)",
                 );
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":unite_emballage", $unite_emballage, SQLITE3_TEXT);
                 $stmt->bindValue(":type_produit", $type_produit, SQLITE3_TEXT);
@@ -57,8 +69,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $substances_actives = clean_input($_POST["substances_actives"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE produits_phytosanitaires SET nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, amm = :amm, substances_actives = :substances_actives WHERE id = :id",
+                    "UPDATE produits_phytosanitaires SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, amm = :amm, substances_actives = :substances_actives WHERE id = :id",
                 );
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":unite_emballage", $unite_emballage, SQLITE3_TEXT);
@@ -100,7 +113,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
         <div class="logo-area">
             <a href="index.php" style="display: flex; align-items: center; gap: 0.5rem; color: inherit;">
                 <img src="assets/logo.png" alt="AgriRec Logo">
-                <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
+                <h2 style="margin:0; font-size: 1.25rem;">AgriRec Bienvenue <?= htmlspecialchars((string)$user_info['username'])?></h2>
             </a>
         </div>
         <nav>

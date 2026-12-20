@@ -10,7 +10,7 @@ if (!isset($_SESSION['user_id'])) {
 $db = getDB();
 
 // Récupération des informations de l'utilisateur connecté
-$user_stmt = $db->prepare("SELECT entity, telepac, siret FROM users WHERE id = :user_id");
+$user_stmt = $db->prepare("SELECT id, entity, telepac, siret FROM users WHERE id = :user_id");
 if (!$user_stmt) {
     die('Erreur : ' . $db->lastErrorMsg());
 }
@@ -51,12 +51,19 @@ WITH toutes_interventions_details AS (
 ";
 
 $where_sql = "";
+$where_sql = " JOIN users u
+    ON p.user_id_creation = u.id
+WHERE u.telepac = (
+    SELECT telepac
+    FROM users
+    WHERE id = :current_user_id
+)";
 $params = [];
 if ($annee_filter) {
-    $where_sql = " WHERE p.annee_culturale = :parcelle_annee_culturale";
+    $where_sql .= " AND p.annee_culturale = :parcelle_annee_culturale";
     $params[':parcelle_annee_culturale'] = $annee_filter;
 }
-
+$params[':current_user_id'] = $user_info['id'];
 // Requête principale avec filtre
 $query = $cte_sql . "
 SELECT

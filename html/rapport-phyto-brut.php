@@ -46,8 +46,16 @@ $base_sql = "
         details_interventions_phytosanitaires dip ON ip.id = dip.intervention_id
     JOIN
         produits_phytosanitaires pp ON dip.produit_id = pp.id
-    WHERE 1=1
-";
+    JOIN 
+        users u ON p.user_id_creation = u.id
+    WHERE p.parcelle_type = 'parcelle'
+      AND u.telepac = (
+          SELECT telepac
+          FROM users
+          WHERE id = :current_user_id
+      )
+      AND 1=1
+        ";
 
 $base_params = [];
 if ($annee_filter) {
@@ -62,7 +70,7 @@ if ($culture_filter) {
     $base_sql .= " AND p.culture = :parcelle_culture";
     $base_params[':parcelle_culture'] = $culture_filter;
 }
-
+$base_params[':current_user_id'] = $user_info['id'];
 // Requête SQL avec filtres et pagination
 $query = "
     SELECT

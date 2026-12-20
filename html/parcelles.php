@@ -20,6 +20,17 @@ if ($is_privileged == 0){header("Location: index.php"); exit();}
 
 $db = getDB();
 
+// Récupération des informations de l'utilisateur connecté
+$user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
+if (!$user_stmt) {
+    die('Erreur : ' . $db->lastErrorMsg());
+}
+
+$user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
+$user_result = $user_stmt->execute();
+$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+
+
 // Fonction pour nettoyer les entrées
 function clean_input($data)
 {
@@ -43,8 +54,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $parcelle_type = clean_input($_POST["parcelle_type"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO parcelles (nom, annee_culturale, ilot_ou_x, parcelle_ou_y, surface, culture, parcelle_type) VALUES (:nom, :annee_culturale, :ilot_ou_x, :parcelle_ou_y, :surface, :culture, :parcelle_type)",
+                    "INSERT INTO parcelles (date_creation, user_id_creation, nom, annee_culturale, ilot_ou_x, parcelle_ou_y, surface, culture, parcelle_type) VALUES (CURRENT_DATE, :user_id, :nom, :annee_culturale, :ilot_ou_x, :parcelle_ou_y, :surface, :culture, :parcelle_type)",
                 );
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
                 $stmt->bindValue(":ilot_ou_x", $ilot_ou_x, SQLITE3_FLOAT);
@@ -66,9 +78,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $parcelle_type = clean_input($_POST["parcelle_type"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE parcelles SET nom = :nom, annee_culturale = :annee_culturale, ilot_ou_x = :ilot_ou_x, parcelle_ou_y = :parcelle_ou_y, surface = :surface, culture = :culture, parcelle_type = :parcelle_type WHERE id = :id",
+                    "UPDATE parcelles SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, annee_culturale = :annee_culturale, ilot_ou_x = :ilot_ou_x, parcelle_ou_y = :parcelle_ou_y, surface = :surface, culture = :culture, parcelle_type = :parcelle_type WHERE id = :id",
                 );
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
                 $stmt->bindValue(":ilot_ou_x", $ilot_ou_x, SQLITE3_FLOAT);
@@ -92,7 +105,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 // Récupération des parcelles
-$parcelles = $db->query("SELECT * FROM parcelles ORDER BY annee_culturale DESC");
+
+$parcelles_stmt = $db->prepare("
+    SELECT p.*
+    FROM parcelles p
+    JOIN users u ON p.user_id_creation = u.id
+    WHERE u.telepac = (
+          SELECT telepac
+          FROM users
+          WHERE id = :current_user_id
+      )
+    ORDER BY p.annee_culturale DESC, p.nom
+");
+$parcelles_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
+
+$parcelles = $parcelles_stmt->execute();
 ?>
 
 <!DOCTYPE html>
@@ -110,7 +137,7 @@ $parcelles = $db->query("SELECT * FROM parcelles ORDER BY annee_culturale DESC")
         <div class="logo-area">
             <a href="index.php" style="display: flex; align-items: center; gap: 0.5rem; color: inherit;">
                 <img src="assets/logo.png" alt="AgriRec Logo">
-                <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
+                <h2 style="margin:0; font-size: 1.25rem;">AgriRec Bienvenue <?= htmlspecialchars($user_info['username'])?></h2>
             </a>
         </div>
         <nav>

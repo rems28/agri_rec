@@ -20,6 +20,17 @@ if ($is_privileged == 0){header("Location: index.php"); exit();}
 
 $db = getDB();
 
+// Récupération des informations de l'utilisateur connecté
+$user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
+if (!$user_stmt) {
+    die('Erreur : ' . $db->lastErrorMsg());
+}
+
+$user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
+$user_result = $user_stmt->execute();
+$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+
+
 function clean_input($data)
 {
     return htmlspecialchars(stripslashes(trim($data)));
@@ -48,7 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $db->exec('BEGIN TRANSACTION');
 
-                $stmt = $db->prepare('INSERT INTO interventions_semences_traitees (date_creation, parcelle_id, surface_semee, variete, quantite, n_lot, intervenant_id, date_debut, date_fin) VALUES (CURRENT_DATE, :parcelle_id, :surface_semee, :variete, :quantite, :n_lot, :intervenant_id, :date_debut, :date_fin)');
+                $stmt = $db->prepare('INSERT INTO interventions_semences_traitees (date_creation, user_id_creation, parcelle_id, surface_semee, variete, quantite, n_lot, intervenant_id, date_debut, date_fin) VALUES (CURRENT_DATE, :user_id, :parcelle_id, :surface_semee, :variete, :quantite, :n_lot, :intervenant_id, :date_debut, :date_fin)');
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(':parcelle_id', $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(':surface_semee', $surface_semee, SQLITE3_FLOAT);
                 $stmt->bindValue(':variete', $variete, SQLITE3_TEXT);
@@ -59,7 +71,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $stmt->bindValue(':intervenant_id', $intervenantId, SQLITE3_INTEGER);
                 }
-                $stmt->bindValue(':intervenant_id', $intervenant_id, SQLITE3_INTEGER);
                 $stmt->bindValue(':date_debut', $datetime_debut, SQLITE3_TEXT);
                 $stmt->bindValue(':date_fin', $datetime_fin, SQLITE3_TEXT);
                 $stmt->execute();
@@ -96,16 +107,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     header("Location: interventions_semences_traitees.php");
 }
+$parcelles_stmt = $db->prepare("
+    SELECT p.*
+    FROM parcelles p
+    JOIN users u ON p.user_id_creation = u.id
+    WHERE p.parcelle_type = 'parcelle'
+      AND u.telepac = (
+          SELECT telepac
+          FROM users
+          WHERE id = :current_user_id
+      )
+    ORDER BY p.annee_culturale DESC, p.nom
+");
+$parcelles_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
 
-$parcelles = $db->query('SELECT * FROM parcelles WHERE parcelle_type = "parcelle" ORDER BY annee_culturale DESC, nom');
+$parcelles = $parcelles_stmt->execute();
+
 $produits = $db->query('SELECT * FROM produits_phytosanitaires ORDER BY nom');
 $intervenants = $db->query('SELECT * FROM intervenants ORDER BY nom');
-$interventions = $db->query('SELECT ist.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.surface, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, i.nom AS intervenant_nom
+$interventions_stmt = $db->prepare('SELECT ist.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.surface, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, i.nom AS intervenant_nom
                              FROM interventions_semences_traitees ist
                              JOIN parcelles p ON ist.parcelle_id = p.id
+                             JOIN users u ON p.user_id_creation =u.id
                              LEFT JOIN intervenants i ON ist.intervenant_id = i.id
+                             WHERE p.parcelle_type = "parcelle"
+                                AND u.telepac = (
+                                    SELECT telepac
+                                    FROM users
+                                    WHERE id = :current_user_id
+                                )
                              ORDER BY ist.date_debut DESC');
 
+$interventions_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
+$interventions = $interventions_stmt->execute();
 ?>
 
 <!DOCTYPE html>
@@ -155,7 +189,7 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
         <div class="logo-area">
             <a href="index.php" style="display: flex; align-items: center; gap: 0.5rem; color: inherit;">
                 <img src="assets/logo.png" alt="AgriRec Logo">
-                <h2 style="margin:0; font-size: 1.25rem;">AgriRec</h2>
+                <h2 style="margin:0; font-size: 1.25rem;">AgriRec Bienvenue <?= htmlspecialchars($user_info['username'])?></h2>
             </a>
         </div>
         <nav>
