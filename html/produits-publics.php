@@ -1,3 +1,4 @@
+
 <body style="font-family: 'Outfit', sans-serif; font-size: 0.8rem;">
 
 <?php
@@ -26,6 +27,34 @@ if ($is_privileged == 0){header("Location: index.php"); exit();}
 // Augmenter les limites pour traiter un gros fichier CSV sans timeout
 set_time_limit(600);
 ini_set('memory_limit', '512M');
+
+// Création d'un dossier temporaire unique dans /tmp
+$tmp_dir = rtrim(sys_get_temp_dir(), '/') . '/ephy_' . bin2hex(random_bytes(8));
+if (!mkdir($tmp_dir, 0700, true) && !is_dir($tmp_dir)) {
+    die("Erreur : Impossible de créer le dossier temporaire dans /tmp.\n");
+}
+
+// Suppression garantie du dossier et de son contenu à la fin (succès, die(), exit, erreur fatale)
+register_shutdown_function(static function () use ($tmp_dir): void {
+    if (!is_dir($tmp_dir)) {
+        return;
+    }
+
+    $items = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($tmp_dir, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+
+    foreach ($items as $item) {
+        if ($item->isDir()) {
+            @rmdir($item->getPathname());
+        } else {
+            @unlink($item->getPathname());
+        }
+    }
+
+    @rmdir($tmp_dir);
+});
 
 echo "--- ÉTAPE 1 : Récupération de l'URL du fichier ZIP ---\n";
 $dataset_slug = "donnees-ouvertes-du-catalogue-e-phy-des-produits-phytopharmaceutiques-matieres-fertilisantes-et-supports-de-culture-adjuvants-produits-mixtes-et-melanges";
@@ -57,6 +86,7 @@ if (!$target_url) {
 }
 
 $zip_filename = basename(parse_url($target_url, PHP_URL_PATH));
+$zip_path = $tmp_dir . '/' . $zip_filename;
 echo "Lien trouvé : $target_url\n";
 
 // Extraire la date (8 chiffres AAAAMMJJ) du nom du fichier ZIP distant
@@ -87,7 +117,11 @@ if ($stored_date && $stored_date === $file_date) {
 echo "=> Nouvelle version détectée (Ancienne : " . ($stored_date ?: 'Aucune') . "). Lancement de la mise à jour...\n";
 
 echo "--- ÉTAPE 3 : Téléchargement du fichier ZIP ---\n";
-$fp = fopen($zip_filename, 'w+');
+$fp = fopen($zip_path, 'w+');
+if ($fp === false) {
+    die("Erreur : Impossible d'ouvrir le fichier ZIP temporaire en écriture.\n");
+}
+
 $ch = curl_init($target_url);
 curl_setopt($ch, CURLOPT_FILE, $fp);
 curl_setopt($ch, CURLOPT_TIMEOUT, 600);
@@ -98,48 +132,54 @@ $download_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
 fclose($fp);
 
-if ($download_code !== 200 || !file_exists($zip_filename)) {
-    if (file_exists($zip_filename)) unlink($zip_filename);
+if ($download_code !== 200 || !file_exists($zip_path)) {
     die("Erreur : Échec du téléchargement du fichier ZIP (Code HTTP: $download_code).\n");
 }
-echo "Téléchargement terminé : $zip_filename\n";
+echo "Téléchargement terminé : $zip_path\n";
 
-echo "--- ÉTAPE 4 : Extraction stricte du fichier 'usages_des_produits_autorises_utf8.csv' ---\n";
+echo "--- ÉTAPE 4 : Extraction stricte de 'usages_des_produits_autorises_utf8.csv' ---\n";
 $zip = new ZipArchive();
 $csv_filename = 'usages_des_produits_autorises_utf8.csv';
+$csv_path = $tmp_dir . '/' . $csv_filename;
 
-if ($zip->open($zip_filename) === TRUE) {
+if ($zip->open($zip_path) === TRUE) {
     if ($zip->locateName($csv_filename) !== false) {
-        $zip->extractTo('.', $csv_filename);
+        $zip->extractTo($tmp_dir, $csv_filename);
     } else {
         $zip->close();
-        if (file_exists($zip_filename)) unlink($zip_filename);
         die("Erreur : Le fichier obligatoire '$csv_filename' est introuvable dans l'archive ZIP.\n");
     }
     $zip->close();
 } else {
-    if (file_exists($zip_filename)) unlink($zip_filename);
     die("Erreur : Impossible d'ouvrir l'archive ZIP.\n");
 }
 
-if (!file_exists($csv_filename)) {
-    if (file_exists($zip_filename)) unlink($zip_filename);
+if (!file_exists($csv_path)) {
     die("Erreur : Le fichier CSV n'a pas pu être extrait.\n");
 }
-echo "Fichier CSV extrait avec succès : $csv_filename\n";
+echo "Fichier CSV extrait avec succès : $csv_path\n";
 
 echo "--- ÉTAPE 5 : Initialisation SQLite & Synchronisation (UPSERT) ---\n";
 
 $pdo_public_ppp = new PDO('sqlite:' . DB_PUBLIC_PPP);
 $pdo_public_ppp->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$normalize = function ($str) {
+$pdo_public_ppp->exec("CREATE TABLE IF NOT EXISTS produits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type_produit TEXT,
+    numero_amm TEXT,
+    nom_produit TEXT,
+    substances_actives TEXT
+)");
+$pdo_public_ppp->exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_produit_unique ON produits(numero_amm, nom_produit);");
+
+$normalize = static function ($str): string {
     $str = preg_replace('/^\xEF\xBB\xBF/', '', (string)$str);
     $str = str_replace(["’", "'"], "'", $str);
     return mb_strtolower(trim(preg_replace('/\s+/', ' ', $str)), 'UTF-8');
 };
 
-if (($handle = fopen($csv_filename, 'r')) !== FALSE) {
+if (($handle = fopen($csv_path, 'r')) !== FALSE) {
     $header = fgetcsv($handle, 0, ';');
     if (isset($header[0])) {
         $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]); // Nettoyage BOM UTF-8
@@ -158,8 +198,6 @@ if (($handle = fopen($csv_filename, 'r')) !== FALSE) {
 
     if ($idx_type === false || $idx_amm === false || $idx_nom === false) {
         fclose($handle);
-        if (file_exists($zip_filename)) unlink($zip_filename);
-        if (file_exists($csv_filename)) unlink($csv_filename);
         die("Erreur : Colonnes obligatoires manquantes dans l'en-tête du CSV.\n");
     }
 
@@ -217,19 +255,7 @@ if (($handle = fopen($csv_filename, 'r')) !== FALSE) {
     echo "Synchronisation terminée avec succès !\n";
     echo "Total de lignes traitées / synchronisées : $count\n";
 } else {
-    if (file_exists($zip_filename)) unlink($zip_filename);
-    if (file_exists($csv_filename)) unlink($csv_filename);
     die("Erreur : Impossible d'ouvrir le fichier CSV extrait.\n");
-}
-
-echo "--- ÉTAPE 6 : Nettoyage des fichiers temporaires ---\n";
-if (file_exists($zip_filename)) {
-    unlink($zip_filename);
-    echo "Fichier ZIP supprimé : $zip_filename\n";
-}
-if (file_exists($csv_filename)) {
-    unlink($csv_filename);
-    echo "Fichier CSV temporaire supprimé : $csv_filename\n";
 }
 
 echo "Processus de mise à jour mené à son terme avec succès !\n";
