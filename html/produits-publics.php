@@ -1,7 +1,13 @@
 <body style="font-family: 'Outfit', sans-serif; font-size: 0.8rem;">
 
 <?php
+session_start();
 
+if (!isset($_SESSION["user_id"])) {
+    header("Location: login.php");
+    exit();
+
+    }
 // Appeler les variables
 require_once 'includes/db.php';
 
