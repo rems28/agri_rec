@@ -198,14 +198,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $siret = htmlspecialchars(stripslashes(trim($_POST['siret'])));
     $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
     $user_type = 'admin';
+    $actif = '1';
 
-    $stmt = $db->prepare('INSERT OR IGNORE INTO users (username, entity, telepac, siret, password, user_type) VALUES (:username, :entity, :telepac, :siret, :password, :user_type)');
+    $stmt = $db->prepare('INSERT OR IGNORE INTO users (username, entity, telepac, siret, password, user_type, actif) VALUES (:username, :entity, :telepac, :siret, :password, :user_type, :actif)');
     $stmt->bindValue(':username', $username, SQLITE3_TEXT);
     $stmt->bindValue(':entity', $entity, SQLITE3_TEXT);
     $stmt->bindValue(':telepac', $telepac, SQLITE3_TEXT);
     $stmt->bindValue(':siret', $siret, SQLITE3_TEXT);
     $stmt->bindValue(':password', $password, SQLITE3_TEXT);
     $stmt->bindValue(':user_type', $user_type, SQLITE3_TEXT);
+    $stmt->bindValue(':actif', $actif, SQLITE3_INTEGER);
     $stmt->execute();
 
     // Création de la base des produits publics
