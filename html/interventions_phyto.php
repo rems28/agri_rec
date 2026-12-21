@@ -118,15 +118,15 @@ $parcelles_stmt = $db->prepare("
           SELECT telepac
           FROM users
           WHERE id = :current_user_id
-      )
+      AND p.actif = '1')
     ORDER BY p.annee_culturale DESC, p.nom
 ");
 $parcelles_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
 
 $parcelles = $parcelles_stmt->execute();
 
-$produits = $db->query('SELECT * FROM produits_phytosanitaires WHERE destination_produit = "plein" ORDER BY nom');
-$intervenants = $db->query('SELECT * FROM intervenants ORDER BY nom');
+$produits = $db->query('SELECT * FROM produits_phytosanitaires WHERE destination_produit = "plein" AND actif = "1" ORDER BY nom');
+$intervenants = $db->query('SELECT * FROM intervenants WHERE actif ="1" ORDER BY nom');
 $interventions_stmt = $db->prepare('SELECT ip.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.surface, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, i.nom AS intervenant_nom
                              FROM interventions_phytosanitaires ip
                              JOIN parcelles p ON ip.parcelle_id = p.id

@@ -49,9 +49,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $SO3 = floatval($_POST["SO3"]);
                 $MgO = floatval($_POST["MgO"]);
                 $CaO = floatval($_POST["CaO"]);
+                $actif = intval($_POST["actif"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO engrais (date_creation, user_id_creation, nom, unite, NO3, P2O5, K2O, SO3, MgO, CaO) VALUES (CURRENT_DATE, :user_id, :nom, :unite, :NO3, :P2O5, :K2O, :SO3, :MgO, :CaO)",
+                    "INSERT INTO engrais (date_creation, user_id_creation, nom, unite, NO3, P2O5, K2O, SO3, MgO, CaO, actif) VALUES (CURRENT_DATE, :user_id, :nom, :unite, :NO3, :P2O5, :K2O, :SO3, :MgO, :CaO, :actif)",
                 );
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
@@ -62,6 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":SO3", $SO3, SQLITE3_FLOAT);
                 $stmt->bindValue(":MgO", $MgO, SQLITE3_FLOAT);
                 $stmt->bindValue(":CaO", $CaO, SQLITE3_FLOAT);
+                $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $stmt->execute();
                 break;
 
@@ -75,9 +77,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $SO3 = floatval($_POST["SO3"]);
                 $MgO = floatval($_POST["MgO"]);
                 $CaO = floatval($_POST["CaO"]);
+                $actif = intval($_POST["actif"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE engrais SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite = :unite, NO3 = :NO3, P2O5 = :P2O5, K2O = :K2O, SO3 = :SO3, MgO = :MgO, CaO = :CaO WHERE id = :id",
+                    "UPDATE engrais SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite = :unite, NO3 = :NO3, P2O5 = :P2O5, K2O = :K2O, SO3 = :SO3, MgO = :MgO, CaO = :CaO, actif = :actif WHERE id = :id",
                 );
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
@@ -89,6 +92,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":SO3", $SO3, SQLITE3_FLOAT);
                 $stmt->bindValue(":MgO", $MgO, SQLITE3_FLOAT);
                 $stmt->bindValue(":CaO", $CaO, SQLITE3_FLOAT);
+                $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $stmt->execute();
                 break;
 
@@ -139,8 +143,7 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
     <div class="container">
         <div style="margin-bottom: 2rem;">
             <h1>Catalogue d'engrais</h1>
-            <p style="color: var(--text-muted);">Configurez votre catalogue de fertilisants et précisez leurs
-                composants.</p>
+            <p style="color: var(--text-muted);">Configurez votre catalogue de fertilisants et précisez leurs composants.</p>
         </div>
 
         <section class="card">
@@ -150,19 +153,23 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
                 <div
                     style="display: grid; grid-template-columns: repeat(auto-fit, minmax(75px, 1fr)); gap: 1rem; width: 100%;">
                     <div>
-                        <label
-                            style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom</label>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom</label>
                         <input type="text" name="nom" placeholder="ex: Ammonitrate" required style="width:100%;" autofocus>
                     </div>
                     <div>
-                        <label
-                            style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Unité</label>
-                        <input type="text" name="unite" placeholder="ex: kg" required style="width:100%;">
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Unité</label>
+                        <input type="text" name="unite" value= "KG" placeholder="ex: kg" required style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Actif</label>
+                            <select name="actif" style="width:100%;">
+                                <option value="1">Oui</option>
+                                <option value="0">Non</option>
+                            </select>
                     </div>
                 </div>
 
-                <div
-                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1rem; width: 100%; margin-top: 1rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1rem; width: 100%; margin-top: 1rem;">
                     <div><label style="font-size: 0.75rem;">NO3 (%)</label><input type="number" name="NO3" step="0.001"
                             value="0" required style="width:100%;"></div>
                     <div><label style="font-size: 0.75rem;">P2O5 (%)</label><input type="number" name="P2O5"
@@ -175,6 +182,7 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
                             value="0" required style="width:100%;"></div>
                     <div><label style="font-size: 0.75rem;">CaO (%)</label><input type="number" name="CaO" step="0.001"
                             value="0" required style="width:100%;"></div>
+                    
                 </div>
 
                 <div style="margin-top: 1.5rem; text-align: right; width: 100%;">
@@ -193,6 +201,7 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
                         <tr>
                             <th>Nom</th>
                             <th>Unité</th>
+                            <th>Actif</th>
                             <th>NO3</th>
                             <th>P2O5</th>
                             <th>K2O</th>
@@ -210,6 +219,9 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
                             </td>
                             <td style="color: var(--text-muted);">
                                 <?= htmlspecialchars($engrais_item["unite"]); ?>
+                            </td>
+                            <td style="font-weight: 600;">
+                                <?= htmlspecialchars($engrais_item["actif"]); ?>
                             </td>
                             <td>
                                 <?= htmlspecialchars($engrais_item["NO3"]); ?>%
@@ -261,14 +273,19 @@ endwhile; ?>
                     <div
                         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                         <div>
-                            <label
-                                style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom</label>
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom</label>
                             <input type="text" name="nom" id="update_nom" required style="width:100%;">
                         </div>
                         <div>
-                            <label
-                                style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Unité</label>
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Unité</label>
                             <input type="text" name="unite" id="update_unite" required style="width:100%;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Actif</label>
+                                <select name="actif" id="update_actif" style="width:100%;">
+                                    <option value="1">Oui</option>
+                                    <option value="0">Non</option>
+                                </select>
                         </div>
                     </div>
 
@@ -310,6 +327,7 @@ endwhile; ?>
             document.getElementById('update_SO3').value = engrais.SO3;
             document.getElementById('update_MgO').value = engrais.MgO;
             document.getElementById('update_CaO').value = engrais.CaO;
+            document.getElementById('update_actif').value = engrais.actif;
         }
 
         function hideUpdateForm() {

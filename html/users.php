@@ -21,7 +21,7 @@ function clean_input($data)
 }
 
 // Récupération des informations de l'utilisateur connecté
-$user_stmt = $db->prepare("SELECT id, entity, telepac, siret FROM users WHERE id = :user_id");
+$user_stmt = $db->prepare("SELECT id, entity, telepac, siret, actif FROM users WHERE id = :user_id");
 if (!$user_stmt) {
     die('Erreur : ' . $db->lastErrorMsg());
 }
@@ -44,9 +44,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $siret = clean_input($_POST["siret"]);
                 $password = password_hash($_POST["password"], PASSWORD_DEFAULT);
                 $user_type = clean_input($_POST["user_type"]);
+                $actif = intval($_POST["actif"]);
                 
                 $stmt = $db->prepare(
-                    "INSERT INTO users (username, entity, telepac, siret, password, user_type) VALUES (:username, :entity, :telepac, :siret, :password, :user_type)",
+                    "INSERT INTO users (username, entity, telepac, siret, password, user_type, actif) VALUES (:username, :entity, :telepac, :siret, :password, :user_type, :actif)",
                 );
                 $stmt->bindValue(":username", $username, SQLITE3_TEXT);
                 $stmt->bindValue(":entity", $entity, SQLITE3_TEXT);
@@ -54,6 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
                 $stmt->bindValue(":password", $password, SQLITE3_TEXT);
                 $stmt->bindValue(":user_type", $user_type, SQLITE3_TEXT);
+                $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $stmt->execute();
                 break;
 
@@ -63,20 +65,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $entity = clean_input($_POST["entity"]);
                 $telepac = clean_input($_POST["telepac"]);
                 $siret = clean_input($_POST["siret"]);
-                
                 $user_type = clean_input($_POST["user_type"]);
+                $actif = intval($_POST["actif"]);
 
                 if ($_POST["password"] !== '') {
                     $password = password_hash($_POST["password"], PASSWORD_DEFAULT);
                 
                     $stmt = $db->prepare(
-                        "UPDATE users SET username = :username, entity = :entity, telepac = :telepac, siret = :siret, password = :password, user_type = :user_type WHERE id = :id",
+                        "UPDATE users SET username = :username, entity = :entity, telepac = :telepac, siret = :siret, password = :password, user_type = :user_type, actif = :actif WHERE id = :id",
                     );
                     $stmt->bindValue(":password", $password, SQLITE3_TEXT);
                 } else {
 
                     $stmt = $db->prepare(
-                        "UPDATE users SET username = :username, entity = :entity, telepac = :telepac, siret = :siret, user_type = :user_type WHERE id = :id",
+                        "UPDATE users SET username = :username, entity = :entity, telepac = :telepac, siret = :siret, user_type = :user_type, actif = :actif WHERE id = :id",
                     );
                 }
                 
@@ -87,6 +89,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
                 $stmt->bindValue(":password", $password, SQLITE3_TEXT);
                 $stmt->bindValue(":user_type", $user_type, SQLITE3_TEXT);
+                $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $stmt->execute();
                 break;
 
@@ -192,6 +195,13 @@ $users = $users_stmt->execute();
                             <option value="invite">Invité</option>
                         </select>
                     </div>
+                    <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Utilisateur actif</label>
+                        <select name="actif" style="width:100%;">
+                            <option value="1">Oui</option>
+                            <option value="0">Non</option>
+                            </select>
+                    </div>
                 </div>
                 <div style="margin-top: 1.5rem; text-align: right; width: 100%;">
                     <input type="submit" value="Ajouter l'utilisateur">
@@ -210,6 +220,7 @@ $users = $users_stmt->execute();
                             <th>N° PACAGE</th>
                             <th>N° SIRET</th>
                             <th>Type d'utilisateur</th>
+                            <th>Actif</th>
                             <th style="text-align: center;">Actions</th>
                         </tr>
                     </thead>
@@ -221,6 +232,7 @@ $users = $users_stmt->execute();
                             <td><?= htmlspecialchars($user["telepac"]); ?></td>
                             <td><?= htmlspecialchars($user["siret"]); ?></td>
                             <td><?= htmlspecialchars($user["user_type"]); ?></td>
+                            <td><?= htmlspecialchars($user["actif"]); ?></td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
@@ -279,12 +291,19 @@ endwhile; ?>
 
                         <div>
                             <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Type d'utilisateur</label>
-                            <select name="user_type" id="update_user_type" style="width:100%;">
-                                <option value="admin">Administrateur</option>
-                                <option value="utilisateur">Utilisateur</option>
-                                <option value="invite">Invité</option>
-                            </select>
-                        </div>
+                                <select name="user_type" id="update_user_type" style="width:100%;">
+                                    <option value="admin">Administrateur</option>
+                                    <option value="utilisateur">Utilisateur</option>
+                                    <option value="invite">Invité</option>
+                                </select>
+                            </div>
+                        <div>
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Actif</label>
+                                <select name="actif" id="update_actif" style="width:100%;">
+                                    <option value="1">Oui</option>
+                                    <option value="0">Non</option>
+                                </select>
+                         </div>
                     </div>
 
                     <div style="display: flex; justify-content: flex-end; gap: 1rem; width: 100%;">
@@ -307,6 +326,7 @@ endwhile; ?>
             document.getElementById('update_siret').value = user.siret;
             document.getElementById('update_password').value = '';
             document.getElementById('update_user_type').value = htmlSpecialCharsDecode(user.user_type);
+            document.getElementById('update_actif').value = htmlSpecialCharsDecode(user.actif);
         }
 
         function hideUpdateForm() {

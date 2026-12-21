@@ -28,7 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         telepac TEXT NOT NULL,
         siret TEXT NOT NULL,
         password TEXT NOT NULL,
-        user_type TEXT NOT NULL
+        user_type TEXT NOT NULL,
+        actif INTEGER NOT NULL
     )");
 
     // Création table 'synchro'
@@ -46,7 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         date_modification DATE,
         user_id_modification INTEGER,
         nom TEXT NOT NULL,
-        siret TEXT NOT NULL
+        siret TEXT NOT NULL,
+        actif INTEGER NOT NULL
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS parcelles (
@@ -61,7 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         parcelle_ou_y REAL NOT NULL,
         surface REAL,
         culture TEXT,
-        parcelle_type TEXT NOT NULL
+        parcelle_type TEXT NOT NULL,
+        actif INTEGER NOT NULL
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS engrais (
@@ -77,7 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         K2O REAL,
         SO3 REAL,
         MgO REAL,
-        CaO REAL
+        CaO REAL,
+        actif INTEGER NOT NULL
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS produits_phytosanitaires (
@@ -91,7 +95,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unite_emballage TEXT NOT NULL,
         destination_produit TEXT NOT NULL,
         amm TEXT NOT NULL,
-        substances_actives TEXT NOT NULL
+        substances_actives TEXT NOT NULL,
+        actif INTEGER NOT NULL
     )");
 
     $db->exec("CREATE TABLE IF NOT EXISTS interventions_engrais (

@@ -49,13 +49,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             case "create":
                 $nom = clean_input($_POST["nom"]);
                 $siret = clean_input($_POST["siret"]);
+                $actif = intval($_POST["actif"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO intervenants (date_creation, user_id_creation, nom, siret) VALUES (CURRENT_DATE, :user_id, :nom, :siret)",
+                    "INSERT INTO intervenants (date_creation, user_id_creation, nom, siret, actif) VALUES (CURRENT_DATE, :user_id, :nom, :siret, :actif)",
                 );
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
+                $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $stmt->execute();
                 break;
 
@@ -63,14 +65,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $id = intval($_POST["id"]);
                 $nom = clean_input($_POST["nom"]);
                 $siret = clean_input($_POST["siret"]);
+                $actif = intval($_POST["actif"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE intervenants SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, siret = :siret WHERE id = :id",
+                    "UPDATE intervenants SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, siret = :siret, actif = :actif WHERE id = :id",
                 );
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
+                $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $stmt->execute();
                 break;
 
@@ -136,11 +140,16 @@ $intervenants = $db->query("SELECT * FROM intervenants");
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom de l'intervenant</label>
                         <input type="text" name="nom" placeholder="ex: Durand SARL" required style="width:100%;" autofocus>
                     </div>
-                </div>
-                <div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">SIRET (14 chiffres)</label>
                         <input type="text" name="siret" placeholder="xxx xxx xxx xxx xxx" pattern="[0-9]{14}" required style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Actif</label>
+                            <select name="actif" required style="width:100%;">
+                                <option value="1">Oui</option>
+                                <option value="0">Non</option>
+                            </select>
                     </div>
                 </div>
                 <div style="margin-top: 1.5rem; text-align: right; width: 100%;">
@@ -157,6 +166,7 @@ $intervenants = $db->query("SELECT * FROM intervenants");
                         <tr>
                             <th>Nom</th>
                             <th>N° Siret</th>
+                            <th>Actif</th>
                             <th style="text-align: center;">Actions</th>
                         </tr>
                     </thead>
@@ -165,6 +175,7 @@ $intervenants = $db->query("SELECT * FROM intervenants");
                         <tr>
                             <td style="font-weight: 600;"><?= htmlspecialchars($intervenant["nom"]); ?></td>
                             <td><?= htmlspecialchars($intervenant["siret"]); ?></td>
+                            <td><?= htmlspecialchars($intervenant["actif"]); ?></td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
@@ -205,6 +216,13 @@ endwhile; ?>
                             <input type="text" name="siret" id="update_siret" required style="width:100%;">
                         </div>
                     </div>
+                    <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Actif</label>
+                            <select name="actif" id="update_actif" required style="width:100%;">
+                                <option value="1">Oui</option>
+                                <option value="0">Non</option>
+                            </select>
+                    </div>
 
                     <div style="display: flex; justify-content: flex-end; gap: 1rem; width: 100%;">
                         <button type="button" class="secondary" onclick="hideUpdateForm()">Annuler</button>
@@ -222,6 +240,8 @@ endwhile; ?>
             document.getElementById('update_id').value = intervenants.id;
             document.getElementById('update_nom').value = htmlSpecialCharsDecode(intervenants.nom);
             document.getElementById('update_siret').value = htmlSpecialCharsDecode(intervenants.siret);
+            document.getElementById('update_actif').value = (intervenants.actif);
+
         }
 
         function hideUpdateForm() {

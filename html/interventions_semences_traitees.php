@@ -112,6 +112,7 @@ $parcelles_stmt = $db->prepare("
     FROM parcelles p
     JOIN users u ON p.user_id_creation = u.id
     WHERE p.parcelle_type = 'parcelle'
+      AND p.actif = '1'
       AND u.telepac = (
           SELECT telepac
           FROM users
@@ -123,8 +124,8 @@ $parcelles_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_I
 
 $parcelles = $parcelles_stmt->execute();
 
-$produits = $db->query('SELECT * FROM produits_phytosanitaires WHERE destination_produit = "semtrts" ORDER BY nom');
-$intervenants = $db->query('SELECT * FROM intervenants ORDER BY nom');
+$produits = $db->query('SELECT * FROM produits_phytosanitaires WHERE destination_produit = "semtrts" AND actif = "1" ORDER BY nom');
+$intervenants = $db->query('SELECT * FROM intervenants WHERE actif = "1" ORDER BY nom');
 $interventions_stmt = $db->prepare('SELECT ist.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.surface, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, i.nom AS intervenant_nom
                              FROM interventions_semences_traitees ist
                              JOIN parcelles p ON ist.parcelle_id = p.id

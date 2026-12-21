@@ -52,9 +52,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $surface = floatval($_POST["surface"]);
                 $culture = clean_input($_POST["culture"]);
                 $parcelle_type = clean_input($_POST["parcelle_type"]);
+                $actif = intval($_POST["actif"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO parcelles (date_creation, user_id_creation, nom, annee_culturale, ilot_ou_x, parcelle_ou_y, surface, culture, parcelle_type) VALUES (CURRENT_DATE, :user_id, :nom, :annee_culturale, :ilot_ou_x, :parcelle_ou_y, :surface, :culture, :parcelle_type)",
+                    "INSERT INTO parcelles (date_creation, user_id_creation, nom, annee_culturale, ilot_ou_x, parcelle_ou_y, surface, culture, parcelle_type, actif) VALUES (CURRENT_DATE, :user_id, :nom, :annee_culturale, :ilot_ou_x, :parcelle_ou_y, :surface, :culture, :parcelle_type, :actif)",
                 );
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
@@ -64,6 +65,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
                 $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
                 $stmt->bindValue(":parcelle_type", $parcelle_type, SQLITE3_TEXT);
+                $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
+
                 $stmt->execute();
                 break;
 
@@ -76,9 +79,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $surface = floatval($_POST["surface"]);
                 $culture = clean_input($_POST["culture"]);
                 $parcelle_type = clean_input($_POST["parcelle_type"]);
+                $actif = intval($_POST["actif"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE parcelles SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, annee_culturale = :annee_culturale, ilot_ou_x = :ilot_ou_x, parcelle_ou_y = :parcelle_ou_y, surface = :surface, culture = :culture, parcelle_type = :parcelle_type WHERE id = :id",
+                    "UPDATE parcelles SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, annee_culturale = :annee_culturale, ilot_ou_x = :ilot_ou_x, parcelle_ou_y = :parcelle_ou_y, surface = :surface, culture = :culture, parcelle_type = :parcelle_type, actif = :actif WHERE id = :id",
                 );
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
@@ -89,6 +93,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":surface", $surface, SQLITE3_FLOAT);
                 $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
                 $stmt->bindValue(":parcelle_type", $parcelle_type, SQLITE3_TEXT);
+                $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $stmt->execute();
                 break;
 
@@ -211,6 +216,13 @@ $parcelles = $parcelles_stmt->execute();
                             <option value="lieu">lieu</option>
                         </select>
                     </div>
+                    <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Actif</label>
+                            <select name="actif" style="width:100%;">
+                                <option value="1">Oui</option>
+                                <option value="0">Non</option>
+                            </select>
+                    </div>
                 </div>
                 <div style="margin-top: 1.5rem; text-align: right; width: 100%;">
                     <input type="submit" value="Ajouter la parcelle">
@@ -231,6 +243,7 @@ $parcelles = $parcelles_stmt->execute();
                             <th>Surface (ha)</th>
                             <th>Culture</th>
                             <th>Type</th>
+                            <th>Actif</th>
                             <th style="text-align: center;">Actions</th>
                         </tr>
                     </thead>
@@ -244,6 +257,7 @@ $parcelles = $parcelles_stmt->execute();
                             <td><?= htmlspecialchars($parcelle["surface"]); ?> ha</td>
                             <td><?= htmlspecialchars($parcelle["culture"]); ?></td>
                             <td><?= htmlspecialchars($parcelle["parcelle_type"]); ?></td>
+                            <td><?= htmlspecialchars($parcelle["actif"]); ?></td>
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
@@ -313,6 +327,13 @@ endwhile; ?>
                                 <option value="lieu">lieu</option>
                             </select>
                         </div>
+                        <div>
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Actif</label>
+                                <select name="actif" id="update_actif" style="width:100%;">
+                                    <option value="1">Oui</option>
+                                    <option value="0">Non</option>
+                                </select>
+                        </div>
                     </div>
 
                     <div style="display: flex; justify-content: flex-end; gap: 1rem; width: 100%;">
@@ -336,6 +357,7 @@ endwhile; ?>
             document.getElementById('update_surface').value = parcelle.surface;
             document.getElementById('update_culture').value = htmlSpecialCharsDecode(parcelle.culture);
             document.getElementById('update_parcelle_type').value = htmlSpecialCharsDecode(parcelle.parcelle_type);
+            document.getElementById('update_actif').value = parcelle.actif;
         }
 
         function hideUpdateForm() {

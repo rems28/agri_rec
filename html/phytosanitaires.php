@@ -48,9 +48,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $destination_produit = clean_input($_POST["destination_produit"]);
                 $amm = clean_input($_POST["amm"]);
                 $substances_actives = clean_input($_POST["substances_actives"]);
+                $actif = intval($_POST["actif"]);
 
                 $stmt = $db->prepare(
-                    "INSERT INTO produits_phytosanitaires (date_creation, user_id_creation, nom, unite_emballage, destination_produit, type_produit, amm, substances_actives) VALUES (CURRENT_DATE, :user_id, :nom, :unite_emballage, :destination_produit, :type_produit, :amm, :substances_actives)",
+                    "INSERT INTO produits_phytosanitaires (date_creation, user_id_creation, nom, unite_emballage, destination_produit, type_produit, amm, substances_actives, actif) VALUES (CURRENT_DATE, :user_id, :nom, :unite_emballage, :destination_produit, :type_produit, :amm, :substances_actives, :actif)",
                 );
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
@@ -59,6 +60,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":type_produit", $type_produit, SQLITE3_TEXT);
                 $stmt->bindValue(":amm", $amm, SQLITE3_TEXT);
                 $stmt->bindValue(":substances_actives", $substances_actives, SQLITE3_TEXT);
+                $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $stmt->execute();
                 break;
 
@@ -70,9 +72,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $destination_produit = clean_input($_POST["destination_produit"]);
                 $amm = clean_input($_POST["amm"]);
                 $substances_actives = clean_input($_POST["substances_actives"]);
+                $actif = intval($_POST["actif"]);
 
                 $stmt = $db->prepare(
-                    "UPDATE produits_phytosanitaires SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, destination_produit = :destination_produit, amm = :amm, substances_actives = :substances_actives WHERE id = :id",
+                    "UPDATE produits_phytosanitaires SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, destination_produit = :destination_produit, amm = :amm, substances_actives = :substances_actives, actif = :actif WHERE id = :id",
                 );
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
@@ -82,6 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":type_produit", $type_produit, SQLITE3_TEXT);
                 $stmt->bindValue(":amm", $amm, SQLITE3_TEXT);
                 $stmt->bindValue(":substances_actives", $substances_actives, SQLITE3_TEXT);
+                $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $stmt->execute();
                 break;
 
@@ -154,8 +158,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
             </div>
             <form method="post">
                 <input type="hidden" name="action" value="create">
-                <div
-                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                     <div><label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Nom du produit</label>
                         <input type="text" id="nom_produit" name="nom" placeholder="ex: RoundUp" required style="width:100%;"
                             onkeyup="if(this.value.length>=2)this.setAttribute('list','produitspublics');"
@@ -175,9 +178,20 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                         </datalist>
                     </div>
                     <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° AMM (7 chiffres)</label>
+                        <input type="text" id="amm" name="amm" placeholder="Ex: 2040523" pattern="[0-9]{7}" required style="width:100%;">
+                    </div>
+                    <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Type produit</label>
                         <input type="text" id="type_produit" name="type_produit" placeholder="Ex: ADJUVANT" required style="width:100%;">
                     </div>
+                    <div>
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Substances actives</label>
+                        <input type="text" id="substances_actives" name="substances_actives" placeholder="Ex: Azoxystrobine 90g/L" required style="width:100%;">
+                    </div>
+                    
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%;">
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Unité d'emballage</label>
                         <input type="text" name="unite_emballage" placeholder="Ex: Litre" required style="width:100%;">
@@ -191,12 +205,11 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                         </select>
                     </div>
                     <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">N° AMM (7 chiffres)</label>
-                        <input type="text" id="amm" name="amm" placeholder="Ex: 2040523" pattern="[0-9]{7}" required style="width:100%;">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Substances actives</label>
-                        <input type="text" id="substances_actives" name="substances_actives" placeholder="Ex: Azoxystrobine 90g/L" required style="width:100%;">
+                        <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Actif</label>
+                            <select name="actif" required style="width:100%;">
+                                <option value="1">Oui</option>
+                                <option value="0">Non</option>
+                            </select>
                     </div>
                 </div>
                 <div style="margin-top: 1.5rem; text-align: right; width: 100%;">
@@ -217,6 +230,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                             <th>Type produit</th>
                             <th>AMM</th>
                             <th>Substances actives</th>
+                            <th>Actif</th>
                             <th style="text-align: center;">Actions</th>
                         </tr>
                     </thead>
@@ -256,6 +270,7 @@ $produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom");
                                             </div><?php } ?>
                                 </div>
                             </td>
+                            <td><?= htmlspecialchars((int)$produit["actif"]); ?></td>
                             <td style="text-align: center;">
                                 <div>
                                     <button class="secondary"
@@ -291,8 +306,7 @@ endwhile; ?>
                         <input type="text" name="nom" id="update_nom" required style="width:100%;">
                     </div>
 
-                    <div
-                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1.5rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1.5rem;">
                         <div>
                             <label
                                 style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Unité</label>
@@ -323,6 +337,13 @@ endwhile; ?>
                                 style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Substances actives</label>
                             <input type="text" name="substances_actives" id="update_substances_actives" required style="width:100%;">
                         </div>
+                        <div>
+                            <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Actif</label>
+                                <select name="actif" id="update_actif" required style="width:100%;">
+                                    <option value="1">Oui</option>
+                                    <option value="0">Non</option>
+                                </select>
+                        </div>
                     </div>
 
                     <div style="display: flex; justify-content: flex-end; gap: 1rem; width: 100%;">
@@ -345,6 +366,7 @@ endwhile; ?>
         document.getElementById('update_type_produit').value = produit.type_produit;
         document.getElementById('update_amm').value = produit.amm;
         document.getElementById('update_substances_actives').value = produit.substances_actives;
+        document.getElementById('update_actif').value = produit.actif;
       }
 
       function hideUpdateForm() {

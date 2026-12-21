@@ -92,6 +92,7 @@ $parcelles_stmt = $db->prepare("
     FROM parcelles p
     JOIN users u ON p.user_id_creation = u.id
     WHERE p.parcelle_type = 'parcelle'
+      AND p.actif ='1'
       AND u.telepac = (
           SELECT telepac
           FROM users
@@ -103,7 +104,7 @@ $parcelles_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_I
 
 $parcelles = $parcelles_stmt->execute();
 
-$engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
+$engrais = $db->query("SELECT * FROM engrais WHERE actif = '1' ORDER BY nom");
 
 $interventions_stmt = $db->prepare('SELECT ie.*, p.nom AS parcelle_nom, p.annee_culturale AS parcelle_annee_culturale, p.culture AS parcelle_culture, p.ilot_ou_x AS parcelle_ilot_ou_x, p.parcelle_ou_y AS parcelle_parcelle_ou_y, e.nom as engrais_nom, e.unite as engrais_unite, p.parcelle_type
                              FROM interventions_engrais ie
