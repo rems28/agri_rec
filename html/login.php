@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'];
 
     $db = getDB();
-    $stmt = $db->prepare('SELECT * FROM users WHERE username = :username');
+    $stmt = $db->prepare('SELECT * FROM users WHERE username = :username AND actif = "1"');
     $stmt->bindValue(':username', $username, SQLITE3_TEXT);
     $result = $stmt->execute();
     $user = $result->fetchArray(SQLITE3_ASSOC);

@@ -326,7 +326,7 @@ endwhile; ?>
             document.getElementById('update_siret').value = user.siret;
             document.getElementById('update_password').value = '';
             document.getElementById('update_user_type').value = htmlSpecialCharsDecode(user.user_type);
-            document.getElementById('update_actif').value = htmlSpecialCharsDecode(user.actif);
+            document.getElementById('update_actif').value = user.actif;
         }
 
         function hideUpdateForm() {
