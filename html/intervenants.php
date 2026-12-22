@@ -2,96 +2,125 @@
 session_start();
 require_once "includes/db.php";
 
+// Vérifier si le fichier de base de données existe
+if (!file_exists(DB_PATH)) {
+    header("Location: install.php");
+    exit();}
+
 if (!isset($_SESSION["user_id"])) {
+    destroyCurrentSession();    
     header("Location: login.php");
-    exit();
-
-    }
-
-$is_privileged = 0;
-
-switch($_SESSION['user_type']){
-    case 'admin':
-        $is_privileged = 1;
-        break;
-    case 'utilisateur':
-        $is_privileged = 1;
-        break;}
-
-if ($is_privileged == 0){header("Location: index.php"); exit();}
-
+    exit();}
 
 $db = getDB();
 
 // Récupération des informations de l'utilisateur connecté
 $user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    die('Erreur : ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite user:prepare error (intervenants.php:18): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
 
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
 $user_result = $user_stmt->execute();
-$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
-
-// Fonction pour nettoyer les entrées
-function clean_input($data)
-{
-    $data = trim($data);
-    $data = stripslashes($data);
-    $data = htmlspecialchars($data);
-    return $data;
+if (!$user_result) {
+    error_log('AgriRec SQLite user:execute error (intervenants.php:25): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
+
+$user_info = $user_result->fetchArray(SQLITE3_ASSOC) ?: [];
+
+if (!is_array($user_info) || empty($user_info)) {
+    destroyCurrentSession();
+    header("Location: login.php");
+    exit();}
+
+if (!in_array($user_info['user_type'] ?? '', ['admin', 'utilisateur'], true)) {
+    header("Location: index.php");
+    exit();}
 
 // Traitement du formulaire
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (isset($_POST["action"])) {
         switch ($_POST["action"]) {
             case "create":
-                $nom = clean_input($_POST["nom"]);
-                $siret = clean_input($_POST["siret"]);
-                $actif = intval($_POST["actif"]);
+                $nom = clean_input($_POST["nom"] ?? '' );
+                $siret = clean_input($_POST["siret"] ?? 0 );
+                $actif = (int)($_POST["actif"] ?? 0 );
 
-                $stmt = $db->prepare(
+                if (!$stmt = $db->prepare(
                     "INSERT INTO intervenants (date_creation, user_id_creation, nom, siret, actif) VALUES (CURRENT_DATE, :user_id, :nom, :siret, :actif)",
-                );
+                )) {
+                    error_log('AgriRec SQLite create:prepare error (intervenants.php:53): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
-                $stmt->execute();
+                if(!$stmt->execute()) {
+                    error_log('AgriRec SQLite create:execute error (intervenants.php:64): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 break;
 
             case "update":
-                $id = intval($_POST["id"]);
-                $nom = clean_input($_POST["nom"]);
-                $siret = clean_input($_POST["siret"]);
-                $actif = intval($_POST["actif"]);
+                $id = (int)($_POST["id"] ?? 0 );
+                $nom = clean_input($_POST["nom"] ?? '' );
+                $siret = clean_input($_POST["siret"] ?? 0 );
+                $actif = (int)($_POST["actif"] ?? 0 );
 
-                $stmt = $db->prepare(
+                if(!$stmt = $db->prepare(
                     "UPDATE intervenants SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, siret = :siret, actif = :actif WHERE id = :id",
-                );
+                )) {
+                    error_log('AgriRec SQLite update:prepare error (intervenants.php:77): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
-                $stmt->execute();
+                $result = ($stmt->execute());
+                if (!$result) {
+                    error_log('AgriRec SQLite update:execute error (intervenants.php:89): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 break;
 
             case "delete":
-                $id = intval($_POST["id"]);
+                $id = (int)($_POST["id"] ?? 0 );
 
-                $stmt = $db->prepare("DELETE FROM intervenants WHERE id = :id");
+                if (!$stmt = $db->prepare("DELETE FROM intervenants WHERE id = :id")) {
+                    error_log('AgriRec SQLite delete:prepare error (intervenants.php:100): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->execute();
+                if(!$stmt->execute()) {
+                    error_log('AgriRec SQLite delete:execute error (intervenants.php:106): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 break;
         }
     }
     header("Location: intervenants.php");
+    exit();
 }
 
 // Récupération des intervenants
-$intervenants = $db->query("SELECT * FROM intervenants");
+if (!$intervenants = $db->query("SELECT * FROM intervenants")) {
+    error_log('AgriRec SQLite intervenant:query error (intervenants.php:57): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
 ?>
 
 <!DOCTYPE html>
@@ -179,7 +208,7 @@ $intervenants = $db->query("SELECT * FROM intervenants");
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
-                                        onclick="showUpdateForm(<?= htmlspecialchars(json_encode($intervenant)); ?>)">Modifier</button>
+                                        onclick='showUpdateForm(<?= htmlspecialchars(json_encode($intervenant, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, "UTF-8"); ?>)'>Modifier</button>
                                     <form method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($intervenant["id"]); ?>">
@@ -213,7 +242,7 @@ endwhile; ?>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; margin-bottom: 1rem;">
                         <div>
                             <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">SIRET</label>
-                            <input type="text" name="siret" id="update_siret" required style="width:100%;">
+                            <input type="text" name="siret" id="update_siret" pattern="[0-9]{14}" required style="width:100%;">
                         </div>
                     </div>
                     <div>

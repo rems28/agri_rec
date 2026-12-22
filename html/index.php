@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once "includes/config.php";
+require_once "includes/db.php";
 
 // Vérifier si le fichier de base de données existe
 if (!file_exists(DB_PATH)) {
@@ -14,9 +14,34 @@ if (!isset($_SESSION["user_id"])) {
     exit();
 }
 
+$db = getDB();
+
+// Récupération des informations de l'utilisateur connecté
+$user_stmt = $db->prepare("SELECT id, username, user_type, totp_secret FROM users WHERE id = :user_id");
+if (!$user_stmt) {
+    error_log('AgriRec SQLite prepare error (index.php:20): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+}
+
+$user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
+$user_result = $user_stmt->execute();
+if (!$user_result) {
+    error_log('AgriRec SQLite result error (index.php:28): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+}
+$user_info = $user_result->fetchArray(SQLITE3_ASSOC) ?: [] ;
+
+if (!is_array($user_info) || empty($user_info)) {
+    destroyCurrentSession();
+    header("Location: login.php");
+    exit();
+}
+
 // Si l'utilisateur est authentifié et la base de données existe, afficher le contenu principal
 
-if ($_SESSION["user_type"] == 'admin' || $_SESSION["user_type"] == 'utilisateur'){
+if ($user_info["user_type"] === 'admin' || $user_info["user_type"] === 'utilisateur'){
 ?>
 
 <!DOCTYPE html>
@@ -39,7 +64,8 @@ if ($_SESSION["user_type"] == 'admin' || $_SESSION["user_type"] == 'utilisateur'
         </div>
         <nav>
             <ul>
-                <?php if ($_SESSION["user_type"] == 'admin' ){ ?><li><a href="users.php">Gestion des utilisateurs</a></li> <?php }; ?>
+                <?php if ($user_info["user_type"] === 'admin' ){ ?><li><a href="users.php">Gestion des utilisateurs</a></li><?php if (empty($user_info["totp_secret"])) {?><li><a href="enable_totp.php">2FA avec KeepassXC</a></li> <?php }; };?>
+                <?php if ($user_info["user_type"] === 'utilisateur' ){ if (empty($user_info["totp_secret"])) {?><li><a href="enable_totp.php">2FA avec KeepassXC</a></li> <?php }; }; ?>
             </ul>
         </nav>
         <form id="logout" action="logout.php" method="post">

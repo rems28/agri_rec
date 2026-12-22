@@ -2,58 +2,65 @@
 session_start();
 require_once "includes/db.php";
 
+// Vérifier si le fichier de base de données existe
+if (!file_exists(DB_PATH)) {
+    header("Location: install.php");
+    exit();}
+
 if (!isset($_SESSION["user_id"])) {
+    destroyCurrentSession();
     header("Location: login.php");
-    exit();
-}
-
-$is_privileged = 0;
-
-switch($_SESSION['user_type']){
-    case 'admin':
-        $is_privileged = 1;
-        break;
-    case 'utilisateur':
-        $is_privileged = 1;
-        break;}
-
-if ($is_privileged == 0){header("Location: index.php"); exit();}
+    exit();}
 
 $db = getDB();
 
 // Récupération des informations de l'utilisateur connecté
 $user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    die('Erreur : ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite prepare error (engrais.php:18): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
 
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
 $user_result = $user_stmt->execute();
-$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+if (!$user_result) {
+    error_log('AgriRec SQLite result error (engrais.php:26): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
+$user_info = $user_result->fetchArray(SQLITE3_ASSOC) ?: [];
 
-function clean_input($data)
-{
-    return htmlspecialchars(stripslashes(trim($data)));
-}
+if (!is_array($user_info) || empty($user_info)) {
+    destroyCurrentSession();
+    header("Location: login.php");
+    exit();}
+
+if (!in_array($user_info['user_type'] ?? '', ['admin', 'utilisateur'], true)) {
+    header("Location: index.php");
+    exit();}
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (isset($_POST["action"])) {
         switch ($_POST["action"]) {
             case "create":
-                $nom = clean_input($_POST["nom"]);
-                $unite = clean_input($_POST["unite"]);
-                $NO3 = floatval($_POST["NO3"]);
-                $P2O5 = floatval($_POST["P2O5"]);
-                $K2O = floatval($_POST["K2O"]);
-                $SO3 = floatval($_POST["SO3"]);
-                $MgO = floatval($_POST["MgO"]);
-                $CaO = floatval($_POST["CaO"]);
-                $actif = intval($_POST["actif"]);
+                $nom = clean_input($_POST["nom"] ?? '');
+                $unite = clean_input($_POST["unite"] ?? '');
+                $NO3 = (float)($_POST["NO3"] ?? 0 );
+                $P2O5 = (float)($_POST["P2O5"] ?? 0 );
+                $K2O = (float)($_POST["K2O"] ?? 0 );
+                $SO3 = (float)($_POST["SO3"] ?? 0 );
+                $MgO = (float)($_POST["MgO"] ?? 0 );
+                $CaO = (float)($_POST["CaO"] ?? 0 );
+                $actif = (int)($_POST["actif"] ?? 0 );
 
-                $stmt = $db->prepare(
-                    "INSERT INTO engrais (date_creation, user_id_creation, nom, unite, NO3, P2O5, K2O, SO3, MgO, CaO, actif) VALUES (CURRENT_DATE, :user_id, :nom, :unite, :NO3, :P2O5, :K2O, :SO3, :MgO, :CaO, :actif)",
-                );
+                $result = ($stmt = $db->prepare(
+                    "INSERT INTO engrais (date_creation, user_id_creation, nom, unite, NO3, P2O5, K2O, SO3, MgO, CaO, actif) VALUES (CURRENT_DATE, :user_id, :nom, :unite, :NO3, :P2O5, :K2O, :SO3, :MgO, :CaO, :actif)"));
+                if (!$result) {
+                    error_log('AgriRec SQLite prepare error (engrais.php:57): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                }
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":unite", $unite, SQLITE3_TEXT);
@@ -64,24 +71,33 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":MgO", $MgO, SQLITE3_FLOAT);
                 $stmt->bindValue(":CaO", $CaO, SQLITE3_FLOAT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
-                $stmt->execute();
+                $result = ($stmt->execute());
+                if (!$result) {
+                    error_log('AgriRec SQLite execute error (engrais.php:74): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                }
                 break;
 
             case "update":
-                $id = intval($_POST["id"]);
-                $nom = clean_input($_POST["nom"]);
-                $unite = clean_input($_POST["unite"]);
-                $NO3 = floatval($_POST["NO3"]);
-                $P2O5 = floatval($_POST["P2O5"]);
-                $K2O = floatval($_POST["K2O"]);
-                $SO3 = floatval($_POST["SO3"]);
-                $MgO = floatval($_POST["MgO"]);
-                $CaO = floatval($_POST["CaO"]);
-                $actif = intval($_POST["actif"]);
+                $id = (int)($_POST["id"] ?? 0 );
+                $nom = clean_input($_POST["nom"] ?? '' );
+                $unite = clean_input($_POST["unite"] ?? '' );
+                $NO3 = (float)($_POST["NO3"] ?? 0 );
+                $P2O5 = (float)($_POST["P2O5"] ?? 0 );
+                $K2O = (float)($_POST["K2O"] ?? 0 );
+                $SO3 = (float)($_POST["SO3"] ?? 0 );
+                $MgO = (float)($_POST["MgO"] ?? 0 );
+                $CaO = (float)($_POST["CaO"] ?? 0 );
+                $actif = (int)($_POST["actif"] ?? 0 );
 
-                $stmt = $db->prepare(
-                    "UPDATE engrais SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite = :unite, NO3 = :NO3, P2O5 = :P2O5, K2O = :K2O, SO3 = :SO3, MgO = :MgO, CaO = :CaO, actif = :actif WHERE id = :id",
-                );
+                $result = ($stmt = $db->prepare(
+                    "UPDATE engrais SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite = :unite, NO3 = :NO3, P2O5 = :P2O5, K2O = :K2O, SO3 = :SO3, MgO = :MgO, CaO = :CaO, actif = :actif WHERE id = :id"));
+                if (!$result) {
+                    error_log('AgriRec SQLite prepare error (engrais.php:94): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                }
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
@@ -93,22 +109,43 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":MgO", $MgO, SQLITE3_FLOAT);
                 $stmt->bindValue(":CaO", $CaO, SQLITE3_FLOAT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
-                $stmt->execute();
+                $result = ($stmt->execute());
+                if (!$result) {
+                    error_log('AgriRec SQLite execute error (engrais.php:112): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                }
                 break;
 
             case "delete":
-                $id = intval($_POST["id"]);
+                $id = (int)($_POST["id"] ?? 0 );
 
-                $stmt = $db->prepare("DELETE FROM engrais WHERE id = :id");
+                $result = ($stmt = $db->prepare("DELETE FROM engrais WHERE id = :id"));
+                if (!$result) {
+                    error_log('AgriRec SQLite prepare error (engrais.php:123): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                }
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->execute();
+                $result = ($stmt->execute());
+                if (!$result) {
+                    error_log('AgriRec SQLite execute error (engrais.php:130): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                }
                 break;
         }
     }
     header("Location: engrais.php");
+    exit();
 }
 
-$engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
+$result = ($engrais = $db->query("SELECT * FROM engrais ORDER BY nom"));
+if (!$result) {
+    error_log('AgriRec SQLite query error (engrais.php:143): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+}
 ?>
 
 <!DOCTYPE html>
@@ -244,7 +281,7 @@ $engrais = $db->query("SELECT * FROM engrais ORDER BY nom");
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
-                                        onclick="showUpdateForm(<?= htmlspecialchars(json_encode($engrais_item)); ?>)">Modifier</button>
+                                        onclick='showUpdateForm(<?= htmlspecialchars(json_encode($engrais_item, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, "UTF-8"); ?>)'>Modifier</button>
                                     <form method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($engrais_item["id"]); ?>">

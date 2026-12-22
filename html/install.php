@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         telepac TEXT NOT NULL,
         siret TEXT NOT NULL,
         password TEXT NOT NULL,
+        totp_secret TEXT,
         user_type TEXT NOT NULL,
         actif INTEGER NOT NULL
     )");

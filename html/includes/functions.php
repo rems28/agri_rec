@@ -1,5 +1,40 @@
 <?php
 
+function clean_input(mixed $data): string
+{
+    return trim((string)$data);
+}
+
+function destroyCurrentSession(): void
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        return;
+    }
+
+    // 1. Vider le tableau en mémoire
+    $_SESSION = [];
+
+    // 2. Expirer le cookie de session côté navigateur
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(
+            session_name(),
+            '',
+            [
+                'expires'  => time() - 42000,
+                'path'     => $params['path'] ?: '/',
+                'domain'   => $params['domain'] ?: '',
+                'secure'   => (bool) $params['secure'],
+                'httponly' => (bool) $params['httponly'],
+                'samesite' => $params['samesite'] ?: 'Lax',
+            ]
+        );
+    }
+
+    // 3. Détruire la session côté serveur
+    session_destroy();
+}
+
 function detecterTypeNombre(mixed $valeur): int
 {
     if (is_bool($valeur) || !is_numeric($valeur)) {
@@ -18,6 +53,62 @@ function detecterTypeNombre(mixed $valeur): int
     return 2;
 }
 
+
+function base32Encode(string $data): string {
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    $bits = '';
+    foreach (str_split($data) as $char) {
+        $bits .= str_pad(decbin(ord($char)), 8, '0', STR_PAD_LEFT);
+    }
+    $out = '';
+    foreach (str_split($bits, 5) as $chunk) {
+        if (strlen($chunk) < 5) {
+            $chunk = str_pad($chunk, 5, '0', STR_PAD_RIGHT);
+        }
+        $out .= $alphabet[bindec($chunk)];
+    }
+    return $out;
+}
+
+function base32Decode(string $secret): string {
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    $secret = strtoupper(preg_replace('/[^A-Z2-7]/', '', $secret));
+    $bits = '';
+    foreach (str_split($secret) as $char) {
+        $bits .= str_pad(decbin(strpos($alphabet, $char)), 5, '0', STR_PAD_LEFT);
+    }
+    $out = '';
+    foreach (str_split($bits, 8) as $byte) {
+        if (strlen($byte) === 8) {
+            $out .= chr(bindec($byte));
+        }
+    }
+    return $out;
+}
+
+function verifyTotp(string $secretBase32, string $code, int $window = 1): bool {
+    $code = preg_replace('/\D/', '', $code);
+    if (strlen($code) !== 6) {
+        return false;
+    }
+    $key = base32Decode($secretBase32);
+    $slice = (int) floor(time() / 30);
+
+    for ($i = -$window; $i <= $window; $i++) {
+        $msg = pack('N*', 0) . pack('N*', $slice + $i);
+        $hash = hash_hmac('sha1', $msg, $key, true);
+        $offset = ord($hash[19]) & 0x0F;
+        $bin = ((ord($hash[$offset]) & 0x7F) << 24)
+             | ((ord($hash[$offset + 1]) & 0xFF) << 16)
+             | ((ord($hash[$offset + 2]) & 0xFF) << 8)
+             | (ord($hash[$offset + 3]) & 0xFF);
+        $otp = str_pad((string) ($bin % 1000000), 6, '0', STR_PAD_LEFT);
+        if (hash_equals($otp, $code)) {
+            return true;
+        }
+    }
+    return false;
+}
 // depuis cultures.csv,
 // Chercher: "$
 // Remplacer par: ",

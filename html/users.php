@@ -303,7 +303,7 @@ endwhile; ?>
                                     <option value="1">Oui</option>
                                     <option value="0">Non</option>
                                 </select>
-                         </div>
+                        </div>
                     </div>
 
                     <div style="display: flex; justify-content: flex-end; gap: 1rem; width: 100%;">

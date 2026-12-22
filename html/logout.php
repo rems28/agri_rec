@@ -1,17 +1,22 @@
 <?php
 session_start();
+require_once "includes/functions.php";
 
-// Vérifier si l'utilisateur est authentifié
-if (!isset($_SESSION["user_id"])) {
-    header("Location: login.php");
-    exit();
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    exit('Méthode non autorisée.');
 }
 
-// Vérifier si l'utilisateur est authentifié
+// Optionnel mais recommandé : vérifier un jeton CSRF en POST
+// if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+//     http_response_code(403);
+//     exit('Jeton CSRF invalide.');
+// }
+
 if (isset($_SESSION['user_id'])) {
-    session_destroy();
-    header('Location: login.php');
-    exit();
+    destroyCurrentSession();
 }
 
-?>
+header('Location: login.php');
+exit();
