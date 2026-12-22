@@ -269,8 +269,10 @@ if(!$produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom"
                         </tr>
                     </thead>
                     <tbody>
-                        <?php while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): 
-                            $produit = '';
+                        <?php 
+                        $produit = [];
+                        while ($produit = $produits->fetchArray(SQLITE3_ASSOC)): 
+                            
                             switch ($produit["destination_produit"]) {
                                 case 'plein':
                                     $destination_produit = 'plein champ';
