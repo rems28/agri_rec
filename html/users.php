@@ -11,15 +11,6 @@ if($_SESSION['user_type'] != 'admin'){header("Location: index.php"); exit();}
 
 $db = getDB();
 
-// Fonction pour nettoyer les entrées
-function clean_input($data)
-{
-    $data = trim($data);
-    $data = stripslashes($data);
-    $data = htmlspecialchars($data);
-    return $data;
-}
-
 // Récupération des informations de l'utilisateur connecté
 $user_stmt = $db->prepare("SELECT id, entity, telepac, siret, actif FROM users WHERE id = :user_id");
 if (!$user_stmt) {
