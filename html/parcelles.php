@@ -2,61 +2,64 @@
 session_start();
 require_once "includes/db.php";
 
+// Vérifier si le fichier de base de données existe
+if (!file_exists(DB_PATH)) {
+    header("Location: install.php");
+    exit();}
+
 if (!isset($_SESSION["user_id"])) {
+    destroyCurrentSession();
     header("Location: login.php");
-    exit();
-}
-$is_privileged = 0;
-
-switch($_SESSION['user_type']){
-    case 'admin':
-        $is_privileged = 1;
-        break;
-    case 'utilisateur':
-        $is_privileged = 1;
-        break;}
-
-if ($is_privileged == 0){header("Location: index.php"); exit();}
+    exit();}
 
 $db = getDB();
 
 // Récupération des informations de l'utilisateur connecté
 $user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    die('Erreur : ' . $db->lastErrorMsg());
-}
+    error_log('AgriRec SQLite user:prepare error (intervenants.php:18): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
 $user_result = $user_stmt->execute();
-$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+if(!$user_result) {
+    error_log('AgriRec SQLite user:execute error (intervenants.php:25): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
+$user_info = $user_result->fetchArray(SQLITE3_ASSOC) ?: [];
 
+if (!is_array($user_info) || empty($user_info)) {
+    destroyCurrentSession();
+    header("Location: login.php");
+    exit();}
 
-// Fonction pour nettoyer les entrées
-function clean_input($data)
-{
-    $data = trim($data);
-    $data = stripslashes($data);
-    $data = htmlspecialchars($data);
-    return $data;
-}
+if (!in_array($user_info['user_type'] ?? '', ['admin', 'utilisateur'], true)) {
+    header("Location: index.php");
+    exit();}
+
 
 // Traitement du formulaire
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (isset($_POST["action"])) {
         switch ($_POST["action"]) {
             case "create":
-                $nom = clean_input($_POST["nom"]);
-                $annee_culturale = intval($_POST["annee_culturale"]);
-                $ilot_ou_x = floatval($_POST["ilot_ou_x"]);
-                $parcelle_ou_y = floatval($_POST["parcelle_ou_y"]);
-                $surface = floatval($_POST["surface"]);
-                $culture = clean_input($_POST["culture"]);
-                $parcelle_type = clean_input($_POST["parcelle_type"]);
-                $actif = intval($_POST["actif"]);
+                $nom = clean_input($_POST["nom"] ?? '' );
+                $annee_culturale = (int)($_POST["annee_culturale"] ?? 0 );
+                $ilot_ou_x = (float)($_POST["ilot_ou_x"] ?? 0 );
+                $parcelle_ou_y = (float)($_POST["parcelle_ou_y"] ?? 0 );
+                $surface = (float)($_POST["surface"] ?? 0 );
+                $culture = clean_input($_POST["culture"] ?? '' );
+                $parcelle_type = clean_input($_POST["parcelle_type"] ?? '' );
+                $actif = (int)($_POST["actif"] ?? 0 );
 
-                $stmt = $db->prepare(
+                if(!$stmt = $db->prepare(
                     "INSERT INTO parcelles (date_creation, user_id_creation, nom, annee_culturale, ilot_ou_x, parcelle_ou_y, surface, culture, parcelle_type, actif) VALUES (CURRENT_DATE, :user_id, :nom, :annee_culturale, :ilot_ou_x, :parcelle_ou_y, :surface, :culture, :parcelle_type, :actif)",
-                );
+                )) {
+                    error_log('AgriRec SQLite create:prepare error (parcelles.php:56): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
                 $stmt->bindValue(":annee_culturale", $annee_culturale, SQLITE3_INTEGER);
@@ -66,24 +69,33 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
                 $stmt->bindValue(":parcelle_type", $parcelle_type, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
-
-                $stmt->execute();
+                if(!$stmt->execute())  {
+                    error_log('AgriRec SQLite create:execute error (parcelles.php:72): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 break;
 
             case "update":
-                $id = intval($_POST["id"]);
-                $nom = clean_input($_POST["nom"]);
-                $annee_culturale = intval($_POST["annee_culturale"]);
-                $ilot_ou_x = floatval($_POST["ilot_ou_x"]);
-                $parcelle_ou_y = floatval($_POST["parcelle_ou_y"]);
-                $surface = floatval($_POST["surface"]);
-                $culture = clean_input($_POST["culture"]);
-                $parcelle_type = clean_input($_POST["parcelle_type"]);
-                $actif = intval($_POST["actif"]);
+                $id = (int)($_POST["id"] ?? 0 );
+                $nom = clean_input($_POST["nom"] ?? '' );
+                $annee_culturale = (int)($_POST["annee_culturale"] ?? 0 );
+                $ilot_ou_x = (float)($_POST["ilot_ou_x"] ?? 0 );
+                $parcelle_ou_y = (float)($_POST["parcelle_ou_y"] ?? 0 );
+                $surface = (float)($_POST["surface"] ?? 0 );
+                $culture = clean_input($_POST["culture"] ?? '' );
+                $parcelle_type = clean_input($_POST["parcelle_type"] ?? '' );
+                $actif = (int)($_POST["actif"] ?? 0 );
 
-                $stmt = $db->prepare(
-                    "UPDATE parcelles SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, annee_culturale = :annee_culturale, ilot_ou_x = :ilot_ou_x, parcelle_ou_y = :parcelle_ou_y, surface = :surface, culture = :culture, parcelle_type = :parcelle_type, actif = :actif WHERE id = :id",
-                );
+                if(!$stmt = $db->prepare(
+                    "UPDATE parcelles SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, annee_culturale = :annee_culturale, ilot_ou_x = :ilot_ou_x, parcelle_ou_y = :parcelle_ou_y, surface = :surface, culture = :culture, parcelle_type = :parcelle_type, actif = :actif 
+                            WHERE id = :id AND user_id_creation IN (
+                                SELECT id FROM users WHERE telepac = (SELECT telepac FROM users WHERE id = :user_id))"
+                )) {
+                    error_log('AgriRec SQLite update:prepare error (parcelles.php:90): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":nom", $nom, SQLITE3_TEXT);
@@ -94,24 +106,43 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":culture", $culture, SQLITE3_TEXT);
                 $stmt->bindValue(":parcelle_type", $parcelle_type, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
-                $stmt->execute();
+                if(!$stmt->execute()) {
+                    error_log('AgriRec SQLite update:execute error (parcelles.php:109): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 break;
 
             case "delete":
-                $id = intval($_POST["id"]);
+                $id = (int)($_POST["id"] ?? 0 );
 
-                $stmt = $db->prepare("DELETE FROM parcelles WHERE id = :id");
+                if(!$stmt = $db->prepare("DELETE FROM parcelles
+                                            WHERE id = :id
+                                            AND user_id_creation IN (
+                                                SELECT id FROM users
+                                                WHERE telepac = (SELECT telepac FROM users WHERE id = :user_id)
+          )")) {
+                    error_log('AgriRec SQLite delete:prepare error (parcelles.php:119): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->execute();
+                $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
+                if(!$stmt->execute())  {
+                    error_log('AgriRec SQLite delete:execute error (parcelles.php:130): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 break;
         }
     }
     header("Location: parcelles.php");
+    exit();
 }
 
 // Récupération des parcelles
 
-$parcelles_stmt = $db->prepare("
+if(!$parcelles_stmt = $db->prepare("
     SELECT p.*
     FROM parcelles p
     JOIN users u ON p.user_id_creation = u.id
@@ -121,10 +152,17 @@ $parcelles_stmt = $db->prepare("
           WHERE id = :current_user_id
       )
     ORDER BY p.annee_culturale DESC, p.nom
-");
+"))  {
+                    error_log('AgriRec SQLite parcelle:prepare error (intervenants.php:145): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
+
 $parcelles_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
 
-$parcelles = $parcelles_stmt->execute();
+if(!$parcelles = $parcelles_stmt->execute())  {
+                    error_log('AgriRec SQLite parcelles:execute error (intervenants.php:162): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 ?>
 
 <!DOCTYPE html>
@@ -261,7 +299,7 @@ $parcelles = $parcelles_stmt->execute();
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
-                                        onclick="showUpdateForm(<?= htmlspecialchars(json_encode($parcelle)); ?>)">Modifier</button>
+                                        onclick='showUpdateForm(<?= htmlspecialchars(json_encode($parcelle, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, "UTF-8"); ?>)'>Modifier</button>
                                     <form method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($parcelle["id"]); ?>">
@@ -404,14 +442,14 @@ endwhile; ?>
             }
            
             input1.addEventListener('input', () => input1.setCustomValidity('')); // pas d'erreur pendant la frappe
-            input1.addEventListener('change', verifier(input1));
+            input1.addEventListener('change', () => verifier(input1));
             input1.form?.addEventListener('submit', e => {
                 verifier(input1);
                 if (!input1.checkValidity()) { e.preventDefault(); input1.reportValidity(); }
             });
 
             input2.addEventListener('input', () => input2.setCustomValidity('')); // pas d'erreur pendant la frappe
-            input2.addEventListener('change', verifier(input2));
+            input2.addEventListener('change', () => verifier(input2));
             input2.form?.addEventListener('submit', e => {
                 verifier(input2);
                 if (!input2.checkValidity()) { e.preventDefault(); input2.reportValidity(); }
