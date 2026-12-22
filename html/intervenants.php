@@ -116,7 +116,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 // Récupération des intervenants
-if (!$intervenants = $db->query("SELECT * FROM intervenants")) {
+if (!$intervenants = $db->query("SELECT * FROM intervenants ORDER BY nom")) {
     error_log('AgriRec SQLite intervenant:query error (intervenants.php:57): ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
