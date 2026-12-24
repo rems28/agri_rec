@@ -2,44 +2,77 @@
 session_start();
 require_once "includes/db.php";
 
+// Vérifier si le fichier de base de données existe
+if (!file_exists(DB_PATH)) {
+    header("Location: install.php");
+    exit();}
+
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
-    exit();
-}
-
-if($_SESSION['user_type'] != 'admin'){header("Location: index.php"); exit();}
+    exit();}
 
 $db = getDB();
 
 // Récupération des informations de l'utilisateur connecté
-$user_stmt = $db->prepare("SELECT id, entity, telepac, siret, actif FROM users WHERE id = :user_id");
+$user_stmt = $db->prepare("SELECT id, entity, telepac, siret, user_type, actif FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    die('Erreur : ' . $db->lastErrorMsg());
-}
+    error_log('AgriRec SQLite user:prepare error (users.php:17): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
+
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
 $user_result = $user_stmt->execute();
-$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+if(!$user_result) {
+    error_log('AgriRec SQLite user:execute error (users.php:24): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
+$user_info = $user_result->fetchArray(SQLITE3_ASSOC) ?: [];
 
 $entity  = $user_info['entity'] ?? '';
 $telepac = $user_info['telepac'] ?? '';
 $siret   = $user_info['siret'] ?? '';
+
+if (!is_array($user_info) || empty($user_info)) {
+    destroyCurrentSession();
+    header("Location: login.php");
+    exit();}
+
+if (!in_array($user_info['user_type'] ?? '', ['admin'], true)) {
+    header("Location: index.php");
+    exit();}
+
 
 // Traitement du formulaire
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (isset($_POST["action"])) {
         switch ($_POST["action"]) {
             case "create":
-                $username = clean_input($_POST["username"]);
-                $entity = clean_input($_POST["entity"]);
-                $telepac = clean_input($_POST["telepac"]);
-                $siret = clean_input($_POST["siret"]);
-                $password = password_hash($_POST["password"], PASSWORD_DEFAULT);
-                $user_type = clean_input($_POST["user_type"]);
-                $actif = intval($_POST["actif"]);
+                $username = clean_input($_POST["username"] ?? '' );
+                $entity = clean_input($_POST["entity"] ?? '' );
+                $telepac = clean_input($_POST["telepac"] ?? '' );
+                $siret = clean_input($_POST["siret"] ?? '' );
+                if (!preg_match('/^\d{7}$/', $telepac) || !preg_match('/^\d{14}$/', $siret)) {
+                    http_response_code(400);
+                    exit('Le numéro PACAGE (7 chiffres) ou SIRET (14 chiffres) est invalide.');
+                }
+                $password_raw = (string) ($_POST["password"] ?? '');
+                if (strlen($password_raw) < 8) {
+                    http_response_code(400);
+                    exit('Le mot de passe doit contenir au moins 8 caractères.');
+                }
+                $password = password_hash($password_raw, PASSWORD_DEFAULT);
+                unset($password_raw);
+                $user_type = clean_input($_POST["user_type"] ?? '' );
+                $actif = (int)($_POST["actif"] ?? 0 );
                 
-                $stmt = $db->prepare(
-                    "INSERT INTO users (username, entity, telepac, siret, password, user_type, actif) VALUES (:username, :entity, :telepac, :siret, :password, :user_type, :actif)",
-                );
+                if(!$stmt = $db->prepare(
+                    "INSERT INTO users (username, entity, telepac, siret, password, user_type, actif) 
+                        VALUES (:username, :entity, :telepac, :siret, :password, :user_type, :actif)",
+                )) {
+                    error_log('AgriRec SQLite create:prepare error (users.php:67): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 $stmt->bindValue(":username", $username, SQLITE3_TEXT);
                 $stmt->bindValue(":entity", $entity, SQLITE3_TEXT);
                 $stmt->bindValue(":telepac", $telepac, SQLITE3_TEXT);
@@ -47,59 +80,88 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":password", $password, SQLITE3_TEXT);
                 $stmt->bindValue(":user_type", $user_type, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
-                $stmt->execute();
+                if(!$stmt->execute()) {
+                    error_log('AgriRec SQLite create:execute error (users.php:82): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 break;
 
             case "update":
-                $id = intval($_POST["id"]);
-                $username = clean_input($_POST["username"]);
-                $entity = clean_input($_POST["entity"]);
-                $telepac = clean_input($_POST["telepac"]);
-                $siret = clean_input($_POST["siret"]);
-                $user_type = clean_input($_POST["user_type"]);
-                $actif = intval($_POST["actif"]);
-
-                if ($_POST["password"] !== '') {
-                    $password = password_hash($_POST["password"], PASSWORD_DEFAULT);
-                
-                    $stmt = $db->prepare(
-                        "UPDATE users SET username = :username, entity = :entity, telepac = :telepac, siret = :siret, password = :password, user_type = :user_type, actif = :actif WHERE id = :id",
-                    );
-                    $stmt->bindValue(":password", $password, SQLITE3_TEXT);
-                } else {
-
-                    $stmt = $db->prepare(
-                        "UPDATE users SET username = :username, entity = :entity, telepac = :telepac, siret = :siret, user_type = :user_type, actif = :actif WHERE id = :id",
-                    );
+                $id = (int)($_POST["id"] ?? 0 );
+                $username = clean_input($_POST["username"] ?? '' );
+                $entity = clean_input($_POST["entity"] ?? '' );
+                $telepac = clean_input($_POST["telepac"] ?? '' );
+                $siret = clean_input($_POST["siret"] ?? '' );
+                if (!preg_match('/^\d{7}$/', $telepac) || !preg_match('/^\d{14}$/', $siret)) {
+                    http_response_code(400);
+                    exit('Le numéro PACAGE (7 chiffres) ou SIRET (14 chiffres) est invalide.');
                 }
-                
+                $user_type = clean_input($_POST["user_type"] ?? '' );
+                $actif = (int)($_POST["actif"] ?? '' );
+
+                $password_raw = (string) ($_POST["password"] ?? '');
+                $update_password = ($password_raw !== '');
+                if ($update_password && strlen($password_raw) < 8) {
+                    http_response_code(400);
+                    exit('Le mot de passe doit contenir au moins 8 caractères.');
+                }
+
+                $sql = $update_password
+                    ? "UPDATE users SET username = :username, entity = :entity, telepac = :telepac, siret = :siret, password = :password, user_type = :user_type, actif = :actif
+                    WHERE id = :id AND telepac = (SELECT telepac FROM users WHERE id = :current_user_id)"
+                    : "UPDATE users SET username = :username, entity = :entity, telepac = :telepac, siret = :siret, user_type = :user_type, actif = :actif
+                    WHERE id = :id AND telepac = (SELECT telepac FROM users WHERE id = :current_user_id)";
+
+                if (!$stmt = $db->prepare($sql)) { 
+                    error_log('AgriRec SQLite update:prepare error (users.php:111): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.'); }
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+                $stmt->bindValue(":current_user_id", (int) $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(":username", $username, SQLITE3_TEXT);
                 $stmt->bindValue(":entity", $entity, SQLITE3_TEXT);
                 $stmt->bindValue(":telepac", $telepac, SQLITE3_TEXT);
                 $stmt->bindValue(":siret", $siret, SQLITE3_TEXT);
-                $stmt->bindValue(":password", $password, SQLITE3_TEXT);
+                if ($update_password) {
+                    $stmt->bindValue(":password", password_hash($password_raw, PASSWORD_DEFAULT), SQLITE3_TEXT);
+                    unset($password_raw);
+                }
                 $stmt->bindValue(":user_type", $user_type, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
-                $stmt->execute();
+                if(!$stmt->execute()) { error_log('AgriRec SQLite update:execute error (users.php:126): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.'); };
                 break;
 
             case "delete":
-                $id = intval($_POST["id"]);
+                $id = (int)($_POST["id"] ?? 0 );
 
-                $stmt = $db->prepare("DELETE FROM users WHERE id = :id");
+                if(!$stmt = $db->prepare("DELETE FROM users WHERE id = :id
+                                            AND id != :current_user_id
+                                            AND telepac = (SELECT telepac FROM users WHERE id = :current_user_id))")) {
+                    error_log('AgriRec SQLite delete:prepare error (users.php:134): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
-                $stmt->execute();
+                $stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
+                if(!$stmt->execute()) {
+                    error_log('AgriRec SQLite delete:execute error (users.php:143): ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+                };
                 break;
         }
     }
     header("Location: users.php");
+    exit();
 }
 
 // Récupération des users
 
-$users_stmt = $db->prepare("
-    SELECT u.*
+if(!$users_stmt = $db->prepare("
+    SELECT u.id, u.username, u.entity, u.telepac, u.siret, u.user_type, u.actif
     FROM users u
     WHERE u.telepac = (
           SELECT telepac
@@ -107,10 +169,18 @@ $users_stmt = $db->prepare("
           WHERE id = :current_user_id
       )
     ORDER BY u.username
-");
+")) {
+    error_log('AgriRec SQLite user:prepare error (users.php:143): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+};
 $users_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
 
-$users = $users_stmt->execute();
+if(!$users = $users_stmt->execute()) {
+    error_log('AgriRec SQLite users:execute error (users.php:158): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+};
 ?>
 
 <!DOCTYPE html>
@@ -176,7 +246,7 @@ $users = $users_stmt->execute();
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; width: 100%; margin-top: 1rem;">
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Mot de passe sécurisé (Minimum 8 caractères)</label>
-                        <input type="password" name="password" placeholder="••••••••" minlength="8" style="width:100%;">
+                        <input type="password" name="password" placeholder="••••••••" required minlength="8" style="width:100%;">
                     </div>
                     <div>
                         <label style="display:block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem;">Type d'utilisateur</label>
@@ -227,7 +297,7 @@ $users = $users_stmt->execute();
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                                     <button class="secondary"
-                                        onclick="showUpdateForm(<?= htmlspecialchars(json_encode($user)); ?>)">Modifier</button>
+                                        onclick='showUpdateForm(<?= htmlspecialchars(json_encode($user, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, "UTF-8"); ?>)'>Modifier</button>
                                     <form method="post" style="display:inline;">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= htmlspecialchars($user["id"]); ?>">

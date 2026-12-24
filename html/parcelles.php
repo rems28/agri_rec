@@ -120,8 +120,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                             WHERE id = :id
                                             AND user_id_creation IN (
                                                 SELECT id FROM users
-                                                WHERE telepac = (SELECT telepac FROM users WHERE id = :user_id)
-          )")) {
+                                                WHERE telepac = (SELECT telepac FROM users WHERE id = :user_id))")) {
                     error_log('AgriRec SQLite delete:prepare error (parcelles.php:119): ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
