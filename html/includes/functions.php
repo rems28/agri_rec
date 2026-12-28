@@ -1,4 +1,15 @@
 <?php
+function abortTransaction(
+    SQLite3 $db,
+    string $context,
+    int $status = 500,
+    string $userMsg = 'Une erreur interne est survenue. Veuillez réessayer plus tard.'
+): void {
+    error_log($context . ': ' . $db->lastErrorMsg());
+    @$db->exec('ROLLBACK');
+    http_response_code($status);
+    exit($userMsg);
+}
 
 function clean_input(mixed $data): string
 {
