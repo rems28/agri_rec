@@ -2,26 +2,42 @@
 session_start();
 require_once 'includes/db.php';
 
+// Vérifier si le fichier de base de données existe
+if (!file_exists(DB_PATH)) {
+    header("Location: install.php");
+    exit();}
+
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
-    exit;
+    exit();
 }
 
 $db = getDB();
 
 // Récupération des informations de l'utilisateur connecté
-$user_stmt = $db->prepare("SELECT * FROM users WHERE id = :user_id");
+$user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    die('Erreur : ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite user:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
-$user_result = $user_stmt->execute();
-$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+if(!$user_result = $user_stmt->execute()) {
+    error_log('AgriRec SQLite user:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+}
+$user_info = $user_result->fetchArray(SQLITE3_ASSOC) ?: [];
 
-$entity  = $user_info['entity'] ?? '';
-$telepac = $user_info['telepac'] ?? '';
-$siret   = $user_info['siret'] ?? '';
-$user_type = $user_info['user_type'] ?? '';
+if (!is_array($user_info) || empty($user_info)) {
+    destroyCurrentSession();
+    header("Location: login.php");
+    exit();}
+
+if (!in_array($user_info['user_type'] ?? '', ['admin', 'utilisateur', 'invite'], true)) {
+    header("Location: index.php");
+    exit();}
+
 
 // Validation stricte des entrées utilisateur
 $annee_filter    = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['annee'] : null;
@@ -106,8 +122,9 @@ $params[':offset'] = $offset;
 try {
     $stmt = $db->prepare($query);
     if (!$stmt) {
-        throw new Exception($db->lastErrorMsg());
-    }
+        error_log('AgriRec SQLite try:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
     foreach ($params as $key => $value) {
         $stmt->bindValue($key, $value, is_int($value) ? SQLITE3_INTEGER : SQLITE3_TEXT);
@@ -115,8 +132,9 @@ try {
 
     $result = $stmt->execute();
     if (!$result) {
-        throw new Exception($db->lastErrorMsg());
-    }
+        error_log('AgriRec SQLite try:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
     // Stocker les interventions groupées
     $interventions = [];
@@ -163,15 +181,18 @@ try {
     ";
     $filters_stmt = $db->prepare($filters_sql);
     if (!$filters_stmt) {
-        throw new Exception($db->lastErrorMsg());
-    }
+        error_log('AgriRec SQLite filter:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
+
     foreach ($base_params as $key => $value) {
-        $filters_stmt->bindValue($key, $value, SQLITE3_TEXT);
+        $filters_stmt->bindValue($key, $value, is_int($value) ? SQLITE3_INTEGER : SQLITE3_TEXT);
     }
     $filters_result = $filters_stmt->execute();
     if (!$filters_result) {
-        throw new Exception($db->lastErrorMsg());
-    }
+        error_log('AgriRec SQLite filter:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
     $annees_disponibles = [];
     $parcelles_disponibles = [];
@@ -195,22 +216,26 @@ try {
     // Compter le nombre total d'interventions pour la pagination
     $count_stmt = $db->prepare("SELECT COUNT(DISTINCT ip.id) AS total " . $base_sql);
     if (!$count_stmt) {
-        throw new Exception($db->lastErrorMsg());
-    }
+        error_log('AgriRec SQLite count:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
+
     foreach ($base_params as $key => $value) {
-        $count_stmt->bindValue($key, $value, SQLITE3_TEXT);
+        $count_stmt->bindValue($key, $value, is_int($value) ? SQLITE3_INTEGER : SQLITE3_TEXT);
     }
     $count_result = $count_stmt->execute();
     if (!$count_result) {
-        throw new Exception($db->lastErrorMsg());
-    }
+        error_log('AgriRec SQLite count:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
     $total_interventions = $count_result->fetchArray(SQLITE3_ASSOC)['total'] ?? 0;
     $total_pages = ceil($total_interventions / $limit);
 
 } catch (Exception $e) {
-    die('Erreur : ' . $e->getMessage());
-}
+        error_log('AgriRec SQLite catch error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 ?>
 
 <!DOCTYPE html>
@@ -261,7 +286,7 @@ try {
         <nav>
             <ul>
                 <li><a href="index.php">Tableau de bord</a></li>
-                <?php if ($user_type == 'admin' || $user_type == 'utilisateur' ){ ?><li><a href="interventions_phyto.php">Saisir une intervention phytosanitaire</a></li> <?php }; ?>
+                <?php if ($user_info['user_type'] == 'admin' || $user_info['user_type'] == 'utilisateur' ){ ?><li><a href="interventions_phyto.php">Saisir une intervention phytosanitaire</a></li> <?php }; ?>
             </ul>
         </nav>
         <form id="logout" action="logout.php" method="post">
