@@ -18,14 +18,12 @@ $user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = 
 if (!$user_stmt) {
     error_log('AgriRec SQLite user:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
     http_response_code(500);
-    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
-}
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
 if(!$user_result = $user_stmt->execute()) {
     error_log('AgriRec SQLite user:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
     http_response_code(500);
-    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
-}
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 $user_info = $user_result->fetchArray(SQLITE3_ASSOC) ?: [];
 
 if (!is_array($user_info) || empty($user_info)) {

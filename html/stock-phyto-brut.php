@@ -2,25 +2,40 @@
 session_start();
 require_once 'includes/db.php';
 
+// Vérifier si le fichier de base de données existe
+if (!file_exists(DB_PATH)) {
+    header("Location: install.php");
+    exit();}
+
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
-    exit;
-}
+    exit();}
 
 $db = getDB();
 
 // Récupération des informations de l'utilisateur connecté
-$user_stmt = $db->prepare("SELECT id, entity, telepac, siret FROM users WHERE id = :user_id");
+$user_stmt = $db->prepare("SELECT id, user_type, entity, telepac, siret FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    die('Erreur : ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite user:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
-$user_result = $user_stmt->execute();
-$user_info = $user_result ? $user_result->fetchArray(SQLITE3_ASSOC) : [];
+if(!$user_result = $user_stmt->execute()) {
+    error_log('AgriRec SQLite user:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
+}
+$user_info = $user_result->fetchArray(SQLITE3_ASSOC) ?: [];
 
-$entity  = $user_info['entity'] ?? '';
-$telepac = $user_info['telepac'] ?? '';
-$siret   = $user_info['siret'] ?? '';
+if (!is_array($user_info) || empty($user_info)) {
+    destroyCurrentSession();
+    header("Location: login.php");
+    exit();}
+
+if (!in_array($user_info['user_type'] ?? '', ['admin', 'utilisateur', 'invite'], true)) {
+    header("Location: index.php");
+    exit();}
 
 // Validation stricte des entrées utilisateur
 $annee_filter = isset($_GET['annee']) && ctype_digit($_GET['annee']) ? $_GET['annee'] : null;
@@ -87,8 +102,9 @@ ORDER BY p.annee_culturale DESC, pp.nom
 try {
     $stmt = $db->prepare($query);
     if (!$stmt) {
-        throw new Exception($db->lastErrorMsg());
-    }
+        error_log('AgriRec SQLite try:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
     foreach ($params as $key => $value) {
         $stmt->bindValue($key, $value, is_int($value) ? SQLITE3_INTEGER : SQLITE3_TEXT);
@@ -96,8 +112,9 @@ try {
 
     $result = $stmt->execute();
     if (!$result) {
-        throw new Exception($db->lastErrorMsg());
-    }
+        error_log('AgriRec SQLite try:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
     // Stocker les interventions groupées par année culturale
     $interventions = [];
@@ -137,15 +154,19 @@ try {
 
     $annees_stmt = $db->prepare($annees_query);
     if (!$annees_stmt) {
-        throw new Exception($db->lastErrorMsg());
-    }
+        error_log('AgriRec SQLite annees:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
+
     foreach ($params as $key => $value) {
         $annees_stmt->bindValue($key, $value, is_int($value) ? SQLITE3_INTEGER : SQLITE3_TEXT);
     }
+
     $annees_result = $annees_stmt->execute();
     if (!$annees_result) {
-        throw new Exception($db->lastErrorMsg());
-    }
+        error_log('AgriRec SQLite annees:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+        http_response_code(500);
+        exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
     $annees_disponibles = [];
     while ($a_row = $annees_result->fetchArray(SQLITE3_ASSOC)) {
@@ -155,8 +176,9 @@ try {
     }
 
 } catch (Exception $e) {
-    die('Erreur : ' . $e->getMessage());
-}
+    error_log('AgriRec SQLite catch error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
+    http_response_code(500);
+    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 ?>
 
 <!DOCTYPE html>
@@ -169,7 +191,7 @@ try {
 </head>
 <body>
     <h1>Produits phytosanitaires utilisés</h1>
-    <h2>Société: <?= htmlspecialchars($entity); ?> - Telepac: <?= htmlspecialchars($telepac); ?> - SIRET: <?= htmlspecialchars($siret); ?></h2>
+    <h2>Société: <?= htmlspecialchars($user_info['entity']); ?> - Telepac: <?= htmlspecialchars($user_info['telepac']); ?> - SIRET: <?= htmlspecialchars($user_info['siret']); ?></h2>
     <br>
     <!-- Formulaire de tri -->
     <form method="get">
@@ -199,7 +221,7 @@ try {
                         <th>Produit</th>
                         <th>Type de produit</th>
                         <th>AMM</th>
-                        <th>Volume total</th>
+                        <th>Volume total utilisé sur l'année</th>
                     </tr>
                 </thead>
                 <tbody>

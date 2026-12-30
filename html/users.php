@@ -16,21 +16,17 @@ $db = getDB();
 // Récupération des informations de l'utilisateur connecté
 $user_stmt = $db->prepare("SELECT id, entity, telepac, siret, user_type, actif FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    error_log('AgriRec SQLite user:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite user:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
 $user_result = $user_stmt->execute();
 if(!$user_result) {
-    error_log('AgriRec SQLite user:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite user:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 $user_info = $user_result->fetchArray(SQLITE3_ASSOC) ?: [];
-
-$entity  = $user_info['entity'] ?? '';
-$telepac = $user_info['telepac'] ?? '';
-$siret   = $user_info['siret'] ?? '';
 
 if (!is_array($user_info) || empty($user_info)) {
     destroyCurrentSession();
@@ -69,7 +65,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     "INSERT INTO users (username, entity, telepac, siret, password, user_type, actif) 
                         VALUES (:username, :entity, :telepac, :siret, :password, :user_type, :actif)",
                 )) {
-                    error_log('AgriRec SQLite create:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite create:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -81,7 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":user_type", $user_type, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 if(!$stmt->execute()) {
-                    error_log('AgriRec SQLite create:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite create:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -98,7 +94,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     exit('Le numéro PACAGE (7 chiffres) ou SIRET (14 chiffres) est invalide.');
                 }
                 $user_type = clean_input($_POST["user_type"] ?? '' );
-                $actif = (int)($_POST["actif"] ?? '' );
+                $actif = (int)($_POST["actif"] ?? 0 );
 
                 $password_raw = (string) ($_POST["password"] ?? '');
                 $update_password = ($password_raw !== '');
@@ -114,7 +110,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     WHERE id = :id AND telepac = (SELECT telepac FROM users WHERE id = :current_user_id)";
 
                 if (!$stmt = $db->prepare($sql)) { 
-                    error_log('AgriRec SQLite update:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite update:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.'); }
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
@@ -129,7 +125,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 }
                 $stmt->bindValue(":user_type", $user_type, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
-                if(!$stmt->execute()) { error_log('AgriRec SQLite update:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+                if(!$stmt->execute()) { error_log('AgriRec SQLite update:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.'); };
                 break;
@@ -139,15 +135,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 if(!$stmt = $db->prepare("DELETE FROM users WHERE id = :id
                                             AND id != :current_user_id
-                                            AND telepac = (SELECT telepac FROM users WHERE id = :current_user_id))")) {
-                    error_log('AgriRec SQLite delete:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+                                            AND telepac = (SELECT telepac FROM users WHERE id = :current_user_id)")) {
+                    error_log('AgriRec SQLite delete:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
                 if(!$stmt->execute()) {
-                    error_log('AgriRec SQLite delete:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite delete:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -170,14 +166,14 @@ if(!$users_stmt = $db->prepare("
       )
     ORDER BY u.username
 ")) {
-    error_log('AgriRec SQLite user:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite user:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 };
 $users_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
 
 if(!$users = $users_stmt->execute()) {
-    error_log('AgriRec SQLite users:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite users:execute error (' . basename(__FILE__) . ':' . __LINE__ . '): ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 };
@@ -318,7 +314,7 @@ endwhile; ?>
         <div id="updateFormBackdrop"
             style="display:none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
             <div class="card" style="width: 100%; max-width: 600px; margin: 2rem;">
-                <h3>Modifier l'utilisateur'</h3>
+                <h3>Modifier l'utilisateur</h3>
                 <form method="post">
                     <input type="hidden" name="action" value="update">
                     <input type="hidden" name="id" id="update_id">
@@ -381,12 +377,12 @@ endwhile; ?>
         function showUpdateForm(user) {
             document.getElementById('updateFormBackdrop').style.display = 'flex';
             document.getElementById('update_id').value = user.id;
-            document.getElementById('update_username').value = htmlSpecialCharsDecode(user.username);
+            document.getElementById('update_username').value = user.username;
             document.getElementById('update_entity').value = user.entity;
             document.getElementById('update_telepac').value = user.telepac;
             document.getElementById('update_siret').value = user.siret;
             document.getElementById('update_password').value = '';
-            document.getElementById('update_user_type').value = htmlSpecialCharsDecode(user.user_type);
+            document.getElementById('update_user_type').value = user.user_type;
             document.getElementById('update_actif').value = user.actif;
         }
 
