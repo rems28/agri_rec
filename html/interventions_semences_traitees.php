@@ -17,14 +17,14 @@ $db = getDB();
 // Récupération des informations de l'utilisateur connecté
 $user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    error_log('AgriRec SQLite user:prepare error (interventions_semences_traitees.php:18): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite user:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
 
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
 if(!$user_result = $user_stmt->execute()) {
-    error_log('AgriRec SQLite user:execute error (interventions_semences_traitees.php:26): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite user:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 $user_info = $user_result->fetchArray(SQLITE3_ASSOC) ?: [];
@@ -77,12 +77,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (empty($_POST['produit_id']) || !is_array($_POST['produit_id'])) { http_response_code(400); exit('Au moins un produit est requis.');}
                 if(!$db->exec('BEGIN IMMEDIATE TRANSACTION')) { 
-                    abortTransaction($db, 'AgriRec SQLite begin error (interventions_semences_traitees.php:79)');
+                    error_log('AgriRec SQLite create:begin error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
+                    http_response_code(500);
+                    exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 }
 
                 if(!$stmt = $db->prepare('INSERT INTO interventions_semences_traitees (date_creation, user_id_creation, parcelle_id, surface_semee, variete, quantite, n_lot, intervenant_id, date_debut, date_fin) VALUES (CURRENT_DATE, :user_id, :parcelle_id, :surface_semee, :variete, :quantite, :n_lot, :intervenant_id, :date_debut, :date_fin)')) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:83)');
-                };
+                    abortTransaction($db, 'AgriRec SQLite create:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '');
+                }
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 $stmt->bindValue(':parcelle_id', $parcelle_id, SQLITE3_INTEGER);
                 $stmt->bindValue(':surface_semee', $surface_semee, SQLITE3_FLOAT);
@@ -97,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->bindValue(':date_debut', $datetime_debut, SQLITE3_TEXT);
                 $stmt->bindValue(':date_fin', $datetime_fin, SQLITE3_TEXT);
                 if (!$stmt->execute()) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:99)');
+                    abortTransaction($db, 'AgriRec SQLite prepare error (' . basename(__FILE__) . ':' . __LINE__ . '');
                 };
 
                 $intervention_id = $db->lastInsertRowID();
@@ -106,17 +108,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $produit_id = (int) $produit_id;
                     if(!$stmt = $db->prepare('INSERT INTO details_interventions_semences_traitees (intervention_id, produit_id) VALUES (:intervention_id, :produit_id)')) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:108)');
+                    abortTransaction($db, 'AgriRec SQLite foreach-produit:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '');
                     }
                     $stmt->bindValue(':intervention_id', $intervention_id, SQLITE3_INTEGER);
                     $stmt->bindValue(':produit_id', $produit_id, SQLITE3_INTEGER);
                     if(!$stmt->execute()) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:113)');
+                    abortTransaction($db, 'AgriRec SQLite foreach-produit:execute error (' . basename(__FILE__) . ':' . __LINE__ . '');
                     }
                 }
 
                 if(!$db->exec('COMMIT')) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:118)');
+                    abortTransaction($db, 'AgriRec SQLite create:commit error (' . basename(__FILE__) . ':' . __LINE__ . '');
                 }
                 break;
 
@@ -124,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $id = (int)($_POST['id'] ?? 0 );
 
                 if(!$db->exec('BEGIN IMMEDIATE TRANSACTION')) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:126)');
+                    abortTransaction($db, 'AgriRec SQLite delete:begin error (' . basename(__FILE__) . ':' . __LINE__ . '');
                 }
 
                 if(!$stmt = $db->prepare("DELETE FROM details_interventions_semences_traitees 
@@ -135,28 +137,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                 JOIN users u ON p.user_id_creation = u.id
                                                 WHERE ist.id = :id
                                                 AND u.telepac = (SELECT telepac FROM users WHERE id = :user_id))")) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:130)');
+                    abortTransaction($db, 'AgriRec SQLite delete:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '');
                 }
                 $stmt->bindValue(':id', $id, SQLITE3_INTEGER);
                 $stmt->bindValue(':user_id', $user_info['id'], SQLITE3_INTEGER);
                 if(!$stmt->execute()) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:142)');
+                    abortTransaction($db, 'AgriRec SQLite delete:execute error (' . basename(__FILE__) . ':' . __LINE__ . '');
                 }
 
                 if(!$stmt = $db->prepare("DELETE FROM interventions_semences_traitees
                                             WHERE id = :id AND user_id_creation IN (
                                                 SELECT id FROM users
                                                 WHERE telepac = (SELECT telepac FROM users WHERE id = :user_id))")) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:146)');
+                    abortTransaction($db, 'AgriRec SQLite delete:prepare error (' . basename(__FILE__) . ':' . __LINE__ . '');
                 };
                 $stmt->bindValue(':id', $id, SQLITE3_INTEGER);
                 $stmt->bindValue(':user_id', (int) $user_info['id'], SQLITE3_INTEGER);
                 if(!$stmt->execute()) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:153)');
+                    abortTransaction($db, 'AgriRec SQLite delete:execute error (' . basename(__FILE__) . ':' . __LINE__ . '');
                 }
 
                 if(!$db->exec('COMMIT')) {
-                    abortTransaction($db, 'AgriRec SQLite prepare error (interventions_semences_traitees.php:157)');
+                    abortTransaction($db, 'AgriRec SQLite delete:commit error (' . basename(__FILE__) . ':' . __LINE__ . '');
                 }
                 break;
         }
@@ -177,25 +179,25 @@ if(!$parcelles_stmt = $db->prepare("
       )
     ORDER BY p.annee_culturale DESC, p.nom
 ")) {
-    error_log('AgriRec SQLite parcelles:execute error (interventions_semences_traitees.php:166): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite parcelles:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
 $parcelles_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
 
 if(!$parcelles = $parcelles_stmt->execute()) {
-    error_log('AgriRec SQLite parcelles:execute error (interventions_semences_traitees.php:185): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite parcelles:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
 
 if(!$produits = $db->query("SELECT * FROM produits_phytosanitaires WHERE destination_produit = 'semtrts' AND actif = '1' ORDER BY nom")) {
-    error_log('AgriRec SQLite parcelles:execute error (interventions_semences_traitees.php:191): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite prpduits:query error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
 if(!$intervenants = $db->query("SELECT * FROM intervenants WHERE actif = '1' ORDER BY nom")) {
-    error_log('AgriRec SQLite parcelles:execute error (interventions_semences_traitees.php:196): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite intervenants:query error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
@@ -211,13 +213,13 @@ if(!$interventions_stmt = $db->prepare("SELECT ist.*, p.nom AS parcelle_nom, p.a
                                     WHERE id = :current_user_id
                                 )
                              ORDER BY ist.date_debut DESC")) {
-    error_log('AgriRec SQLite parcelles:execute error (interventions_semences_traitees.php:201): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite interventions:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
 $interventions_stmt->bindValue(':current_user_id', (int) $user_info['id'], SQLITE3_INTEGER);
 if (!$interventions = $interventions_stmt->execute()) {
-    error_log('AgriRec SQLite parcelles:execute error (interventions_semences_traitees.php:218): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite interventions:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
@@ -227,7 +229,7 @@ if(!$details_stmt = $db->prepare('
     JOIN produits_phytosanitaires pp ON dist.produit_id = pp.id
     WHERE dist.intervention_id = :intervention_id
 ')) {
-    error_log('AgriRec SQLite details:prepare error (interventions_semences_traitees.php:223): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite details:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 ?>
@@ -463,7 +465,7 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                             <td><div><?= htmlspecialchars($intervention['quantite']); ?> KG</div></td>
                             <td><div><?= htmlspecialchars($intervention['surface_semee']); ?> ha</div></td>
                             <td><div><?php $dose = ($intervention['surface_semee'] > 0) ? round($intervention['quantite'] / ($intervention['surface_semee']), 1): 0; ?>
-                                        <?= htmlspecialchars($dose); ?> KG/ha</div></td>
+                                     <?= htmlspecialchars($dose); ?> KG/ha</div></td>
                             <td><div><?= htmlspecialchars($intervention['n_lot']); ?></div></td>
                             <td><div><?= htmlspecialchars($intervention['intervenant_nom']); ?></div></td>
                             <td>
@@ -472,7 +474,7 @@ while ($produit = $produits->fetchArray(SQLITE3_ASSOC)):
                                     $details_stmt->bindValue(':intervention_id', (int) $intervention['id'], SQLITE3_INTEGER);
                                     
                                     if(!$details = $details_stmt->execute()) {
-                                        error_log('AgriRec SQLite user:execute error (interventions_semences_traitees.php:473): ' . $db->lastErrorMsg());
+                                        error_log('AgriRec SQLite details:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                                         http_response_code(500);
                                         exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                                     }
