@@ -4,7 +4,13 @@
 <?php
 session_start();
 
+// Vérifier si le fichier de base de données existe
+if (!file_exists(DB_PUBLIC_PPP)) {
+    header("Location: install.php");
+    exit();}
+
 if (!isset($_SESSION["user_id"])) {
+    destroyCurrentSession();
     header("Location: login.php");
     exit();
 

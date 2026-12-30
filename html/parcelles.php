@@ -56,7 +56,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if(!$stmt = $db->prepare(
                     "INSERT INTO parcelles (date_creation, user_id_creation, nom, annee_culturale, ilot_ou_x, parcelle_ou_y, surface, culture, parcelle_type, actif) VALUES (CURRENT_DATE, :user_id, :nom, :annee_culturale, :ilot_ou_x, :parcelle_ou_y, :surface, :culture, :parcelle_type, :actif)",
                 )) {
-                    error_log('AgriRec SQLite create:prepare error (parcelles.php:56): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite create:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -70,7 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":parcelle_type", $parcelle_type, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 if(!$stmt->execute())  {
-                    error_log('AgriRec SQLite create:execute error (parcelles.php:72): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite create:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -92,7 +92,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             WHERE id = :id AND user_id_creation IN (
                                 SELECT id FROM users WHERE telepac = (SELECT telepac FROM users WHERE id = :user_id))"
                 )) {
-                    error_log('AgriRec SQLite update:prepare error (parcelles.php:90): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite update:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -107,7 +107,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":parcelle_type", $parcelle_type, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 if(!$stmt->execute()) {
-                    error_log('AgriRec SQLite update:execute error (parcelles.php:109): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite update:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -121,14 +121,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                             AND user_id_creation IN (
                                                 SELECT id FROM users
                                                 WHERE telepac = (SELECT telepac FROM users WHERE id = :user_id))")) {
-                    error_log('AgriRec SQLite delete:prepare error (parcelles.php:119): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite delete:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $stmt->bindValue(":user_id", $user_info['id'], SQLITE3_INTEGER);
                 if(!$stmt->execute())  {
-                    error_log('AgriRec SQLite delete:execute error (parcelles.php:130): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite delete:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };

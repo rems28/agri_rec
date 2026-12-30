@@ -19,7 +19,7 @@ $db = getDB();
 // Récupération des informations de l'utilisateur connecté
 $user_stmt = $db->prepare("SELECT id, username, user_type, totp_secret FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    error_log('AgriRec SQLite prepare error (index.php:20): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
@@ -27,7 +27,7 @@ if (!$user_stmt) {
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
 $user_result = $user_stmt->execute();
 if (!$user_result) {
-    error_log('AgriRec SQLite result error (index.php:28): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite result error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }

@@ -17,7 +17,7 @@ $db = getDB();
 // Récupération des informations de l'utilisateur connecté
 $user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    error_log('AgriRec SQLite prepare error (engrais.php:18): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
@@ -25,7 +25,7 @@ if (!$user_stmt) {
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
 $user_result = $user_stmt->execute();
 if (!$user_result) {
-    error_log('AgriRec SQLite result error (engrais.php:26): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite result error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');}
 
@@ -57,7 +57,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $result = ($stmt = $db->prepare(
                     "INSERT INTO engrais (date_creation, user_id_creation, nom, unite, NO3, P2O5, K2O, SO3, MgO, CaO, actif) VALUES (CURRENT_DATE, :user_id, :nom, :unite, :NO3, :P2O5, :K2O, :SO3, :MgO, :CaO, :actif)"));
                 if (!$result) {
-                    error_log('AgriRec SQLite prepare error (engrais.php:57): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 }
@@ -73,7 +73,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $result = ($stmt->execute());
                 if (!$result) {
-                    error_log('AgriRec SQLite execute error (engrais.php:74): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 }
@@ -94,7 +94,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $result = ($stmt = $db->prepare(
                     "UPDATE engrais SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite = :unite, NO3 = :NO3, P2O5 = :P2O5, K2O = :K2O, SO3 = :SO3, MgO = :MgO, CaO = :CaO, actif = :actif WHERE id = :id"));
                 if (!$result) {
-                    error_log('AgriRec SQLite prepare error (engrais.php:94): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 }
@@ -111,7 +111,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 $result = ($stmt->execute());
                 if (!$result) {
-                    error_log('AgriRec SQLite execute error (engrais.php:112): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 }
@@ -122,14 +122,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 $result = ($stmt = $db->prepare("DELETE FROM engrais WHERE id = :id"));
                 if (!$result) {
-                    error_log('AgriRec SQLite prepare error (engrais.php:123): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 }
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 $result = ($stmt->execute());
                 if (!$result) {
-                    error_log('AgriRec SQLite execute error (engrais.php:130): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 }
@@ -142,7 +142,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 $result = ($engrais = $db->query("SELECT * FROM engrais ORDER BY nom"));
 if (!$result) {
-    error_log('AgriRec SQLite query error (engrais.php:143): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite query error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }

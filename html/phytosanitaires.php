@@ -17,7 +17,7 @@ $db = getDB();
 // Récupération des informations de l'utilisateur connecté
 $user_stmt = $db->prepare("SELECT id, username, user_type FROM users WHERE id = :user_id");
 if (!$user_stmt) {
-    error_log('AgriRec SQLite user:prepare error (phytosanitaires.php:25): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite user:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
@@ -25,7 +25,7 @@ if (!$user_stmt) {
 $user_stmt->bindValue(':user_id', $_SESSION['user_id'], SQLITE3_INTEGER);
 $user_result = $user_stmt->execute();
 if (!$user_result) {
-    error_log('AgriRec SQLite user:execute error (phytosanitaires.php:33): ' . $db->lastErrorMsg());
+    error_log('AgriRec SQLite user:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
     http_response_code(500);
     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
 }
@@ -58,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if(!$stmt = $db->prepare(
                     "INSERT INTO produits_phytosanitaires (date_creation, user_id_creation, nom, unite_emballage, destination_produit, type_produit, amm, substances_actives, actif) VALUES (CURRENT_DATE, :user_id, :nom, :unite_emballage, :destination_produit, :type_produit, :amm, :substances_actives, :actif)",
                 )) {
-                    error_log('AgriRec SQLite create:prepare error (phytosanitaires.php:65): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite create:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 }; 
@@ -71,7 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":substances_actives", $substances_actives, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 if(!$stmt->execute()) {
-                    error_log('AgriRec SQLite execute:prepare error (phytosanitaires.php:80): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite execute:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -90,7 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if(!$stmt = $db->prepare(
                     "UPDATE produits_phytosanitaires SET date_modification = CURRENT_DATE, user_id_modification = :user_id, nom = :nom, unite_emballage = :unite_emballage, type_produit = :type_produit, destination_produit = :destination_produit, amm = :amm, substances_actives = :substances_actives, actif = :actif WHERE id = :id",
                 )) {
-                    error_log('AgriRec SQLite update:prepare error (phytosanitaires.php:100): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite update:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -104,7 +104,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt->bindValue(":substances_actives", $substances_actives, SQLITE3_TEXT);
                 $stmt->bindValue(":actif", $actif, SQLITE3_INTEGER);
                 if(!$stmt->execute()) {
-                    error_log('AgriRec SQLite update:execute error (phytosanitaires.php:113): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite update:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -116,13 +116,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if(!$stmt = $db->prepare(
                     "DELETE FROM produits_phytosanitaires WHERE id = :id",
                 )) {
-                    error_log('AgriRec SQLite create:prepare error (phytosanitaires.php:123): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite create:prepare error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
                 $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
                 if(!$stmt->execute()) {
-                    error_log('AgriRec SQLite delete:execute error (phytosanitaires.php:131): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite delete:execute error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
@@ -134,7 +134,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 if(!$produits = $db->query("SELECT * FROM produits_phytosanitaires ORDER BY nom")) {
-                    error_log('AgriRec SQLite produits:query error (phytosanitaires.php:56): ' . $db->lastErrorMsg());
+                    error_log('AgriRec SQLite produits:query error (' . basename(__FILE__) . ':' . __LINE__ . ': ' . $db->lastErrorMsg());
                     http_response_code(500);
                     exit('Une erreur interne est survenue. Veuillez réessayer plus tard.');
                 };
